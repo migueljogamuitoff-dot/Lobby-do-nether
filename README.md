@@ -27,3 +27,7 @@ Hub temático do Nether com blackstone, basalto, tijolos do Nether, portais e NP
 - The World SMPCore
 
 Projeto The World SMP — mundos de lobby separados do Survival.
+
+## Identificação dos NPCs
+
+O NPC de teleporte tem uma placa flutuante com o nome **The World SMP** e uma descrição da função (RTP). A placa usa TextDisplay com alcance de visualização ampliado, para continuar visível de mais longe. Clique com o botão direito no cartógrafo para abrir os destinos.
