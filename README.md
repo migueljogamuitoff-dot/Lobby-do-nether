@@ -1,4 +1,4 @@
-# Lobby do Nether — Ciriland
+# Lobby do Nether — The World SMP
 
 Hub temático do Nether com blackstone, basalto, tijolos do Nether, portais e NPC cartógrafo de RTP.
 
@@ -8,13 +8,13 @@ Hub temático do Nether com blackstone, basalto, tijolos do Nether, portais e NP
 - Mundo configurado: `nether_lobby`
 - Spawn de referência: `0.5,74,18.5`
 - Construção: Fortaleza infernal, portais, pilares de basalto, bancas e iluminação temática; sem mobs e sem PvP no lobby.
-- Interação central: NPC cartógrafo protegido; clique com o botão direito para abrir o menu RTP do CirilandCore.
+- Interação central: NPC cartógrafo protegido; clique com o botão direito para abrir o menu RTP do The World SMPCore.
 
-> Este repositório guarda a especificação e a configuração do lobby. O mundo Minecraft jogável é gerado pelo CirilandCore no servidor e pode ser exportado como ZIP com `/theworld exportlobbies`. Não há um arquivo de mundo binário neste repositório ainda.
+> Este repositório guarda a especificação e a configuração do lobby. O mundo Minecraft jogável é gerado pelo The World SMPCore no servidor e pode ser exportado como ZIP com `/theworld exportlobbies`. Não há um arquivo de mundo binário neste repositório ainda.
 
 ## Gerar no servidor
 
-1. Instale o JAR compilado do CirilandCore em `plugins/`.
+1. Instale o JAR compilado do The World SMPCore em `plugins/`.
 2. Reinicie o servidor.
 3. Como administrador, execute `/theworld gerarlobbies` para criar os mundos que ainda não existem.
 4. Para gerar uma nova versão sem apagar os mundos antigos, faça backup e execute `/theworld regenerarlobbies`.
@@ -24,6 +24,6 @@ Hub temático do Nether com blackstone, basalto, tijolos do Nether, portais e NP
 
 - Paper 26.3
 - Java 25
-- CirilandCore
+- The World SMPCore
 
-Projeto Ciriland — mundos de lobby separados do Survival.
+Projeto The World SMP — mundos de lobby separados do Survival.
