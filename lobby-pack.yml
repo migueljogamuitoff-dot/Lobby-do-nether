@@ -1,0 +1,11 @@
+# Ciriland nether lobby pack
+pack: nether
+world: "nether_lobby"
+environment: NETHER
+spawn: "0.5,74,18.5"
+features:
+  pvp: false
+  mob-spawning: false
+  build: false
+  rtp-villager: true
+  rtp-menu: true
