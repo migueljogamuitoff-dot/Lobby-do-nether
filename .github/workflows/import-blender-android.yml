@@ -1,0 +1,47 @@
+name: Import Blender Android source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout this repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check destination branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git ls-remote --exit-code --heads "https://github.com/${GITHUB_REPOSITORY}.git" blender-android >/dev/null 2>&1; then
+            echo "::error::A branch blender-android already exists. This importer will not overwrite it."
+            exit 1
+          fi
+
+      - name: Download official Blender Android branch
+        env:
+          GIT_LFS_SKIP_SMUDGE: "1"
+        run: |
+          git clone --depth 1 --single-branch --branch android https://projects.blender.org/blender/blender.git blender-source
+          rm -rf blender-source/.git
+          du -sh blender-source
+
+      - name: Publish source snapshot to a separate branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd blender-source
+          git init -b blender-android
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import official Blender Android source snapshot"
+          git remote add destination "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push destination HEAD:refs/heads/blender-android
