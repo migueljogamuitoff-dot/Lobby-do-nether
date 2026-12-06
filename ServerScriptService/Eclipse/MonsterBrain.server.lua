@@ -109,6 +109,8 @@ local function engage(brain:any,target:Player,distance:number)
         if brain.Profile.Behavior=="PackHunter" and distance<8 then damage*=1.2 end
         if char:GetAttribute("EclipseInvulnerable")==true then return end
         if char:GetAttribute("EclipseBlocking")==true then damage*=0.32 end
+        local defense=char:GetAttribute("EclipseDefense") or 0
+        damage*=1-math.clamp(defense/85,0,0.48)
         targetHum:TakeDamage(damage)
         brain.Model:SetAttribute("LastAttackAt",now)
         brain.Model:SetAttribute("AttackStyle",brain.Profile.Behavior)
