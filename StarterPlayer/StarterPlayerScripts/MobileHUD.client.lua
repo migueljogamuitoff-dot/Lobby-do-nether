@@ -1,184 +1,182 @@
 --!strict
--- ECLIPSE | Mobile-first HUD and player options (FOV, sensitivity, HUD scale, chest skip).
-local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Workspace = game:GetService("Workspace")
-local UserInputService = game:GetService("UserInputService")
+-- ECLIPSE | Mobile HUD + autosaved options; HUD scale requires explicit save.
+local Players=game:GetService("Players")
+local ReplicatedStorage=game:GetService("ReplicatedStorage")
+local Workspace=game:GetService("Workspace")
+local UserInputService=game:GetService("UserInputService")
+local player=Players.LocalPlayer
+local settingsRemotes=ReplicatedStorage:WaitForChild("EclipseRemotes")
+local getSettings=settingsRemotes:WaitForChild("GetSettings") :: RemoteFunction
+local updateSettings=settingsRemotes:WaitForChild("UpdateSettings") :: RemoteEvent
+local saveHUD=settingsRemotes:WaitForChild("SaveHUDSettings") :: RemoteEvent
+local settings={SkipChestCutscene=false,CameraFOV=75,AimSensitivity=1,CameraSensitivity=1,MobileHUDScale=1}
+pcall(function() settings=getSettings:InvokeServer() end)
+local savedHUDScale=settings.MobileHUDScale
+local hudDirty=false
+local profile={Level=1,XP=0,SkillPoints=0}
+pcall(function() profile=ReplicatedStorage:WaitForChild("EclipseRPG"):WaitForChild("GetProfile"):InvokeServer() end)
 
-local player = Players.LocalPlayer
-local remotes = ReplicatedStorage:WaitForChild("EclipseRemotes")
-local getSettings = remotes:WaitForChild("GetSettings") :: RemoteFunction
-local updateSettings = remotes:WaitForChild("UpdateSettings") :: RemoteEvent
-local settings = {SkipChestCutscene = false, CameraFOV = 75, AimSensitivity = 1, CameraSensitivity = 1, MobileHUDScale = 1}
-pcall(function() settings = getSettings:InvokeServer() end)
-
-local gui = Instance.new("ScreenGui")
-gui.Name = "EclipseMobileHUD"
-gui.ResetOnSpawn = false
-gui.DisplayOrder = 30
-gui.Parent = player:WaitForChild("PlayerGui")
-
-local function corner(obj: Instance, radius: number)
-    local c = Instance.new("UICorner")
-    c.CornerRadius = UDim.new(0, radius)
-    c.Parent = obj
+local gui=Instance.new("ScreenGui");gui.Name="EclipseMobileHUD";gui.ResetOnSpawn=false;gui.DisplayOrder=30;gui.Parent=player:WaitForChild("PlayerGui")
+local function corner(obj:Instance,radius:number)
+    local c=Instance.new("UICorner");c.CornerRadius=UDim.new(0,radius);c.Parent=obj
 end
-local function makeLabel(parent: Instance, text: string, size: UDim2, position: UDim2, fontSize: number)
-    local l = Instance.new("TextLabel")
-    l.Size, l.Position = size, position
-    l.BackgroundTransparency = 1
-    l.Text = text
-    l.TextColor3 = Color3.fromRGB(245, 240, 255)
-    l.TextSize = fontSize
-    l.Font = Enum.Font.GothamBold
-    l.TextXAlignment = Enum.TextXAlignment.Left
-    l.Parent = parent
-    return l
+local function label(parent:Instance,text:string,size:UDim2,pos:UDim2,font:number)
+    local l=Instance.new("TextLabel");l.Size=size;l.Position=pos;l.BackgroundTransparency=1;l.Text=text
+    l.TextColor3=Color3.fromRGB(245,240,255);l.TextSize=font;l.Font=Enum.Font.GothamBold
+    l.TextXAlignment=Enum.TextXAlignment.Left;l.Parent=parent;return l
+end
+local function bar(parent:Instance,name:string,y:number,color:Color3)
+    local back=Instance.new("Frame");back.Name=name.."Back";back.Size=UDim2.new(1,-20,0,8);back.Position=UDim2.fromOffset(10,y)
+    back.BackgroundColor3=Color3.fromRGB(57,48,66);back.Parent=parent;corner(back,5)
+    local fill=Instance.new("Frame");fill.Name=name.."Fill";fill.Size=UDim2.fromScale(1,1);fill.BackgroundColor3=color;fill.Parent=back;corner(fill,5)
+    return fill
 end
 
-local hud = Instance.new("Frame")
-hud.Name = "Status"
-hud.Size = UDim2.fromOffset(218, 58)
-hud.Position = UDim2.new(0, 14, 0, 14)
-hud.BackgroundColor3 = Color3.fromRGB(19, 17, 29)
-hud.BackgroundTransparency = 0.18
-hud.Parent = gui
-corner(hud, 13)
-local level = makeLabel(hud, "NÍVEL  1  •  AVENTUREIRO", UDim2.new(1, -18, 0, 20), UDim2.fromOffset(10, 7), 12)
-local hpBack = Instance.new("Frame")
-hpBack.Size = UDim2.new(1, -20, 0, 9)
-hpBack.Position = UDim2.fromOffset(10, 34)
-hpBack.BackgroundColor3 = Color3.fromRGB(61, 42, 52)
-hpBack.Parent = hud
-corner(hpBack, 5)
-local hpFill = Instance.new("Frame")
-hpFill.Size = UDim2.fromScale(1, 1)
-hpFill.BackgroundColor3 = Color3.fromRGB(185, 58, 74)
-hpFill.Parent = hpBack
-corner(hpFill, 5)
-
-local settingsButton = Instance.new("TextButton")
-settingsButton.Size = UDim2.fromOffset(46, 46)
-settingsButton.Position = UDim2.new(1, -60, 0, 14)
-settingsButton.BackgroundColor3 = Color3.fromRGB(24, 21, 36)
-settingsButton.Text = "⚙"
-settingsButton.TextSize = 23
-settingsButton.TextColor3 = Color3.new(1, 1, 1)
-settingsButton.Parent = gui
-corner(settingsButton, 13)
-
-local panel = Instance.new("ScrollingFrame")
-panel.Name = "PlayerOptions"
-panel.Size = UDim2.new(0.88, 0, 0.72, 0)
-panel.Position = UDim2.new(0.06, 0, 0.14, 0)
-panel.BackgroundColor3 = Color3.fromRGB(17, 15, 27)
-panel.BackgroundTransparency = 0.02
-panel.ScrollBarThickness = 4
-panel.CanvasSize = UDim2.fromOffset(0, 490)
-panel.Visible = false
-panel.Parent = gui
-corner(panel, 16)
-local constraint = Instance.new("UISizeConstraint")
-constraint.MaxSize = Vector2.new(440, 620)
-constraint.Parent = panel
-local pad = Instance.new("UIPadding")
-pad.PaddingTop = UDim.new(0, 14)
-pad.PaddingLeft = UDim.new(0, 14)
-pad.PaddingRight = UDim.new(0, 14)
-pad.Parent = panel
-local list = Instance.new("UIListLayout")
-list.Padding = UDim.new(0, 10)
-list.Parent = panel
-
-local function heading(text: string)
-    local l = makeLabel(panel, text, UDim2.new(1, 0, 0, 24), UDim2.new(), 17)
-    l.LayoutOrder = #panel:GetChildren()
+local hud=Instance.new("Frame");hud.Name="Status";hud.Size=UDim2.fromOffset(230,98);hud.Position=UDim2.new(0,14,0,14)
+hud.BackgroundColor3=Color3.fromRGB(19,17,29);hud.BackgroundTransparency=0.12;hud.Parent=gui;corner(hud,13)
+local levelLabel=label(hud,"NÍVEL 1  •  AVENTUREIRO",UDim2.new(1,-18,0,20),UDim2.fromOffset(10,6),12)
+local xpLabel=label(hud,"XP 0  •  0 PONTOS",UDim2.new(1,-18,0,16),UDim2.fromOffset(10,25),9)
+local healthFill=bar(hud,"Health",49,Color3.fromRGB(195,60,78))
+local staminaFill=bar(hud,"Stamina",64,Color3.fromRGB(69,185,142))
+local energyFill=bar(hud,"Energy",79,Color3.fromRGB(133,102,222))
+local bars={Health=healthFill,Stamina=staminaFill,Energy=energyFill}
+local function updateBar(name:string,value:number,max:number)
+    local fill=bars[name];if not fill then return end
+    fill.Size=UDim2.fromScale(math.clamp(value/math.max(1,max),0,1),1)
 end
-local function actionButton(text: string, callback: () -> ())
-    local b = Instance.new("TextButton")
-    b.Size = UDim2.new(1, 0, 0, 40)
-    b.BackgroundColor3 = Color3.fromRGB(47, 39, 66)
-    b.Text = text
-    b.TextColor3 = Color3.fromRGB(247, 243, 255)
-    b.TextSize = 13
-    b.Font = Enum.Font.GothamSemibold
-    b.Parent = panel
-    corner(b, 9)
-    b.Activated:Connect(callback)
-    return b
+local function applyHudScale(value:number)
+    hud.Size=UDim2.fromOffset(230*value,98*value)
+    levelLabel.TextSize=12*value;xpLabel.TextSize=9*value
 end
-local function makeSlider(labelText: string, min: number, max: number, value: number, suffix: string, callback: (number) -> ())
-    local wrap = Instance.new("Frame")
-    wrap.Size = UDim2.new(1, 0, 0, 54)
-    wrap.BackgroundTransparency = 1
-    wrap.Parent = panel
-    local txt = makeLabel(wrap, labelText .. ": " .. tostring(value) .. suffix, UDim2.new(1, 0, 0, 20), UDim2.new(), 12)
-    local slider = Instance.new("TextButton")
-    slider.Size = UDim2.new(1, 0, 0, 24)
-    slider.Position = UDim2.fromOffset(0, 25)
-    slider.BackgroundColor3 = Color3.fromRGB(59, 49, 78)
-    slider.Text = "−                       +"
-    slider.TextColor3 = Color3.new(1, 1, 1)
-    slider.TextSize = 15
-    slider.Parent = wrap
-    corner(slider, 7)
-    local current = value
-    slider.Activated:Connect(function()
-        current += (max - min) / 10
-        if current > max then current = min end
-        current = math.floor(current * 100 + 0.5) / 100
-        txt.Text = labelText .. ": " .. tostring(current) .. suffix
-        callback(current)
-    end)
+local function updateProfile(p:any)
+    profile=p
+    levelLabel.Text="NÍVEL "..tostring(p.Level or 1).."  •  AVENTUREIRO"
+    xpLabel.Text="XP "..tostring(p.XP or 0).."  •  "..tostring(p.SkillPoints or 0).." PONTOS"
 end
-
-heading("ECLIPSE  •  CONFIGURAÇÕES")
-local chestSkipButton = actionButton("Pular animação de abertura de baús: " .. (settings.SkipChestCutscene and "SIM" or "NÃO"), function()
-    settings.SkipChestCutscene = not settings.SkipChestCutscene
-    chestSkipButton.Text = "Pular animação de abertura de baús: " .. (settings.SkipChestCutscene and "SIM" or "NÃO")
-    updateSettings:FireServer(settings)
-end)
-chestSkipButton.Name = "ChestSkipToggle"
-makeSlider("Campo de visão (FOV)", 60, 100, settings.CameraFOV, "°", function(v)
-    settings.CameraFOV = v
-    local camera = Workspace.CurrentCamera
-    if camera then camera.FieldOfView = v end
-    updateSettings:FireServer(settings)
-end)
-makeSlider("Sensibilidade da câmera", 0.5, 2, settings.CameraSensitivity, "x", function(v)
-    settings.CameraSensitivity = v
-    updateSettings:FireServer(settings)
-end)
-makeSlider("Sensibilidade de mira", 0.35, 2.5, settings.AimSensitivity, "x", function(v)
-    settings.AimSensitivity = v
-    updateSettings:FireServer(settings)
-end)
-makeSlider("Tamanho da HUD", 0.8, 1.25, settings.MobileHUDScale, "x", function(v)
-    settings.MobileHUDScale = v
-    hud.Size = UDim2.fromOffset(218 * v, 58 * v)
-    updateSettings:FireServer(settings)
-end)
-actionButton("FECHAR CONFIGURAÇÕES", function() panel.Visible = false end)
-
-settingsButton.Activated:Connect(function() panel.Visible = not panel.Visible end)
-
-local function bindCharacter(character: Model)
-    local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
+local function bindCharacter(character:Model)
+    local humanoid=character:WaitForChild("Humanoid",10) :: Humanoid?
     if not humanoid then return end
     local function updateHealth()
-        local ratio = math.clamp(humanoid.Health / math.max(1, humanoid.MaxHealth), 0, 1)
-        hpFill.Size = UDim2.fromScale(ratio, 1)
+        updateBar("Health",humanoid.Health,humanoid.MaxHealth)
     end
     humanoid.HealthChanged:Connect(updateHealth)
+    humanoid:GetPropertyChangedSignal("MaxHealth"):Connect(updateHealth)
     updateHealth()
 end
-if player.Character then task.spawn(bindCharacter, player.Character) end
+if player.Character then task.spawn(bindCharacter,player.Character) end
 player.CharacterAdded:Connect(bindCharacter)
-
-local camera = Workspace.CurrentCamera
-if camera then camera.FieldOfView = settings.CameraFOV end
-hud.Size = UDim2.fromOffset(218 * settings.MobileHUDScale, 58 * settings.MobileHUDScale)
-if not UserInputService.TouchEnabled then
-    -- Keep the same HUD on desktop, but leave more room around the screen edges.
-    hud.Position = UDim2.fromOffset(20, 20)
+local function updateStamina()
+    updateBar("Stamina",player:GetAttribute("EclipseStamina") or 100,player:GetAttribute("EclipseMaxStamina") or 100)
 end
+player:GetAttributeChangedSignal("EclipseStamina"):Connect(updateStamina)
+player:GetAttributeChangedSignal("EclipseMaxStamina"):Connect(updateStamina)
+updateStamina()
+local combatFolder=ReplicatedStorage:WaitForChild("EclipseCombat")
+local combatFeedback=combatFolder:WaitForChild("Feedback") :: RemoteEvent
+combatFeedback.OnClientEvent:Connect(function(kind,a,b)
+    if kind=="Energy" then updateBar("Energy",tonumber(a) or 0,tonumber(b) or 100) end
+end)
+local profileFolder=ReplicatedStorage:WaitForChild("EclipseRPG")
+profileFolder:WaitForChild("ProfileChanged").OnClientEvent:Connect(updateProfile)
+updateProfile(profile)
+
+local settingsButton=Instance.new("TextButton");settingsButton.Size=UDim2.fromOffset(46,46);settingsButton.Position=UDim2.new(1,-60,0,14)
+settingsButton.BackgroundColor3=Color3.fromRGB(24,21,36);settingsButton.Text="⚙";settingsButton.TextSize=23
+settingsButton.TextColor3=Color3.new(1,1,1);settingsButton.Parent=gui;corner(settingsButton,13)
+
+local panel=Instance.new("ScrollingFrame");panel.Name="PlayerOptions";panel.Size=UDim2.new(0.88,0,0.74,0)
+panel.Position=UDim2.new(0.06,0,0.13,0);panel.BackgroundColor3=Color3.fromRGB(17,15,27)
+panel.BackgroundTransparency=0.02;panel.ScrollBarThickness=4;panel.CanvasSize=UDim2.fromOffset(0,600)
+panel.Visible=false;panel.Parent=gui;corner(panel,16)
+local constraint=Instance.new("UISizeConstraint");constraint.MaxSize=Vector2.new(440,650);constraint.Parent=panel
+local padding=Instance.new("UIPadding");padding.PaddingTop=UDim.new(0,14);padding.PaddingBottom=UDim.new(0,12);padding.PaddingLeft=UDim.new(0,14);padding.PaddingRight=UDim.new(0,14);padding.Parent=panel
+local list=Instance.new("UIListLayout");list.Padding=UDim.new(0,9);list.SortOrder=Enum.SortOrder.LayoutOrder;list.Parent=panel
+list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() panel.CanvasSize=UDim2.fromOffset(0,list.AbsoluteContentSize.Y+24) end)
+local function section(text:string)
+    local l=label(panel,text,UDim2.new(1,0,0,24),UDim2.new(),13);l.TextColor3=Color3.fromRGB(200,172,247)
+end
+local function actionButton(text:string,callback:()->())
+    local b=Instance.new("TextButton");b.Size=UDim2.new(1,0,0,40);b.BackgroundColor3=Color3.fromRGB(47,39,66)
+    b.Text=text;b.TextColor3=Color3.fromRGB(247,243,255);b.TextSize=12;b.Font=Enum.Font.GothamSemibold;b.Parent=panel;corner(b,9)
+    b.Activated:Connect(callback);return b
+end
+local function slider(name:string,min:number,max:number,value:number,suffix:string,callback:(number)->())
+    local wrap=Instance.new("Frame");wrap.Size=UDim2.new(1,0,0,48);wrap.BackgroundTransparency=1;wrap.Parent=panel
+    local txt=label(wrap,name..": "..tostring(value)..suffix,UDim2.new(1,0,0,18),UDim2.new(),11)
+    local minus=Instance.new("TextButton");minus.Size=UDim2.new(0.18,0,0,26);minus.Position=UDim2.new(0,0,0,20)
+    minus.BackgroundColor3=Color3.fromRGB(53,46,70);minus.Text="−";minus.TextColor3=Color3.new(1,1,1);minus.TextSize=19;minus.Parent=wrap;corner(minus,7)
+    local plus=Instance.new("TextButton");plus.Size=UDim2.new(0.18,0,0,26);plus.Position=UDim2.new(0.82,0,0,20)
+    plus.BackgroundColor3=Color3.fromRGB(53,46,70);plus.Text="+";plus.TextColor3=Color3.new(1,1,1);plus.TextSize=19;plus.Parent=wrap;corner(plus,7)
+    local current=value
+    local function change(direction:number)
+        current=math.clamp(math.floor((current+direction*(max-min)/10)*100+0.5)/100,min,max)
+        txt.Text=name..": "..tostring(current)..suffix
+        callback(current)
+    end
+    minus.Activated:Connect(function() change(-1) end)
+    plus.Activated:Connect(function() change(1) end)
+end
+
+section("ECLIPSE  •  CONFIGURAÇÕES")
+local chestButton=actionButton("Pular cutscene de baú: "..(settings.SkipChestCutscene and "SIM" or "NÃO"),function()
+    settings.SkipChestCutscene=not settings.SkipChestCutscene
+    chestButton.Text="Pular cutscene de baú: "..(settings.SkipChestCutscene and "SIM" or "NÃO")
+    updateSettings:FireServer(settings)
+end)
+slider("Campo de visão (FOV)",60,100,settings.CameraFOV,"°",function(v)
+    settings.CameraFOV=v
+    if Workspace.CurrentCamera then Workspace.CurrentCamera.FieldOfView=v end
+    updateSettings:FireServer(settings)
+end)
+slider("Sensibilidade da câmera",0.5,2,settings.CameraSensitivity,"x",function(v)
+    settings.CameraSensitivity=v;updateSettings:FireServer(settings)
+end)
+slider("Sensibilidade de mira",0.35,2.5,settings.AimSensitivity,"x",function(v)
+    settings.AimSensitivity=v;updateSettings:FireServer(settings)
+end)
+section("HUD  •  SALVAMENTO MANUAL")
+slider("Tamanho da HUD",0.8,1.25,settings.MobileHUDScale,"x",function(v)
+    settings.MobileHUDScale=v
+    hudDirty=math.abs(v-savedHUDScale)>0.001
+    applyHudScale(v)
+end)
+
+local prompt=Instance.new("Frame");prompt.Name="UnsavedHUDPrompt";prompt.Size=UDim2.new(0.88,0,0,190)
+prompt.Position=UDim2.new(0.06,0,0.5,-95);prompt.BackgroundColor3=Color3.fromRGB(24,20,36);prompt.Visible=false;prompt.ZIndex=50;prompt.Parent=gui;corner(prompt,16)
+local promptTitle=Instance.new("TextLabel");promptTitle.Size=UDim2.new(1,-24,0,48);promptTitle.Position=UDim2.fromOffset(12,10)
+promptTitle.BackgroundTransparency=1;promptTitle.Text="ALTERAÇÕES NÃO SALVAS";promptTitle.TextColor3=Color3.fromRGB(255,229,192)
+promptTitle.Font=Enum.Font.GothamBlack;promptTitle.TextSize=17;promptTitle.ZIndex=51;promptTitle.Parent=prompt
+local promptBody=Instance.new("TextLabel");promptBody.Size=UDim2.new(1,-24,0,46);promptBody.Position=UDim2.fromOffset(12,56)
+promptBody.BackgroundTransparency=1;promptBody.Text="Você alterou o tamanho da HUD. Deseja salvar antes de fechar as configurações?"
+promptBody.TextColor3=Color3.fromRGB(224,216,239);promptBody.TextWrapped=true;promptBody.Font=Enum.Font.Gotham;promptBody.TextSize=12;promptBody.ZIndex=51;promptBody.Parent=prompt
+local function promptButton(text:string,x:number,color:Color3,callback:()->())
+    local b=Instance.new("TextButton");b.Size=UDim2.new(0.43,0,0,40);b.Position=UDim2.new(x,0,1,-52)
+    b.BackgroundColor3=color;b.Text=text;b.TextColor3=Color3.new(1,1,1);b.Font=Enum.Font.GothamBold;b.TextSize=12;b.ZIndex=51;b.Parent=prompt;corner(b,9)
+    b.Activated:Connect(callback)
+end
+local pendingClose=false
+local function attemptClose()
+    if hudDirty then pendingClose=true;prompt.Visible=true else panel.Visible=false end
+end
+promptButton("SALVAR",0.04,Color3.fromRGB(90,61,139),function()
+    saveHUD:FireServer(settings.MobileHUDScale)
+end)
+promptButton("NÃO SALVAR",0.53,Color3.fromRGB(85,49,59),function()
+    settings.MobileHUDScale=savedHUDScale;applyHudScale(savedHUDScale);hudDirty=false;prompt.Visible=false
+    if pendingClose then panel.Visible=false end;pendingClose=false
+end)
+actionButton("FECHAR CONFIGURAÇÕES",attemptClose)
+saveHUD.OnClientEvent:Connect(function(value)
+    savedHUDScale=value;settings.MobileHUDScale=value;hudDirty=false;prompt.Visible=false
+    if pendingClose then panel.Visible=false end;pendingClose=false
+end)
+updateSettings.OnClientEvent:Connect(function(updated)
+    if typeof(updated)=="table" then settings.SkipChestCutscene=updated.SkipChestCutscene;settings.CameraFOV=updated.CameraFOV;settings.AimSensitivity=updated.AimSensitivity;settings.CameraSensitivity=updated.CameraSensitivity end
+end)
+settingsButton.Activated:Connect(function()
+    if panel.Visible then attemptClose() else panel.Visible=true end
+end)
+local camera=Workspace.CurrentCamera
+if camera then camera.FieldOfView=settings.CameraFOV end
+applyHudScale(savedHUDScale)
+if not UserInputService.TouchEnabled then hud.Position=UDim2.fromOffset(20,20) end
