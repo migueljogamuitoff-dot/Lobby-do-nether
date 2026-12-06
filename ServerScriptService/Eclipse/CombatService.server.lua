@@ -55,6 +55,13 @@ local function damageInFront(player:Player,radius:number,damage:number)
                         finalDamage*=guardFactor
                     end
                     model:SetAttribute("LastDamagerUserId",player.UserId)
+                    if CollectionService:HasTag(model,"EclipseBoss") and hum.Health<=finalDamage then
+                        local cinematicFolder=ReplicatedStorage:FindFirstChild("EclipseRemotes")
+                        local cinematic=cinematicFolder and cinematicFolder:FindFirstChild("Cinematic")
+                        if cinematic and cinematic:IsA("RemoteEvent") then
+                            cinematic:FireClient(player,{kind="Boss",title="GOLPE FINAL",subtitle="O DESTINO DA SENTINELA FOI DECIDIDO",position=targetRoot.Position,duration=3.4})
+                        end
+                    end
                     hum:TakeDamage(finalDamage)
                     feedback:FireClient(player,"Hit",finalDamage,targetRoot.Position)
                 end
