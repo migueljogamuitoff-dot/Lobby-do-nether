@@ -117,6 +117,7 @@ local function makeWeaponTool(player:Player,id:string)
     tool:SetAttribute("WeaponId",id)
     tool:SetAttribute("WeaponWeight",definition.Weight or (definition.Archetype=="HeavySword" and 14 or definition.Archetype=="Spear" and 8 or definition.Archetype=="DualBlades" and 4 or 3))
 
+    local handle:Part
     local function detail(name:string,size:Vector3,offset:CFrame,color:Color3,material:Enum.Material,shape:Enum.PartType?)
         local p=Instance.new("Part")
         p.Name=name;p.Size=size;p.CFrame=offset;p.Color=color;p.Material=material
@@ -126,7 +127,7 @@ local function makeWeaponTool(player:Player,id:string)
         local weld=Instance.new("WeldConstraint");weld.Part0=handle;weld.Part1=p;weld.Parent=p
         return p
     end
-    local handle=Instance.new("Part")
+    handle=Instance.new("Part")
     handle.Name="Handle";handle.Size=Vector3.new(0.34,0.34,1.2)
     handle.CFrame=CFrame.identity;handle.Color=Color3.fromRGB(67,47,42)
     handle.Material=Enum.Material.Wood;handle.CanCollide=false;handle.CanTouch=false;handle.Massless=true;handle.Parent=tool
