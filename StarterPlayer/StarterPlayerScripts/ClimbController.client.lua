@@ -35,6 +35,7 @@ local function stopClimb()
     if not climbing then return end
     climbing = false
     if humanoid then
+        humanoid:SetAttribute("EclipseClimbing", false)
         humanoid.AutoRotate = oldAutoRotate
         humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
     end
@@ -52,6 +53,7 @@ end
 local function startClimb(hit: RaycastResult)
     if not humanoid or not root then return end
     climbing = true
+    humanoid:SetAttribute("EclipseClimbing", true)
     climbPart = hit.Instance :: BasePart
     climbNormal = hit.Normal
     oldAutoRotate = humanoid.AutoRotate
