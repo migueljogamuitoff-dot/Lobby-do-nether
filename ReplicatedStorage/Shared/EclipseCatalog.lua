@@ -85,4 +85,53 @@ Catalog.Bosses = {
     },
 }
 
+
+Catalog.Races = {
+    Human={Name="Humano",Description="Versátil; aprende qualquer estilo.",Health=100,Stamina=100,Strength=1,Agility=1,Spirit=1,Carry=1},
+    Vesper={Name="Vesper",Description="Herdeiros da noite; grande afinidade com energia.",Health=90,Stamina=115,Strength=0.9,Agility=1.08,Spirit=1.25,Carry=0.95},
+    Drakon={Name="Drakon",Description="Sangue dracônico; força e resistência elevadas.",Health=125,Stamina=90,Strength=1.2,Agility=0.88,Spirit=0.9,Carry=1.25},
+    Sylvan={Name="Silvestre",Description="Povos das florestas; mobilidade e fôlego.",Health=95,Stamina=130,Strength=0.92,Agility=1.18,Spirit=1.05,Carry=0.9},
+}
+Catalog.Clans = {
+    None={Name="Sem Clã",Description="Um aventureiro sem juramento.",Bonus={}},
+    Ashen={Name="Cinzas Reais",Description="Guerreiros das muralhas antigas.",Bonus={Strength=0.05,Endurance=0.08}},
+    Moon={Name="Lua Velada",Description="Caçadores que dominam o movimento.",Bonus={Agility=0.1,Stamina=0.05}},
+    Rift={Name="Fenda Antiga",Description="Estudiosos de energia proibida.",Bonus={Spirit=0.12}},
+}
+Catalog.Armors = {
+    Traveler={Name="Traje do Viajante",Weight=2,Defense=1,StaminaCost=1.0,Rarity="Common"},
+    Ranger={Name="Couro do Batedor",Weight=6,Defense=5,StaminaCost=1.08,Rarity="Uncommon"},
+    Moonweave={Name="Manto Lunar",Weight=4,Defense=4,StaminaCost=0.92,Rarity="Rare"},
+    Knight={Name="Placas do Juramento",Weight=17,Defense=16,StaminaCost=1.32,Rarity="Epic"},
+    Abyssal={Name="Couraça Abissal",Weight=13,Defense=13,StaminaCost=1.22,Rarity="Legendary"},
+}
+Catalog.Mounts = {
+    AshenSteed={Name="Corcel das Cinzas",Price=0,Speed=34,StaminaDrain=5,Description="Montaria inicial de exploração."},
+    MoonStag={Name="Cervo da Lua",Price=1800,Speed=39,StaminaDrain=4,Description="Ágil nas trilhas e florestas."},
+    RiftDrake={Name="Draco da Fenda",Price=8500,Speed=46,StaminaDrain=7,Description="Montaria rara de grande velocidade."},
+}
+Catalog.Gliders = {
+    WandererGlider={Name="Planador do Viajante",Price=0,Drain=7,Description="Planador simples para atravessar vales."},
+    Moonwing={Name="Asa Lunar",Price=3200,Drain=5,Description="Planador leve com maior sustentação."},
+    AbyssWings={Name="Asas do Abismo",Price=9000,Drain=8,Description="Asas raras com velocidade de mergulho superior."},
+}
+Catalog.Quests = {
+    Tutorial_01={Title="O Primeiro Fôlego",NPC="ElderRowan",Type="Talk",Target="ElderRowan",Count=1,XP=40,Gold=25,Next="Tutorial_02",Description="Fale com Rowan e aprenda os fundamentos."},
+    Tutorial_02={Title="A Lâmina Desperta",NPC="ElderRowan",Type="EquipWeapon",Target="TrainingBlade",Count=1,XP=65,Gold=35,Next="Main_01",Description="Equipe sua primeira espada."},
+    Main_01={Title="Uivos na Estrada",NPC="CaptainMira",Type="Kill",Target="AshWolf",Count=4,XP=180,Gold=120,Next="Main_02",Description="Derrote quatro Lobos das Cinzas."},
+    Main_02={Title="Fragmentos do Vazio",NPC="ScholarIven",Type="Collect",Target="VoidShard",Count=3,XP=320,Gold=240,Next="Main_03",Description="Reúna três Fragmentos do Vazio."},
+    Main_03={Title="A Sentinela Desperta",NPC="CaptainMira",Type="Boss",Target="AshenWarden",Count=1,XP=2500,Gold=1600,Next=nil,Description="Enfrente a Sentinela das Cinzas."},
+}
+Catalog.NPCs = {
+    ElderRowan={Name="Rowan, o Mentor",Role="Mentor",Position=Vector3.new(-45,8,142),Color=Color3.fromRGB(112,145,111)},
+    CaptainMira={Name="Capitã Mira",Role="Quest",Position=Vector3.new(35,8,145),Color=Color3.fromRGB(125,91,111)},
+    ScholarIven={Name="Iven, o Erudito",Role="Scholar",Position=Vector3.new(65,8,205),Color=Color3.fromRGB(95,117,155)},
+    SecretMerchant={Name="Mercador Sem Rosto",Role="Secret",Position=Vector3.new(520,8,-390),Color=Color3.fromRGB(105,70,145)},
+}
+Catalog.Shops = {
+    General={Name="Mercado de Greywatch",Items={EmberPotion=65,RiftPotion=130,AshenOre=20}},
+    Blacksmith={Name="Forja do Juramento",Items={TrainingBlade=0,Ranger=450, Moonweave=1100,Knight=2600}},
+    Secret={Name="Mercador Sem Rosto",Items={Moonfang=4200,Abyssal=6800,MoonStag=1800,Moonwing=3200}},
+}
+
 return Catalog
