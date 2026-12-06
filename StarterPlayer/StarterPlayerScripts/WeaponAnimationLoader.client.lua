@@ -2,6 +2,7 @@
 -- ECLIPSE | Authored clip loader with procedural layer as fallback.
 local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
+local combatFeedback=ReplicatedStorage:WaitForChild("EclipseCombat"):WaitForChild("Feedback") :: RemoteEvent
 local player=Players.LocalPlayer
 local Manifest=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("AnimationManifest"))
 local tracks:{[string]:AnimationTrack}={}
@@ -19,7 +20,8 @@ local function loadSet(character:Model,setName:string)
     animator.Parent=humanoid
     stopAll(0.12);table.clear(tracks);currentSet=setName
     local definitions=Manifest[setName]
-    if not definitions then return end
+    if not definitions then humanoid:SetAttribute("EclipseUseAuthoredAnimation",false);return end
+    local loadedCount=0
     for name,id in pairs(definitions) do
         if id~="" then
             local animation=Instance.new("Animation")
@@ -30,13 +32,16 @@ local function loadSet(character:Model,setName:string)
                 track.Priority=(name=="Idle" and Enum.AnimationPriority.Idle) or (name=="Walk" or name=="Run" or name=="Jump" or name=="Fall" or name=="Land") and Enum.AnimationPriority.Movement or Enum.AnimationPriority.Action
                 track.Looped=(name=="Idle" or name=="Walk" or name=="Run")
                 tracks[name]=track
+                loadedCount+=1
             end
         end
     end
+    humanoid:SetAttribute("EclipseUseAuthoredAnimation",loadedCount>0)
 end
 local function play(name:string,fade:number?)
     local track=tracks[name]
     if not track then return false end
+    if currentTrack==track and track.IsPlaying then return true end
     if currentTrack and currentTrack~=track then currentTrack:Stop(fade or 0.1) end
     track:Play(fade or 0.12)
     currentTrack=track
@@ -60,6 +65,14 @@ local function bind(character:Model)
     humanoid.Jumping:Connect(function(active) if active then play("Jump") end end)
     humanoid.FreeFalling:Connect(function(active) if active then play("Fall") end end)
     humanoid.StateChanged:Connect(function(_,newState) if newState==Enum.HumanoidStateType.Landed then play("Land") end end)
+    combatFeedback.OnClientEvent:Connect(function(kind,a,b)
+        if kind=="Attack" then
+            if a=="Heavy" then play("Heavy")
+            else play("Light"..tostring(math.clamp(tonumber(b) or 1,1,4))) end
+        elseif kind=="Dodge" then play("Dodge")
+        elseif kind=="Skill" then play("Skill"..tostring(math.clamp(tonumber(a) or 1,1,3)))
+        elseif kind=="Block" and a==true then play("Block") end
+    end)
 end
 if player.Character then task.spawn(bind,player.Character) end
 player.CharacterAdded:Connect(bind)
