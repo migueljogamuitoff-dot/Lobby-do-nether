@@ -55,8 +55,15 @@ local function engage(brain:any,target:Player,distance:number)
     local flat=Vector3.new(direction.X,0,direction.Z)
     if flat.Magnitude>0 then brain.Root.CFrame=CFrame.lookAt(brain.Root.Position,brain.Root.Position+flat.Unit) end
 
-    -- Combatants defend if the player is winding up (communicated by player attack attributes).
+    -- Read the player's combat intent and counter it.
     local targetAttacking=char:GetAttribute("EclipseAttackWindup")==true
+    local targetBlocking=char:GetAttribute("EclipseBlocking")==true
+    local targetInvulnerable=char:GetAttribute("EclipseInvulnerable")==true
+    if targetInvulnerable then
+        brain.State="Reposition"
+        brain.Humanoid:MoveTo(targetRoot.Position+targetRoot.CFrame.RightVector*12)
+        return
+    end
     if targetAttacking and distance<14 and now-brain.LastDodge>4 and random:NextNumber()<0.62 then
         brain.LastDodge=now
         local side=brain.Root.CFrame.RightVector*(random:NextInteger(0,1)==0 and -1 or 1)
@@ -66,6 +73,12 @@ local function engage(brain:any,target:Player,distance:number)
     if brain.Profile.Behavior=="GuardFighter" and distance<18 and now-brain.LastGuard>5 and random:NextNumber()<0.42 then
         brain.LastGuard=now;brain.State="Guard";brain.Model:SetAttribute("IsGuarding",true)
         task.delay(1.1,function() if brain.Model.Parent then brain.Model:SetAttribute("IsGuarding",false) end end)
+    end
+    if targetBlocking and distance<18 then
+        brain.State="Flank"
+        local flank=targetRoot.Position+targetRoot.CFrame.RightVector*(brain.Profile.Behavior=="Ambusher" and 12 or -9)
+        pathTo(brain,flank);moveBrain(brain,flank)
+        return
     end
     if distance>brain.AttackRange then
         if not canSee(brain.Model,brain.Root.Position+Vector3.new(0,2,0),targetRoot.Position+Vector3.new(0,2,0)) then
@@ -84,6 +97,8 @@ local function engage(brain:any,target:Player,distance:number)
         brain.LastAttack=now
         local damage=brain.Profile.Damage
         if brain.Profile.Behavior=="PackHunter" and distance<8 then damage*=1.2 end
+        if char:GetAttribute("EclipseInvulnerable")==true then return end
+        if char:GetAttribute("EclipseBlocking")==true then damage*=0.32 end
         targetHum:TakeDamage(damage)
         brain.Model:SetAttribute("LastAttackAt",now)
         brain.Model:SetAttribute("AttackStyle",brain.Profile.Behavior)
@@ -102,6 +117,10 @@ local function register(model:Instance)
     brains[model]={Model=model,Humanoid=hum,Root=root,Profile=profile,State="Patrol",LastAttack=0,LastDodge=0,LastGuard=0,LastPath=0,AttackRange=profile.Behavior=="GuardFighter" and 9 or 6,AttackDelay=profile.Behavior=="Ambusher" and 1.6 or 2.0}
     hum.Died:Connect(function()
         model:SetAttribute("AIState","Dead")
+        local service=_G.EclipseProfileService
+        local killerId=model:GetAttribute("LastDamagerUserId")
+        local killer=typeof(killerId)=="number" and Players:GetPlayerByUserId(killerId)
+        if killer and service then service.AddXP(killer,profile.XP) end
         task.delay(5,function() if model.Parent then model:Destroy() end end)
     end)
 end
