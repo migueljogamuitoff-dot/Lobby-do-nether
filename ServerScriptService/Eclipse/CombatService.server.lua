@@ -49,8 +49,9 @@ local function targetsInFront(player: Player, radius: number, damage: number)
         local model = part:FindFirstAncestorOfClass("Model")
         local humanoid = model and model:FindFirstChildOfClass("Humanoid")
         local targetRoot = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
-        if humanoid and targetRoot and humanoid.Health > 0 and (targetRoot.Position - root.Position).Magnitude <= radius then
-            local direction = (targetRoot.Position - root.Position).Unit
+        if humanoid and model ~= character and targetRoot and humanoid.Health > 0 and (targetRoot.Position - root.Position).Magnitude <= radius then
+            local offset = targetRoot.Position - root.Position
+            local direction = offset.Magnitude > 0 and offset.Unit or root.CFrame.LookVector
             if root.CFrame.LookVector:Dot(direction) > -0.05 then
                 humanoid:TakeDamage(damage)
                 feedbackRemote:FireClient(player, "Hit", damage)
@@ -73,8 +74,8 @@ actionRemote.OnServerEvent:Connect(function(player, action, skillIndex)
     if action == "Light" or action == "Heavy" then
         local cooldown = action == "Heavy" and 0.9 / weapon.AttackSpeed or 0.48 / weapon.AttackSpeed
         if now - s.lastAttack < cooldown then return end
-        s.lastAttack = now
         if now - s.lastAttack > Config.ComboResetSeconds then s.combo = 0 end
+        s.lastAttack = now
         s.combo = (s.combo % 4) + 1
         local damage = weapon.Damage * (action == "Heavy" and 1.8 or 1)
         targetsInFront(player, weapon.Reach, damage)
