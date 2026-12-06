@@ -58,13 +58,17 @@ local function engage(brain:any,target:Player,distance:number)
     -- Read the player's combat intent and counter it.
     local targetAttacking=char:GetAttribute("EclipseAttackWindup")==true
     local targetBlocking=char:GetAttribute("EclipseBlocking")==true
+    local lastCombatAction=char:GetAttribute("LastCombatAction")
+    local repeatedHeavy=char:GetAttribute("EclipseHeavyPattern") or 0
+    local recentDodge=lastCombatAction=="Dodge" and now-(char:GetAttribute("LastCombatActionAt") or 0)<2
     local targetInvulnerable=char:GetAttribute("EclipseInvulnerable")==true
     if targetInvulnerable then
         brain.State="Reposition"
         brain.Humanoid:MoveTo(targetRoot.Position+targetRoot.CFrame.RightVector*12)
         return
     end
-    if targetAttacking and distance<14 and now-brain.LastDodge>4 and random:NextNumber()<0.62 then
+    local dodgeChance=0.42+math.clamp(repeatedHeavy*0.12,0,0.36)
+    if targetAttacking and distance<14 and now-brain.LastDodge>4 and random:NextNumber()<dodgeChance then
         brain.LastDodge=now
         local side=brain.Root.CFrame.RightVector*(random:NextInteger(0,1)==0 and -1 or 1)
         brain.Humanoid:MoveTo(brain.Root.Position+side*13)
@@ -77,6 +81,12 @@ local function engage(brain:any,target:Player,distance:number)
     if targetBlocking and distance<18 then
         brain.State="Flank"
         local flank=targetRoot.Position+targetRoot.CFrame.RightVector*(brain.Profile.Behavior=="Ambusher" and 12 or -9)
+        pathTo(brain,flank);moveBrain(brain,flank)
+        return
+    end
+    if recentDodge and distance<28 then
+        brain.State="PredictiveFlank"
+        local flank=targetRoot.Position+targetRoot.CFrame.RightVector*(random:NextInteger(0,1)==0 and 13 or -13)
         pathTo(brain,flank);moveBrain(brain,flank)
         return
     end
@@ -122,6 +132,8 @@ local function register(model:Instance)
         local killer=typeof(killerId)=="number" and Players:GetPlayerByUserId(killerId)
         if killer and service then
             service.AddXP(killer,profile.XP)
+            local adventure=_G.EclipseAdventureService
+            if adventure then adventure.AdvanceQuest(killer,"Kill",model:GetAttribute("MonsterId") or "AshWolf",1) end
             for _,dropId in ipairs(profile.DropTable or {}) do
                 if random:NextNumber()<=0.38 then service.AddItem(killer,dropId,1) end
             end
