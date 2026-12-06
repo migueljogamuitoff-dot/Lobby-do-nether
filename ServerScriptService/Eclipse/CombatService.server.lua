@@ -46,7 +46,8 @@ local function damageInFront(player:Player,radius:number,damage:number)
                 local offset=targetRoot.Position-root.Position
                 local direction=offset.Magnitude>0 and offset.Unit or root.CFrame.LookVector
                 if offset.Magnitude<=radius and root.CFrame.LookVector:Dot(direction)>0.05 then
-                    local finalDamage=damage
+                    local strength=player:GetAttribute("EclipseStrength") or 0
+                    local finalDamage=damage*(1+math.clamp(strength,0,100)*0.006)
                     if model:GetAttribute("IsGuarding")==true then finalDamage*=0.42 end
                     model:SetAttribute("LastDamagerUserId",player.UserId)
                     hum:TakeDamage(finalDamage)
@@ -105,8 +106,10 @@ actionRemote.OnServerEvent:Connect(function(player,action,skillSlot)
         local skillId=profile and profile.EquippedSkills and profile.EquippedSkills[skillSlot]
         local skill=typeof(skillId)=="string" and Catalog.SkillDefinitions[skillId]
         if not skill then feedback:FireClient(player,"LockedSkill",skillSlot);return end
-        if now-(s.Cooldowns[skillId] or 0)<skill.Cooldown or s.Energy<skill.Energy then return end
-        s.Energy-=skill.Energy;s.Cooldowns[skillId]=now+skill.Cooldown
+        local spirit=player:GetAttribute("EclipseSpirit") or 0
+        local energyCost=math.max(8,skill.Energy*(1-math.clamp(spirit,0,100)*0.003))
+        if now-(s.Cooldowns[skillId] or 0)<skill.Cooldown or s.Energy<energyCost then return end
+        s.Energy-=energyCost;s.Cooldowns[skillId]=now+skill.Cooldown
         if skill.Kind=="Dash" then
             char:SetAttribute("EclipseInvulnerable",true)
             root.AssemblyLinearVelocity=root.CFrame.LookVector*72+Vector3.new(0,7,0)
@@ -126,8 +129,11 @@ task.spawn(function()
     while true do
         task.wait(1)
         for _,player in ipairs(Players:GetPlayers()) do
-            local s=getState(player);s.Energy=math.min(Combat.MaxEnergy,s.Energy+Combat.EnergyRegenPerSecond)
-            feedback:FireClient(player,"Energy",s.Energy,Combat.MaxEnergy)
+            local s=getState(player)
+            local spirit=player:GetAttribute("EclipseSpirit") or 0
+            local maxEnergy=Combat.MaxEnergy+math.clamp(spirit,0,100)*0.5
+            s.Energy=math.min(maxEnergy,s.Energy+Combat.EnergyRegenPerSecond+spirit*0.025)
+            feedback:FireClient(player,"Energy",s.Energy,maxEnergy)
         end
     end
 end)
