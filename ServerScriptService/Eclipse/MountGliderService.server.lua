@@ -62,15 +62,19 @@ local function createMount(player:Player,mountId:string)
         seat:Sit(hum)
         pcall(function() mountRoot:SetNetworkOwner(player) end)
     end)
+    local emptySince:number?
     local connection
     connection=RunService.Heartbeat:Connect(function(dt)
         if not model.Parent or not seat.Parent then connection:Disconnect();return end
         if seat.Occupant~=hum then
-            task.delay(2,function()
+            emptySince=emptySince or os.clock()
+            if os.clock()-emptySince>2.5 then
                 if activeMounts[player.UserId]==model then model:Destroy();activeMounts[player.UserId]=nil end
-            end)
+                connection:Disconnect()
+            end
             return
         end
+        emptySince=nil
         local throttle=seat.ThrottleFloat
         local steer=seat.SteerFloat
         local velocity=mountRoot.AssemblyLinearVelocity
@@ -89,7 +93,9 @@ local function setGlide(player:Player,on:boolean,gliderId:string?)
     if not char or not root or not hum then return end
     if not on then
         local old=root:FindFirstChild("EclipseGlideForce");if old then old:Destroy() end
+        local attachment=root:FindFirstChild("EclipseGlideAttachment");if attachment then attachment:Destroy() end
         local wings=char:FindFirstChild("EclipseGlider");if wings then wings:Destroy() end
+        player:SetAttribute("EclipseGliding",false)
         gliding[player.UserId]=nil
         TraversalState:FireClient(player,"Glide",false)
         return
@@ -113,6 +119,7 @@ local function setGlide(player:Player,on:boolean,gliderId:string?)
         end
     end
     gliding[player.UserId]=true
+    player:SetAttribute("EclipseGliding",true)
     TraversalState:FireClient(player,"Glide",true)
 end
 
