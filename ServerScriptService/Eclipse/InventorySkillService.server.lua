@@ -106,6 +106,7 @@ local function makeWeaponTool(player:Player,id:string)
             end
         end
     end
+
     local tool=Instance.new("Tool")
     tool.Name=definition.Name
     tool.RequiresHandle=true
@@ -114,21 +115,63 @@ local function makeWeaponTool(player:Player,id:string)
     tool:SetAttribute("WeaponArchetype",definition.Archetype)
     tool:SetAttribute("WeaponType",definition.AnimationSet)
     tool:SetAttribute("WeaponId",id)
+    tool:SetAttribute("WeaponWeight",definition.Weight or (definition.Archetype=="HeavySword" and 14 or definition.Archetype=="Spear" and 8 or definition.Archetype=="DualBlades" and 4 or 3))
+
+    local function detail(name:string,size:Vector3,offset:CFrame,color:Color3,material:Enum.Material,shape:Enum.PartType?)
+        local p=Instance.new("Part")
+        p.Name=name;p.Size=size;p.CFrame=offset;p.Color=color;p.Material=material
+        p.CanCollide=false;p.CanTouch=false;p.CanQuery=false;p.Massless=true;p.CastShadow=false
+        if shape then p.Shape=shape end
+        p.Parent=tool
+        local weld=Instance.new("WeldConstraint");weld.Part0=handle;weld.Part1=p;weld.Parent=p
+        return p
+    end
     local handle=Instance.new("Part")
-    handle.Name="Handle";handle.Size=Vector3.new(0.38,0.38,1.25)
-    handle.Color=Color3.fromRGB(73,53,48);handle.Material=Enum.Material.Metal
-    handle.CanCollide=false;handle.Massless=true;handle.Parent=tool
-    local blade=Instance.new("Part")
-    blade.Name="Blade";blade.Size=Vector3.new(0.22,definition.Archetype=="HeavySword" and 5.8 or 4.2,0.5)
-    blade.CFrame=handle.CFrame*CFrame.new(0,blade.Size.Y*0.5+0.2,0)
-    blade.Color=definition.Rarity=="Legendary" and Color3.fromRGB(226,169,75) or Color3.fromRGB(171,187,216)
-    blade.Material=Enum.Material.Metal;blade.CanCollide=false;blade.Massless=true;blade.Parent=tool
-    local weld=Instance.new("WeldConstraint");weld.Part0=handle;weld.Part1=blade;weld.Parent=handle
-    local guard=Instance.new("Part")
-    guard.Name="Guard";guard.Size=Vector3.new(1.15,0.18,0.28);guard.CFrame=handle.CFrame*CFrame.new(0,0.25,0)
-    guard.Color=Color3.fromRGB(158,110,61);guard.Material=Enum.Material.Metal;guard.CanCollide=false;guard.Massless=true;guard.Parent=tool
-    local guardWeld=Instance.new("WeldConstraint");guardWeld.Part0=handle;guardWeld.Part1=guard;guardWeld.Parent=handle
-    tool.Grip=CFrame.new(0,-0.75,0)*CFrame.Angles(math.rad(90),0,0)
+    handle.Name="Handle";handle.Size=Vector3.new(0.34,0.34,1.2)
+    handle.CFrame=CFrame.identity;handle.Color=Color3.fromRGB(67,47,42)
+    handle.Material=Enum.Material.Wood;handle.CanCollide=false;handle.CanTouch=false;handle.Massless=true;handle.Parent=tool
+
+    local metal=definition.Rarity=="Legendary" and Color3.fromRGB(231,184,94)
+        or definition.Rarity=="Mythic" and Color3.fromRGB(177,128,245)
+        or definition.Rarity=="Epic" and Color3.fromRGB(188,199,235)
+        or Color3.fromRGB(173,188,210)
+    local glow=definition.Rarity=="Legendary" and Color3.fromRGB(255,194,79)
+        or definition.Rarity=="Mythic" and Color3.fromRGB(190,105,255)
+        or Color3.fromRGB(109,176,255)
+
+    local bladeLength=definition.Archetype=="HeavySword" and 6.2 or definition.Archetype=="Spear" and 1.8 or 4.4
+    if definition.Archetype=="Spear" then
+        detail("SpearShaft",Vector3.new(0.24,6.7,0.24),CFrame.new(0,3.2,0),Color3.fromRGB(71,49,43),Enum.Material.Wood)
+        detail("SpearHead",Vector3.new(0.72,1.65,0.25),CFrame.new(0,7.05,0),metal,Enum.Material.Metal)
+        detail("SpearEdgeL",Vector3.new(0.28,1.2,0.12),CFrame.new(-0.25,7.1,-0.02)*CFrame.Angles(0,0,math.rad(-18)),glow,Enum.Material.Neon)
+        detail("SpearEdgeR",Vector3.new(0.28,1.2,0.12),CFrame.new(0.25,7.1,-0.02)*CFrame.Angles(0,0,math.rad(18)),glow,Enum.Material.Neon)
+    else
+        local blade=detail("Blade",Vector3.new(definition.Archetype=="HeavySword" and 0.72 or 0.42,bladeLength,definition.Archetype=="HeavySword" and 0.22 or 0.14),
+            CFrame.new(0,bladeLength*0.5+0.2,0),metal,Enum.Material.Metal)
+        detail("BladeFuller",Vector3.new(0.08,bladeLength*0.73,0.035),CFrame.new(0,bladeLength*0.53,-0.09),glow,Enum.Material.Neon)
+        if definition.Archetype=="HeavySword" then
+            detail("HeavyBladeGuard",Vector3.new(1.35,0.28,0.32),CFrame.new(0,0.35,0),Color3.fromRGB(75,53,63),Enum.Material.Metal)
+            detail("HeavyPommel",Vector3.new(0.78,0.78,0.78),CFrame.new(0,-0.8,0),glow,Enum.Material.Neon,Enum.PartType.Ball)
+            for side=-1,1,2 do
+                detail("BladeRune",Vector3.new(0.12,0.62,0.06),CFrame.new(side*0.23,2.1,-0.13)*CFrame.Angles(0,0,math.rad(side*12)),glow,Enum.Material.Neon)
+            end
+        else
+            detail("CrossGuard",Vector3.new(1.08,0.18,0.24),CFrame.new(0,0.32,0),Color3.fromRGB(145,115,78),Enum.Material.Metal)
+            detail("Pommel",Vector3.new(0.5,0.5,0.5),CFrame.new(0,-0.72,0),glow,Enum.Material.Neon,Enum.PartType.Ball)
+        end
+        if id=="Moonfang" then
+            detail("LunarGem",Vector3.new(0.3,0.42,0.2),CFrame.new(0,0.32,-0.18),Color3.fromRGB(185,173,255),Enum.Material.Neon,Enum.PartType.Ball)
+        end
+        if definition.Rarity=="Legendary" or definition.Rarity=="Mythic" then
+            local spark=Instance.new("Sparkles");spark.Name="RaritySparks";spark.SparkleColor=glow;spark.Parent=blade
+            local light=Instance.new("PointLight");light.Color=glow;light.Range=9;light.Brightness=0.55;light.Parent=blade
+        end
+    end
+    for i=1,4 do
+        detail("GripWrap",Vector3.new(0.39,0.07,0.4),CFrame.new(0,-0.48+(i-1)*0.2,0),Color3.fromRGB(106,66,50),Enum.Material.Fabric)
+    end
+    tool.Grip=definition.Archetype=="Spear" and CFrame.new(0,-2.1,0)*CFrame.Angles(math.rad(90),0,0)
+        or CFrame.new(0,-0.75,0)*CFrame.Angles(math.rad(90),0,0)
     tool.Parent=backpack
     local adventure=_G.EclipseAdventureService
     if adventure and adventure.RefreshStats then adventure.RefreshStats(player) end
