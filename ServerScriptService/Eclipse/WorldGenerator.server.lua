@@ -45,6 +45,7 @@ local function makeGrass(parent: Instance, position: Vector3, scale: number)
         local width = random:NextNumber(0.16, 0.34) * scale
         local blade = Instance.new("WedgePart")
         blade.Name = "GrassBlade"
+        blade:SetAttribute("EclipseDetail", true)
         blade.Size = Vector3.new(width, height, width)
         blade.CFrame = CFrame.new(position + Vector3.new(
             random:NextNumber(-0.65, 0.65) * scale,
@@ -66,16 +67,18 @@ end
 
 local function makeRock(parent: Instance, position: Vector3, size: Vector3, yaw: number, tilt: number)
     local useWedge = random:NextNumber() < 0.38
-    local shape = useWedge and nil or Enum.PartType.Block
-    local rock = makePart(
-        parent,
-        "FacetedRock",
-        size,
-        CFrame.new(position) * CFrame.Angles(math.rad(tilt), math.rad(yaw), math.rad(random:NextNumber(-7, 7))),
-        palette[({"RockDark", "RockMid", "RockLight"})[random:NextInteger(1, 3)]],
-        Enum.Material.Slate,
-        shape
-    )
+    local rockClass = useWedge and Instance.new("WedgePart") or Instance.new("Part")
+    rockClass.Name = "FacetedRock"
+    rockClass.Size = size
+    rockClass.CFrame = CFrame.new(position) * CFrame.Angles(math.rad(tilt), math.rad(yaw), math.rad(random:NextNumber(-7, 7)))
+    rockClass.Color = palette[({"RockDark", "RockMid", "RockLight"})[random:NextInteger(1, 3)]]
+    rockClass.Material = Enum.Material.Slate
+    rockClass.Anchored = true
+    rockClass.TopSurface = Enum.SurfaceType.Smooth
+    rockClass.BottomSurface = Enum.SurfaceType.Smooth
+    rockClass.CastShadow = true
+    rockClass.Parent = parent
+    local rock = rockClass
     rock.CanCollide = true
     rock.Reflectance = 0.025
 
@@ -89,6 +92,7 @@ local function makeRock(parent: Instance, position: Vector3, size: Vector3, yaw:
             palette.RockLight,
             Enum.Material.Slate
         )
+        seam:SetAttribute("EclipseDetail", true)
         seam.CanCollide = false
         seam.CastShadow = false
     end
