@@ -7,6 +7,7 @@ local RunService=game:GetService("RunService")
 local UserInputService=game:GetService("UserInputService")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local player=Players.LocalPlayer
+local traversal=ReplicatedStorage:WaitForChild("EclipseAdventure"):WaitForChild("TraversalState") :: RemoteEvent
 
 local character:Model?
 local humanoid:Humanoid?
@@ -95,6 +96,7 @@ end
 local bindName="EclipseOwnCharacterAnimation"
 RunService:BindToRenderStep(bindName,Enum.RenderPriority.Character.Value+1,function(dt)
     if not character or not humanoid or not root or humanoid.Health<=0 then return end
+    if humanoid:GetAttribute("EclipseUseAuthoredAnimation")==true then return end
     local t=os.clock()
     local moving=humanoid.MoveDirection.Magnitude>0.08
     local horizontal=Vector3.new(root.AssemblyLinearVelocity.X,0,root.AssemblyLinearVelocity.Z).Magnitude
@@ -245,11 +247,24 @@ if feedback and feedback:IsA("RemoteEvent") then
         end
     end)
 end
+local function setSprint(value:boolean)
+    if sprinting==value then return end
+    sprinting=value
+    traversal:FireServer("Sprint",value)
+end
 UserInputService.InputBegan:Connect(function(input,processed)
-    if not processed and input.KeyCode==Enum.KeyCode.LeftShift then sprinting=true end
+    if not processed and input.KeyCode==Enum.KeyCode.LeftShift then setSprint(true) end
 end)
 UserInputService.InputEnded:Connect(function(input)
-    if input.KeyCode==Enum.KeyCode.LeftShift then sprinting=false end
+    if input.KeyCode==Enum.KeyCode.LeftShift then setSprint(false) end
 end)
+if UserInputService.TouchEnabled then
+    local gui=Instance.new("ScreenGui");gui.Name="EclipseMovementControls";gui.ResetOnSpawn=false;gui.DisplayOrder=34;gui.Parent=player:WaitForChild("PlayerGui")
+    local run=Instance.new("TextButton");run.Name="Sprint";run.Size=UDim2.fromOffset(64,64);run.Position=UDim2.new(1,-86,1,-120)
+    run.BackgroundColor3=Color3.fromRGB(44,35,64);run.Text="CORRER";run.TextColor3=Color3.new(1,1,1);run.TextSize=11;run.Font=Enum.Font.GothamBold;run.Parent=gui
+    local c=Instance.new("UICorner");c.CornerRadius=UDim.new(1,0);c.Parent=run
+    run.InputBegan:Connect(function(input) if input.UserInputType==Enum.UserInputType.Touch or input.UserInputType==Enum.UserInputType.MouseButton1 then setSprint(true) end end)
+    run.InputEnded:Connect(function(input) if input.UserInputType==Enum.UserInputType.Touch or input.UserInputType==Enum.UserInputType.MouseButton1 then setSprint(false) end end)
+end
 if player.Character then task.spawn(bind,player.Character) end
 player.CharacterAdded:Connect(bind)
