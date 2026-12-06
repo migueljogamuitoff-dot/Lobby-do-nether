@@ -1,0 +1,128 @@
+--!strict
+-- ECLIPSE | Mounts and gliders. Ownership and glide eligibility are checked server-side.
+local Players=game:GetService("Players")
+local ReplicatedStorage=game:GetService("ReplicatedStorage")
+local Workspace=game:GetService("Workspace")
+local RunService=game:GetService("RunService")
+local Catalog=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseCatalog"))
+local adventureFolder=ReplicatedStorage:WaitForChild("EclipseAdventure")
+local MountAction=adventureFolder:FindFirstChild("MountAction") or Instance.new("RemoteEvent")
+MountAction.Name="MountAction";MountAction.Parent=adventureFolder
+local TraversalState=adventureFolder:WaitForChild("TraversalState") :: RemoteEvent
+local activeMounts:{[number]:Model}={}
+local gliding:{[number]:boolean}={}
+
+local function makePart(parent:Instance,name:string,size:Vector3,cf:CFrame,color:Color3,material:Enum.Material)
+    local p=Instance.new("Part");p.Name=name;p.Size=size;p.CFrame=cf;p.Color=color;p.Material=material
+    p.CanCollide=false;p.CanTouch=false;p.Massless=true;p.Parent=parent;return p
+end
+local function weld(a:BasePart,b:BasePart)
+    local w=Instance.new("WeldConstraint");w.Part0=a;w.Part1=b;w.Parent=b;return w
+end
+local function createMount(player:Player,mountId:string)
+    local def=Catalog.Mounts[mountId];if not def then return end
+    local adventure=_G.EclipseAdventureService
+    local data=adventure and adventure.GetData(player)
+    if not data or not data.OwnedMounts[mountId] then return end
+    local char=player.Character;local root=char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+    local hum=char and char:FindFirstChildOfClass("Humanoid")
+    if not root or not hum or hum.Health<=0 then return end
+    if activeMounts[player.UserId] then activeMounts[player.UserId]:Destroy();activeMounts[player.UserId]=nil;return end
+
+    local model=Instance.new("Model");model.Name=mountId;model:SetAttribute("OwnerUserId",player.UserId)
+    local mountRoot=Instance.new("Part");mountRoot.Name="MountRoot";mountRoot.Size=Vector3.new(3,1.4,4.4)
+    mountRoot.CFrame=root.CFrame*CFrame.new(0,0,-8);mountRoot.Transparency=1;mountRoot.Anchored=false
+    mountRoot.CanCollide=true;mountRoot.Parent=model;model.PrimaryPart=mountRoot
+    local body=makePart(model,"Body",Vector3.new(2.3,2.6,4),mountRoot.CFrame*CFrame.new(0,1.5,0),Color3.fromRGB(87,61,54),Enum.Material.SmoothPlastic)
+    weld(mountRoot,body)
+    local neck=makePart(model,"Neck",Vector3.new(1.25,2.2,1.5),mountRoot.CFrame*CFrame.new(0,2.8,-1.45)*CFrame.Angles(math.rad(-20),0,0),Color3.fromRGB(104,72,61),Enum.Material.SmoothPlastic);weld(body,neck)
+    local head=makePart(model,"Head",Vector3.new(1.35,1.35,1.55),mountRoot.CFrame*CFrame.new(0,3.55,-2.2),Color3.fromRGB(118,86,72),Enum.Material.SmoothPlastic);weld(neck,head)
+    local muzzle=makePart(model,"Muzzle",Vector3.new(0.85,0.6,0.75),head.CFrame*CFrame.new(0,-0.3,-0.8),Color3.fromRGB(50,42,45),Enum.Material.SmoothPlastic);weld(head,muzzle)
+    for side=-1,1,2 do
+        local ear=makePart(model,"Ear",Vector3.new(0.35,0.95,0.3),head.CFrame*CFrame.new(side*0.42,0.9,0),Color3.fromRGB(68,49,48),Enum.Material.SmoothPlastic);weld(head,ear)
+        local eye=makePart(model,"Eye",Vector3.new(0.12,0.12,0.08),head.CFrame*CFrame.new(side*0.57,0.16,-0.62),Color3.fromRGB(255,171,91),Enum.Material.Neon);weld(head,eye)
+    end
+    local saddle=makePart(model,"Saddle",Vector3.new(2,0.42,2.1),body.CFrame*CFrame.new(0,1.45,0.25),Color3.fromRGB(45,31,36),Enum.Material.Leather);weld(body,saddle)
+    local seat=Instance.new("VehicleSeat");seat.Name="RiderSeat";seat.Size=Vector3.new(1.5,0.5,1.5)
+    seat.CFrame=body.CFrame*CFrame.new(0,1.75,0.25);seat.Transparency=1;seat.CanCollide=false;seat.MaxSpeed=def.Speed
+    seat.Torque=12000;seat.TurnSpeed=2;seat.Parent=model;weld(body,seat)
+    local legs={}
+    for x=-1,1,2 do for z=-1,1,2 do
+        local leg=makePart(model,"Leg",Vector3.new(0.55,2.1,0.65),mountRoot.CFrame*CFrame.new(x*0.72,0.15,z*1.3),Color3.fromRGB(55,43,43),Enum.Material.SmoothPlastic)
+        leg.Massless=true
+        local joint=Instance.new("Motor6D");joint.Name="LegJoint";joint.Part0=mountRoot;joint.Part1=leg
+        joint.C0=CFrame.new(x*0.72,-0.2,z*1.3);joint.C1=CFrame.new(0,0.8,0);joint.Parent=mountRoot
+        table.insert(legs,joint)
+    end end
+    local tail=makePart(model,"Tail",Vector3.new(0.4,2.3,0.45),body.CFrame*CFrame.new(0,0.3,2.15)*CFrame.Angles(math.rad(-25),0,0),Color3.fromRGB(43,35,37),Enum.Material.SmoothPlastic);weld(body,tail)
+    model.Parent=Workspace
+    local light=Instance.new("PointLight");light.Color=Color3.fromRGB(181,127,255);light.Range=8;light.Brightness=0.4;light.Parent=head
+    activeMounts[player.UserId]=model
+    task.defer(function()
+        seat:Sit(hum)
+        pcall(function() mountRoot:SetNetworkOwner(player) end)
+    end)
+    local connection
+    connection=RunService.Heartbeat:Connect(function(dt)
+        if not model.Parent or not seat.Parent then connection:Disconnect();return end
+        if seat.Occupant~=hum then
+            task.delay(2,function()
+                if activeMounts[player.UserId]==model then model:Destroy();activeMounts[player.UserId]=nil end
+            end)
+            return
+        end
+        local throttle=seat.ThrottleFloat
+        local steer=seat.SteerFloat
+        local velocity=mountRoot.AssemblyLinearVelocity
+        mountRoot.AssemblyLinearVelocity=Vector3.new(mountRoot.CFrame.LookVector.X*throttle*def.Speed,velocity.Y,mountRoot.CFrame.LookVector.Z*throttle*def.Speed)
+        mountRoot.AssemblyAngularVelocity=Vector3.new(0,-steer*def.Speed*0.055,0)
+        local gait=os.clock()*math.max(3,math.abs(throttle)*11)
+        for i,joint in ipairs(legs) do
+            joint.Transform=CFrame.Angles(math.sin(gait+(i%2)*math.pi)*math.rad(22)*math.abs(throttle),0,0)
+        end
+    end)
+end
+
+local function setGlide(player:Player,on:boolean,gliderId:string?)
+    local char=player.Character;local root=char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+    local hum=char and char:FindFirstChildOfClass("Humanoid")
+    if not char or not root or not hum then return end
+    if not on then
+        local old=root:FindFirstChild("EclipseGlideForce");if old then old:Destroy() end
+        local wings=char:FindFirstChild("EclipseGlider");if wings then wings:Destroy() end
+        gliding[player.UserId]=nil
+        TraversalState:FireClient(player,"Glide",false)
+        return
+    end
+    local adventure=_G.EclipseAdventureService
+    local data=adventure and adventure.GetData(player)
+    local id=gliderId or "WandererGlider"
+    if not data or not data.OwnedGliders[id] or hum.FloorMaterial~=Enum.Material.Air then return end
+    if gliding[player.UserId] then return end
+    local attachment=Instance.new("Attachment");attachment.Name="EclipseGlideAttachment";attachment.Parent=root
+    local force=Instance.new("VectorForce");force.Name="EclipseGlideForce";force.Attachment0=attachment
+    force.RelativeTo=Enum.ActuatorRelativeTo.World;force.ApplyAtCenterOfMass=true
+    force.Force=Vector3.new(0,root.AssemblyMass*Workspace.Gravity*0.72,0);force.Parent=root
+    local torso=char:FindFirstChild("UpperTorso") :: BasePart?
+    if torso then
+        local wingModel=Instance.new("Model");wingModel.Name="EclipseGlider";wingModel.Parent=char
+        local color=id=="Moonwing" and Color3.fromRGB(148,191,255) or id=="AbyssWings" and Color3.fromRGB(100,61,148) or Color3.fromRGB(151,120,92)
+        for side=-1,1,2 do
+            local wing=makePart(wingModel,"Wing",Vector3.new(0.3,0.22,5.5),torso.CFrame*CFrame.new(side*2,0.65,0)*CFrame.Angles(0,0,math.rad(side*12)),color,Enum.Material.Fabric)
+            wing.Massless=true;weld(torso,wing)
+        end
+    end
+    gliding[player.UserId]=true
+    TraversalState:FireClient(player,"Glide",true)
+end
+
+MountAction.OnServerEvent:Connect(function(player,action,id)
+    if action=="Mount" and typeof(id)=="string" then createMount(player,id)
+    elseif action=="Glide" then setGlide(player,id~=false,typeof(id)=="string" and id or nil)
+    elseif action=="StopGlide" then setGlide(player,false) end
+end)
+Players.PlayerRemoving:Connect(function(player)
+    local mount=activeMounts[player.UserId];if mount then mount:Destroy() end
+    activeMounts[player.UserId]=nil;gliding[player.UserId]=nil
+end)
+print("[ECLIPSE] Mount and glider controller ready.")
