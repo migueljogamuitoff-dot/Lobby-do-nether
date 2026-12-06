@@ -5,6 +5,7 @@ local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local DataStoreService=game:GetService("DataStoreService")
 local Catalog=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseCatalog"))
 local ArmorVisuals=require(script.Parent:WaitForChild("ArmorVisuals"))
+local RaceVisuals=require(script.Parent:WaitForChild("RaceVisuals"))
 local store=DataStoreService:GetDataStore("EclipseAdventureData_v1")
 local profiles:{[number]:any}={}
 local loaded:{[number]:boolean}={}
@@ -103,6 +104,10 @@ local function applyStats(player:Player)
             ArmorVisuals.Apply(char,d.Armor)
             char:SetAttribute("EclipseVisualArmor",d.Armor)
         end
+        if char:GetAttribute("EclipseVisualRace")~=d.Race then
+            RaceVisuals.Apply(char,d.Race)
+            char:SetAttribute("EclipseVisualRace",d.Race)
+        end
         char:SetAttribute("EclipseDefense",armor.Defense+stats.Endurance*0.5)
         local hum=char:FindFirstChildOfClass("Humanoid")
         if hum then
@@ -198,14 +203,18 @@ task.spawn(function()
             local d=profiles[player.UserId];local t=traversal[player.UserId]
             if d then
                 local race=Catalog.Races[d.Race];local armor=Catalog.Armors[d.Armor]
-                local max=(race.Stamina or 100)+d.Stats.Endurance*5+(player:GetAttribute("EclipseClanStaminaBonus") or 0)*100
+                local max=(race.Stamina or 100)+d.Stats.Endurance*5+math.max(0,(player:GetAttribute("EclipseLevel") or 1)-1)*0.35+(player:GetAttribute("EclipseClanStaminaBonus") or 0)*100
                 local stamina=player:GetAttribute("EclipseStamina") or max
                 local weight=player:GetAttribute("EclipseCarryWeight") or armor.Weight
                 local cost=0
                 if t then
                     if t.Sprint then cost+=4.2 end
                     if t.Climb then cost+=6.5*armor.StaminaCost*(1+weight/30) end
-                    if t.Glide or player:GetAttribute("EclipseGliding")==true then cost+=Catalog.Gliders.WandererGlider.Drain end
+                    if t.Glide or player:GetAttribute("EclipseGliding")==true then
+                        local gliderId=player:GetAttribute("EclipseActiveGlider") or "WandererGlider"
+                        local glider=Catalog.Gliders[gliderId] or Catalog.Gliders.WandererGlider
+                        cost+=glider.Drain
+                    end
                 end
                 if cost>0 then stamina=math.max(0,stamina-cost*0.2)
                 else stamina=math.min(max,stamina+5.5*0.2) end
