@@ -118,7 +118,8 @@ local function slider(name:string,min:number,max:number,value:number,suffix:stri
 end
 
 section("ECLIPSE  •  CONFIGURAÇÕES")
-local chestButton=actionButton("Pular cutscene de baú: "..(settings.SkipChestCutscene and "SIM" or "NÃO"),function()
+local chestButton:TextButton
+chestButton=actionButton("Pular cutscene de baú: "..(settings.SkipChestCutscene and "SIM" or "NÃO"),function()
     settings.SkipChestCutscene=not settings.SkipChestCutscene
     chestButton.Text="Pular cutscene de baú: "..(settings.SkipChestCutscene and "SIM" or "NÃO")
     updateSettings:FireServer(settings)
