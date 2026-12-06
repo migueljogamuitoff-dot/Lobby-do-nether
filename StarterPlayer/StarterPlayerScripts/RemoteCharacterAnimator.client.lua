@@ -130,6 +130,18 @@ RunService.RenderStepped:Connect(function(dt)
             waist*=CFrame.Angles(breath,0,0)
         end
 
+        local animator=humanoid:FindFirstChildOfClass("Animator")
+        local authoredPlaying=false
+        if animator then
+            for _,track in ipairs(animator:GetPlayingAnimationTracks()) do
+                if track.IsPlaying and track.Priority>=Enum.AnimationPriority.Movement then
+                    authoredPlaying=true
+                    break
+                end
+            end
+        end
+        if authoredPlaying then continue end
+
         local action=character:GetAttribute("LastCombatAction")
         local actionAt=character:GetAttribute("LastCombatActionAt") or 0
         if actionAt>state.LastActionAt then
