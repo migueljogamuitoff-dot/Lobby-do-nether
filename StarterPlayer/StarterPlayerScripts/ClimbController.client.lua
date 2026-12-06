@@ -13,7 +13,7 @@ local character:Model?
 local humanoid:Humanoid?
 local root:BasePart?
 local climbNormal=Vector3.zero
-local climbPart:BasePart?
+local climbPart:Instance?
 local oldAutoRotate=true
 local climbUp=false
 local climbDown=false
@@ -37,6 +37,14 @@ local function findSurface()
     rayParams.FilterDescendantsInstances={character}
     return Workspace:Raycast(root.Position+Vector3.new(0,1.2,0),root.CFrame.LookVector*4,rayParams)
 end
+local function isClimbable(hit:RaycastResult)
+    if hit.Instance==Workspace.Terrain then
+        local steep=hit.Normal.Y<0.58
+        local rock=hit.Material==Enum.Material.Rock or hit.Material==Enum.Material.Slate or hit.Material==Enum.Material.Ground
+        return steep and rock
+    end
+    return hit.Instance:IsA("BasePart") and CollectionService:HasTag(hit.Instance,"EclipseClimbable")
+end
 local function stopClimb()
     if not climbing then return end
     climbing=false;controls.Enabled=false;traversal:FireServer("Climb",false)
@@ -57,7 +65,7 @@ local function startClimb(hit:RaycastResult)
     climbing=true;controls.Enabled=UserInputService.TouchEnabled
     traversal:FireServer("Climb",true)
     humanoid:SetAttribute("EclipseClimbing",true)
-    climbPart=hit.Instance :: BasePart;climbNormal=hit.Normal
+    climbPart=hit.Instance;climbNormal=hit.Normal
     oldAutoRotate=humanoid.AutoRotate;humanoid.AutoRotate=false
     humanoid:ChangeState(Enum.HumanoidStateType.Physics)
     local attachment=Instance.new("Attachment");attachment.Name="EclipseClimbAttachment";attachment.Parent=root
@@ -89,7 +97,7 @@ RunService.Heartbeat:Connect(function()
     if not climbing then
         if humanoid.MoveDirection.Magnitude>0.1 and (player:GetAttribute("EclipseStamina") or 100)>3 then
             local hit=findSurface()
-            if hit and hit.Instance:IsA("BasePart") and CollectionService:HasTag(hit.Instance,"EclipseClimbable") then startClimb(hit) end
+            if hit and isClimbable(hit) then startClimb(hit) end
         end
         return
     end
