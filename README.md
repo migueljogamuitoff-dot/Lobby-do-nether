@@ -32,10 +32,18 @@ Experiências Roblox não podem definir diretamente a resolução interna de ren
 
 O módulo `CinematicService` fornece `PlayLegendaryWeapon(player, nome, raridade)`, `PlayBossIntro(player, nome, posição)` e `PlayChest(player, posição, raridade)`. Os sistemas de drop, boss e baú devem chamar essas funções no servidor quando forem implementados. A opção de pular a animação de baú é salva por jogador. A HUD mobile apresenta barra de vida, menu de opções, FOV e escala de interface. Sensibilidade fica persistida para ser consumida pelo futuro controlador de combate/câmera; a câmera padrão do Roblox não expõe um controle Luau universal de sensibilidade touch.
 
+## Combate, estilos e animação
+
+O primeiro framework de combate oferece ataques leves/pesados, esquiva e três habilidades com energia e recarga validadas no servidor. O cliente apresenta botões touch e atalhos de teclado. Os arquétipos definidos são `Fists`, `LightSword`, `HeavySword`, `DualBlades` e `Spear`. Em cada Tool, configure `WeaponArchetype` com a chave exata do arquétipo para dano/alcance/velocidade e `WeaponType` com `Fists`, `Light`, `Heavy`, `Dual` ou `Spear` para a postura procedural. A camada procedural atual cria postura idle, oscilação de caminhada/corrida, golpes, esquiva e saque/guarda em rigs R15. É uma base funcional de movimento, não substitui clips finais autorados no Animation Editor; IDs de animação publicados não são inventados.
+
+## Escalada
+
+O controlador contextual procura peças com a tag `EclipseClimbable`. As paredes do posto de vigia gerado recebem essa tag. Para ampliar a escalada, marque faces/peças de montanha adequadas com a mesma tag. No celular, o direcional virtual move o personagem para cima durante a escalada; pular solta a parede.
+
 ## Próximos módulos
 
 Combate, atributos, inventário, drops, IA de monstros, chefes, crafting, construção, lobby, streaming por regiões, áudio e VFX serão adicionados em etapas testáveis. Nenhum sistema futuro é considerado pronto apenas por estar listado aqui.
 
 ## Estado
 
-Marco 02 — cenário inicial Vale das Cinzas, perfis gráficos, HUD mobile, opções persistentes e APIs de cutscene. Ainda precisa de teste no cliente Roblox/Rustudio; cutscenes dependem da integração dos futuros sistemas de baú, boss e drop.
+Marco 03 — cenário Vale das Cinzas, gráficos mobile, HUD/opções, cutscene API, combate inicial, habilidades, animação procedural R15 e escalada contextual. Requer teste no Roblox/Rustudio; clips finais de animação, modelos de armas, VFX/SFX, chefes e drops ainda serão integrados.
