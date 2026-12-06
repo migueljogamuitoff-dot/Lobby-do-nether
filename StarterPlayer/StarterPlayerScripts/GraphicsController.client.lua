@@ -18,6 +18,7 @@ local currentPreset = "Medio"
 local detailScale = Config.Visual.DefaultDetailScale
 local autoAdjust = Config.Visual.AutoAdjust
 local fpsSamples = 0
+local fpsFrameCount = 0
 local fpsElapsed = 0
 local fpsAverage = 60
 local lastAutoChange = 0
@@ -245,13 +246,15 @@ closeButton.Activated:Connect(function() panel.Visible = false end)
 RunService.RenderStepped:Connect(function(deltaTime)
     if deltaTime > 0 then
         fpsSamples += 1 / deltaTime
+        fpsFrameCount += 1
         fpsElapsed += deltaTime
     end
     if fpsElapsed >= 3 then
-        fpsAverage = fpsSamples / math.max(1, math.floor(fpsElapsed / (fpsElapsed / math.max(1, fpsSamples))))
+        fpsAverage = fpsSamples / math.max(1, fpsFrameCount)
         -- Smooth estimate; avoid reacting to one short frame spike.
         fpsAverage = math.clamp(fpsAverage, 5, 240)
         fpsSamples = 0
+        fpsFrameCount = 0
         fpsElapsed = 0
         status.Text = string.format("Perfil: %s  •  FPS aprox.: %d", currentPreset, math.floor(fpsAverage + 0.5))
 
