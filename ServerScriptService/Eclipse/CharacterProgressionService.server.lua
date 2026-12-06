@@ -19,7 +19,8 @@ local TraversalState=remote("TraversalState","RemoteEvent") :: RemoteEvent
 
 local function defaultData()
     return {Race="Human",Clan="None",Armor="Traveler",Stats={Strength=0,Endurance=0,Agility=0,Spirit=0},
-        OwnedMounts={AshenSteed=true},OwnedGliders={WandererGlider=true},ActiveQuest=nil,QuestProgress={},CompletedQuests={}}
+        OwnedArmors={Traveler=true},OwnedMounts={AshenSteed=true},OwnedGliders={WandererGlider=true},
+        ActiveQuest=nil,QuestProgress={},CompletedQuests={}}
 end
 local function sanitize(data:any)
     local d=defaultData();if typeof(data)~="table" then return d end
@@ -28,6 +29,9 @@ local function sanitize(data:any)
     if Catalog.Armors[data.Armor] then d.Armor=data.Armor end
     if typeof(data.Stats)=="table" then
         for key in pairs(d.Stats) do d.Stats[key]=math.clamp(math.floor(tonumber(data.Stats[key]) or 0),0,100) end
+    end
+    if typeof(data.OwnedArmors)=="table" then
+        for id,value in pairs(data.OwnedArmors) do if Catalog.Armors[id] and value==true then d.OwnedArmors[id]=true end end
     end
     for key in pairs(d.OwnedMounts) do d.OwnedMounts[key]=true end
     if typeof(data.OwnedMounts)=="table" then for id,value in pairs(data.OwnedMounts) do if Catalog.Mounts[id] and value==true then d.OwnedMounts[id]=true end end end
@@ -78,16 +82,30 @@ end
 local function getData(player:Player) return profiles[player.UserId] end
 local API={}
 function API.GetData(player:Player) return getData(player) end
+function API.OwnArmor(player:Player,id:string)
+    local d=getData(player);if not d or not Catalog.Armors[id] then return false end
+    d.OwnedArmors[id]=true;publish(player);task.spawn(save,player);return true
+end
+function API.OwnMount(player:Player,id:string)
+    local d=getData(player);if not d or not Catalog.Mounts[id] then return false end
+    d.OwnedMounts[id]=true;publish(player);task.spawn(save,player);return true
+end
+function API.OwnGlider(player:Player,id:string)
+    local d=getData(player);if not d or not Catalog.Gliders[id] then return false end
+    d.OwnedGliders[id]=true;publish(player);task.spawn(save,player);return true
+end
 function API.AdvanceQuest(player:Player,kind:string,target:string,amount:number)
     local d=getData(player);if not d or not d.ActiveQuest then return end
     local q=Catalog.Quests[d.ActiveQuest]
     if not q or q.Type~=kind or q.Target~=target then return end
     d.QuestProgress[d.ActiveQuest]=math.min(q.Count,(d.QuestProgress[d.ActiveQuest] or 0)+amount)
     if d.QuestProgress[d.ActiveQuest]>=q.Count then
+        local completedId=d.ActiveQuest
         local service=_G.EclipseProfileService
         if service then service.AddXP(player,q.XP);service.AddGold(player,q.Gold) end
-        d.CompletedQuests[d.ActiveQuest]=true
+        d.CompletedQuests[completedId]=true
         d.ActiveQuest=nil
+        if completedId=="Main_02" then player:SetAttribute("EclipseSecretMerchantUnlocked",true) end
         player:SetAttribute("EclipseQuestReady",true)
     end
     publish(player);task.spawn(save,player)
@@ -113,7 +131,7 @@ Action.OnServerEvent:Connect(function(player,action,value)
         d.Race=value;player:SetAttribute("EclipseRaceChosen",true)
     elseif action=="JoinClan" and typeof(value)=="string" and Catalog.Clans[value] then
         d.Clan=value
-    elseif action=="EquipArmor" and typeof(value)=="string" and Catalog.Armors[value] then
+    elseif action=="EquipArmor" and typeof(value)=="string" and Catalog.Armors[value] and d.OwnedArmors[value] then
         d.Armor=value
     elseif action=="AllocateStat" and typeof(value)=="string" and d.Stats[value]~=nil then
         local service=_G.EclipseProfileService
