@@ -152,7 +152,19 @@ RunService:BindToRenderStep(bindName,Enum.RenderPriority.Character.Value+1,funct
         lArm=CFrame.Angles(math.rad(-7),0,math.rad(-8))
     end
 
-    if climb then
+    if humanoid.SeatPart then
+        rArm=CFrame.Angles(math.rad(-58),0,math.rad(8))
+        lArm=CFrame.Angles(math.rad(-58),0,math.rad(-8))
+        rElbow=CFrame.Angles(math.rad(-34),0,0);lElbow=CFrame.Angles(math.rad(-34),0,0)
+        rHip=CFrame.Angles(math.rad(-68),0,0);lHip=CFrame.Angles(math.rad(-68),0,0)
+        waist=CFrame.Angles(math.rad(-4),0,0)
+    elseif player:GetAttribute("EclipseGliding")==true then
+        rArm=CFrame.Angles(math.rad(-18),0,math.rad(78))
+        lArm=CFrame.Angles(math.rad(-18),0,math.rad(-78))
+        rElbow=CFrame.Angles(math.rad(-8),0,0);lElbow=CFrame.Angles(math.rad(-8),0,0)
+        waist=CFrame.Angles(math.rad(-8),0,0)
+        rHip=CFrame.Angles(math.rad(8),0,0);lHip=CFrame.Angles(math.rad(8),0,0)
+    elseif climb then
         local climbWave=math.sin(t*5.5)
         rArm=CFrame.Angles(math.rad(-105+climbWave*24),0,math.rad(12))
         lArm=CFrame.Angles(math.rad(-105-climbWave*24),0,math.rad(-12))
@@ -211,6 +223,24 @@ RunService:BindToRenderStep(bindName,Enum.RenderPriority.Character.Value+1,funct
             rArm*=CFrame.Angles(math.rad(-85*anticipation+110*hit),0,math.rad(72*recovery))
             lArm*=CFrame.Angles(math.rad(-40*anticipation+55*hit),0,math.rad(-28*recovery))
             waist*=CFrame.Angles(math.rad(20*hit),math.rad(-22*hit),0)
+        elseif not weaponDrawn then
+            local punchSide=(combo%2==0) and -1 or 1
+            local punch=math.rad(82*hit)
+            if punchSide>0 then
+                rArm*=CFrame.Angles(math.rad(-18*anticipation-punch),0,math.rad(8*hit))
+                rElbow*=CFrame.Angles(math.rad(-12+28*hit),0,0)
+                lArm*=CFrame.Angles(math.rad(-8*anticipation),0,math.rad(-8))
+            else
+                lArm*=CFrame.Angles(math.rad(-18*anticipation-punch),0,math.rad(-8*hit))
+                lElbow*=CFrame.Angles(math.rad(-12+28*hit),0,0)
+                rArm*=CFrame.Angles(math.rad(-8*anticipation),0,math.rad(8))
+            end
+            waist*=CFrame.Angles(math.rad(5*hit),math.rad(-14*punchSide*hit),0)
+        elseif weaponType=="Spear" then
+            rArm*=CFrame.Angles(math.rad(-28*anticipation-82*hit),math.rad(4*hit),math.rad(6*hit))
+            lArm*=CFrame.Angles(math.rad(-30*anticipation-52*hit),0,math.rad(-5*hit))
+            rElbow*=CFrame.Angles(math.rad(-24+48*hit),0,0)
+            waist*=CFrame.Angles(math.rad(8*hit),math.rad(-9*hit),0)
         else
             local side=(math.floor(elapsed*11)%2==0) and 1 or -1
             local swing=weaponType=="Dual" and 82 or 68
