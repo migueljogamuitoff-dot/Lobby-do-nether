@@ -82,6 +82,12 @@ end
 local function getData(player:Player) return profiles[player.UserId] end
 local API={}
 function API.GetData(player:Player) return getData(player) end
+function API.StartQuest(player:Player,id:string)
+    local d=getData(player);local q=Catalog.Quests[id]
+    if not d or not q or d.ActiveQuest or d.CompletedQuests[id] then return false end
+    d.ActiveQuest=id;d.QuestProgress[id]=d.QuestProgress[id] or 0
+    publish(player);task.spawn(save,player);return true
+end
 function API.OwnArmor(player:Player,id:string)
     local d=getData(player);if not d or not Catalog.Armors[id] then return false end
     d.OwnedArmors[id]=true;publish(player);task.spawn(save,player);return true
