@@ -92,6 +92,8 @@ local function addXP(player:Player,amount:number)
     while p.Level<1000 and p.XP>=needed(p.Level) do
         p.XP-=needed(p.Level);p.Level+=1;p.SkillPoints+=1
     end
+    local adventure=_G.EclipseAdventureService
+    if adventure and adventure.RefreshStats then adventure.RefreshStats(player) end
     publish(player);task.spawn(save,player)
 end
 local function makeWeaponTool(player:Player,id:string)
