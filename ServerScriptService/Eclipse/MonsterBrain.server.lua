@@ -1,0 +1,130 @@
+--!strict
+-- ECLIPSE | Tag any R15/Rig humanoid with CollectionService tag "EclipseMonster".
+-- Attributes supported: MonsterId, AggroRange, AttackRange, IsBoss.
+local Players=game:GetService("Players")
+local CollectionService=game:GetService("CollectionService")
+local PathfindingService=game:GetService("PathfindingService")
+local RunService=game:GetService("RunService")
+local ReplicatedStorage=game:GetService("ReplicatedStorage")
+local Catalog=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseCatalog"))
+local random=Random.new()
+
+local brains={}
+local function nearestTarget(root:BasePart,range:number)
+    local best,bestDistance=nil,range
+    for _,player in ipairs(Players:GetPlayers()) do
+        local char=player.Character;local hum=char and char:FindFirstChildOfClass("Humanoid")
+        local targetRoot=char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+        if hum and hum.Health>0 and targetRoot then
+            local distance=(targetRoot.Position-root.Position).Magnitude
+            if distance<bestDistance then best=player;bestDistance=distance end
+        end
+    end
+    return best,bestDistance
+end
+local function canSee(model:Model,from:Vector3,to:Vector3)
+    local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances={model}
+    local hit=workspace:Raycast(from,to-from,params)
+    return not hit or (hit.Position-to).Magnitude<3
+end
+local function pathTo(brain:any,destination:Vector3)
+    if os.clock()-brain.LastPath<1.1 then return end
+    brain.LastPath=os.clock()
+    local path=PathfindingService:CreatePath({AgentRadius=2.5,AgentHeight=5,AgentCanJump=true,WaypointSpacing=7})
+    local ok=pcall(function() path:ComputeAsync(brain.Root.Position,destination) end)
+    if ok and path.Status==Enum.PathStatus.Success then
+        brain.Waypoints=path:GetWaypoints();brain.WaypointIndex=2
+    else brain.Waypoints=nil end
+end
+local function moveBrain(brain:any,position:Vector3)
+    if brain.Waypoints and brain.WaypointIndex<=#brain.Waypoints then
+        local waypoint=brain.Waypoints[brain.WaypointIndex]
+        if (brain.Root.Position-waypoint.Position).Magnitude<5 then brain.WaypointIndex+=1;waypoint=brain.Waypoints[brain.WaypointIndex] end
+        if waypoint then
+            if waypoint.Action==Enum.PathWaypointAction.Jump then brain.Humanoid.Jump=true end
+            brain.Humanoid:MoveTo(waypoint.Position);return
+        end
+    end
+    brain.Humanoid:MoveTo(position)
+end
+local function engage(brain:any,target:Player,distance:number)
+    local char=target.Character;local targetHum=char and char:FindFirstChildOfClass("Humanoid")
+    local targetRoot=char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+    if not targetHum or not targetRoot then return end
+    local now=os.clock();local direction=(targetRoot.Position-brain.Root.Position)
+    local flat=Vector3.new(direction.X,0,direction.Z)
+    if flat.Magnitude>0 then brain.Root.CFrame=CFrame.lookAt(brain.Root.Position,brain.Root.Position+flat.Unit) end
+
+    -- Combatants defend if the player is winding up (communicated by player attack attributes).
+    local targetAttacking=char:GetAttribute("EclipseAttackWindup")==true
+    if targetAttacking and distance<14 and now-brain.LastDodge>4 and random:NextNumber()<0.62 then
+        brain.LastDodge=now
+        local side=brain.Root.CFrame.RightVector*(random:NextInteger(0,1)==0 and -1 or 1)
+        brain.Humanoid:MoveTo(brain.Root.Position+side*13)
+        brain.State="Dodge";return
+    end
+    if brain.Profile.Behavior=="GuardFighter" and distance<18 and now-brain.LastGuard>5 and random:NextNumber()<0.42 then
+        brain.LastGuard=now;brain.State="Guard";brain.Model:SetAttribute("IsGuarding",true)
+        task.delay(1.1,function() if brain.Model.Parent then brain.Model:SetAttribute("IsGuarding",false) end end)
+    end
+    if distance>brain.AttackRange then
+        if not canSee(brain.Model,brain.Root.Position+Vector3.new(0,2,0),targetRoot.Position+Vector3.new(0,2,0)) then
+            brain.State="Investigate";pathTo(brain,targetRoot.Position);moveBrain(brain,targetRoot.Position)
+        else
+            brain.State="Chase"
+            if brain.Profile.Behavior=="Ambusher" and distance<38 then
+                local flank=targetRoot.Position+targetRoot.CFrame.RightVector*10
+                pathTo(brain,flank);moveBrain(brain,flank)
+            else brain.Humanoid:MoveTo(targetRoot.Position) end
+        end
+        return
+    end
+    brain.State="Attack"
+    if now-brain.LastAttack>=brain.AttackDelay then
+        brain.LastAttack=now
+        local damage=brain.Profile.Damage
+        if brain.Profile.Behavior=="PackHunter" and distance<8 then damage*=1.2 end
+        targetHum:TakeDamage(damage)
+        brain.Model:SetAttribute("LastAttackAt",now)
+        brain.Model:SetAttribute("AttackStyle",brain.Profile.Behavior)
+    end
+end
+
+local function register(model:Instance)
+    if not model:IsA("Model") or brains[model] then return end
+    local hum=model:FindFirstChildOfClass("Humanoid");local root=model:FindFirstChild("HumanoidRootPart")
+    if not hum or not root or not root:IsA("BasePart") then return end
+    local id=model:GetAttribute("MonsterId") or "AshWolf"
+    local profile=Catalog.Monsters[id] or Catalog.Monsters.AshWolf
+    hum.MaxHealth=tonumber(model:GetAttribute("MaxHealth")) or profile.Health
+    hum.Health=hum.MaxHealth
+    hum.WalkSpeed=profile.Speed
+    brains[model]={Model=model,Humanoid=hum,Root=root,Profile=profile,State="Patrol",LastAttack=0,LastDodge=0,LastGuard=0,LastPath=0,AttackRange=profile.Behavior=="GuardFighter" and 9 or 6,AttackDelay=profile.Behavior=="Ambusher" and 1.6 or 2.0}
+    hum.Died:Connect(function()
+        model:SetAttribute("AIState","Dead")
+        task.delay(5,function() if model.Parent then model:Destroy() end end)
+    end)
+end
+for _,item in ipairs(CollectionService:GetTagged("EclipseMonster")) do register(item) end
+CollectionService:GetInstanceAddedSignal("EclipseMonster"):Connect(register)
+
+local accumulator=0
+RunService.Heartbeat:Connect(function(dt)
+    accumulator+=dt
+    if accumulator<0.25 then return end
+    accumulator=0
+    for model,brain in pairs(brains) do
+        if not model.Parent or brain.Humanoid.Health<=0 then brains[model]=nil;continue end
+        local range=tonumber(model:GetAttribute("AggroRange")) or brain.Profile.Detection
+        local target,distance=nearestTarget(brain.Root,range)
+        if target then engage(brain,target,distance)
+        else
+            brain.State="Patrol"
+            if not brain.PatrolAt or (brain.Root.Position-brain.PatrolAt).Magnitude<8 then
+                brain.PatrolAt=brain.Root.Position+Vector3.new(random:NextNumber(-32,32),0,random:NextNumber(-32,32))
+            end
+            brain.Humanoid:MoveTo(brain.PatrolAt)
+        end
+        model:SetAttribute("AIState",brain.State)
+    end
+end)
