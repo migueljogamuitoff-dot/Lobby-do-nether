@@ -9,8 +9,12 @@ local Workspace = game:GetService("Workspace")
 local player = Players.LocalPlayer
 local remote = ReplicatedStorage:WaitForChild("EclipseRemotes"):WaitForChild("Cinematic") :: RemoteEvent
 local settingsRemote = ReplicatedStorage:WaitForChild("EclipseRemotes"):WaitForChild("GetSettings") :: RemoteFunction
-local settings = {}
+local settingsUpdate = ReplicatedStorage:WaitForChild("EclipseRemotes"):WaitForChild("UpdateSettings") :: RemoteEvent
+local settings = {SkipChestCutscene = false}
 pcall(function() settings = settingsRemote:InvokeServer() end)
+settingsUpdate.OnClientEvent:Connect(function(updated)
+    if typeof(updated) == "table" then settings = updated end
+end)
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "EclipseCinematics"
