@@ -59,7 +59,7 @@ local function applyStats(player:Player)
     local profile=profileService and profileService.GetProfile(player)
     local weaponId=profile and profile.Equipment and profile.Equipment.Weapon
     local weaponWeight=weaponId=="Kingsbane" and 14 or weaponId=="HollowSpear" and 8 or weaponId=="Moonfang" and 4 or 2
-    weight+=weaponWeight
+    weight=(weight+weaponWeight)/(race.Carry or 1)
     local maxStamina=(race.Stamina or 100)+stats.Endurance*5
     player:SetAttribute("EclipseRace",d.Race)
     player:SetAttribute("EclipseClan",d.Clan)
@@ -128,6 +128,7 @@ Players.PlayerAdded:Connect(function(player)
     profiles[player.UserId]=sanitize(ok and data or nil);loaded[player.UserId]=true
     if not ok then warn("[ECLIPSE] Character data load failed; defaults used.") end
     applyStats(player)
+    if profiles[player.UserId].CompletedQuests.Main_02 then player:SetAttribute("EclipseSecretMerchantUnlocked",true) end
     player.CharacterAdded:Connect(function() task.wait(0.4);applyStats(player) end)
     publish(player)
 end)
