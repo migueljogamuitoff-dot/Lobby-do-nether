@@ -37,6 +37,8 @@ local function telegraph(model:Model,root:BasePart,radius:number,damage:number)
             local char=player.Character;local hum=char and char:FindFirstChildOfClass("Humanoid")
             if hum and char:GetAttribute("EclipseInvulnerable")~=true then
                 local finalDamage=char:GetAttribute("EclipseBlocking")==true and damage*0.32 or damage
+                local defense=char:GetAttribute("EclipseDefense") or 0
+                finalDamage*=1-math.clamp(defense/85,0,0.48)
                 hum:TakeDamage(finalDamage)
             end
         end
