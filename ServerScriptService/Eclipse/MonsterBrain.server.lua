@@ -120,7 +120,12 @@ local function register(model:Instance)
         local service=_G.EclipseProfileService
         local killerId=model:GetAttribute("LastDamagerUserId")
         local killer=typeof(killerId)=="number" and Players:GetPlayerByUserId(killerId)
-        if killer and service then service.AddXP(killer,profile.XP) end
+        if killer and service then
+            service.AddXP(killer,profile.XP)
+            for _,dropId in ipairs(profile.DropTable or {}) do
+                if random:NextNumber()<=0.38 then service.AddItem(killer,dropId,1) end
+            end
+        end
         task.delay(5,function() if model.Parent then model:Destroy() end end)
     end)
 end
