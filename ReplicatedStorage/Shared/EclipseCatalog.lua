@@ -131,7 +131,7 @@ Catalog.NPCs = {
 Catalog.Shops = {
     General={Name="Mercado de Greywatch",Items={EmberPotion=65,RiftPotion=130,AshenOre=20}},
     Blacksmith={Name="Forja do Juramento",Items={TrainingBlade=0,Ranger=450, Moonweave=1100,Knight=2600}},
-    Secret={Name="Mercador Sem Rosto",Items={Moonfang=4200,Abyssal=6800,MoonStag=1800,Moonwing=3200}},
+    Secret={Name="Mercador Sem Rosto",Items={Moonfang=4200,Abyssal=6800,MoonStag=1800,Moonwing=3200,RiftDrake=12500,AbyssWings=9000,HollowSpear=15000}},
 }
 
 return Catalog
