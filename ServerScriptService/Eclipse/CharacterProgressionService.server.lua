@@ -52,6 +52,7 @@ end
 local function applyStats(player:Player)
     local d=profiles[player.UserId];if not d then return end
     local race=Catalog.Races[d.Race];local armor=Catalog.Armors[d.Armor]
+    local clan=Catalog.Clans[d.Clan];local bonus=clan and clan.Bonus or {}
     local stats=d.Stats;local weight=armor.Weight
     local combat=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CombatConfig"))
     local profileService=_G.EclipseProfileService
@@ -65,9 +66,11 @@ local function applyStats(player:Player)
     player:SetAttribute("EclipseArmor",d.Armor)
     player:SetAttribute("EclipseCarryWeight",weight)
     player:SetAttribute("EclipseMaxStamina",maxStamina)
-    player:SetAttribute("EclipseStrength",stats.Strength)
-    player:SetAttribute("EclipseAgility",stats.Agility)
-    player:SetAttribute("EclipseSpirit",stats.Spirit)
+    player:SetAttribute("EclipseStrength",stats.Strength+(bonus.Strength or 0)*100)
+    player:SetAttribute("EclipseAgility",stats.Agility+(bonus.Agility or 0)*100)
+    player:SetAttribute("EclipseSpirit",stats.Spirit+(bonus.Spirit or 0)*100)
+    player:SetAttribute("EclipseClanEnduranceBonus",bonus.Endurance or 0)
+    player:SetAttribute("EclipseClanStaminaBonus",bonus.Stamina or 0)
     player:SetAttribute("EclipseArmorWeight",armor.Weight)
     if player:GetAttribute("EclipseStamina")==nil then player:SetAttribute("EclipseStamina",maxStamina) end
     local char=player.Character
@@ -83,6 +86,7 @@ end
 local function getData(player:Player) return profiles[player.UserId] end
 local API={}
 function API.GetData(player:Player) return getData(player) end
+function API.RefreshStats(player:Player) applyStats(player) end
 function API.StartQuest(player:Player,id:string)
     local d=getData(player);local q=Catalog.Quests[id]
     if not d or not q or d.ActiveQuest or d.CompletedQuests[id] then return false end
@@ -168,7 +172,7 @@ task.spawn(function()
             local d=profiles[player.UserId];local t=traversal[player.UserId]
             if d then
                 local race=Catalog.Races[d.Race];local armor=Catalog.Armors[d.Armor]
-                local max=(race.Stamina or 100)+d.Stats.Endurance*5
+                local max=(race.Stamina or 100)+d.Stats.Endurance*5+(player:GetAttribute("EclipseClanStaminaBonus") or 0)*100
                 local stamina=player:GetAttribute("EclipseStamina") or max
                 local weight=player:GetAttribute("EclipseCarryWeight") or armor.Weight
                 local cost=0
