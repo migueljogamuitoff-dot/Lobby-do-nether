@@ -22,6 +22,7 @@ local function loadSet(character:Model,setName:string)
     local definitions=Manifest[setName]
     if not definitions then humanoid:SetAttribute("EclipseUseAuthoredAnimation",false);return end
     local loadedCount=0
+    local loadedLocomotion={Idle=false,Walk=false,Run=false}
     for name,id in pairs(definitions) do
         if id~="" then
             local animation=Instance.new("Animation")
@@ -33,10 +34,11 @@ local function loadSet(character:Model,setName:string)
                 track.Looped=(name=="Idle" or name=="Walk" or name=="Run")
                 tracks[name]=track
                 loadedCount+=1
+                if loadedLocomotion[name]~=nil then loadedLocomotion[name]=true end
             end
         end
     end
-    humanoid:SetAttribute("EclipseUseAuthoredAnimation",loadedCount>0)
+    humanoid:SetAttribute("EclipseUseAuthoredAnimation",loadedLocomotion.Idle and loadedLocomotion.Walk and loadedLocomotion.Run)
 end
 local function play(name:string,fade:number?)
     local track=tracks[name]
@@ -45,6 +47,13 @@ local function play(name:string,fade:number?)
     if currentTrack and currentTrack~=track then currentTrack:Stop(fade or 0.1) end
     track:Play(fade or 0.12)
     currentTrack=track
+    return true
+end
+local function playAction(name:string,fade:number?)
+    local track=tracks[name]
+    if not track then return false end
+    if track.IsPlaying then track:Stop(0.04) end
+    track:Play(fade or 0.06)
     return true
 end
 local function bind(character:Model)
@@ -67,11 +76,11 @@ local function bind(character:Model)
     humanoid.StateChanged:Connect(function(_,newState) if newState==Enum.HumanoidStateType.Landed then play("Land") end end)
     combatFeedback.OnClientEvent:Connect(function(kind,a,b)
         if kind=="Attack" then
-            if a=="Heavy" then play("Heavy")
-            else play("Light"..tostring(math.clamp(tonumber(b) or 1,1,4))) end
-        elseif kind=="Dodge" then play("Dodge")
-        elseif kind=="Skill" then play("Skill"..tostring(math.clamp(tonumber(a) or 1,1,3)))
-        elseif kind=="Block" and a==true then play("Block") end
+            if a=="Heavy" then playAction("Heavy")
+            else playAction("Light"..tostring(math.clamp(tonumber(b) or 1,1,4))) end
+        elseif kind=="Dodge" then playAction("Dodge")
+        elseif kind=="Skill" then playAction("Skill"..tostring(math.clamp(tonumber(a) or 1,1,3)))
+        elseif kind=="Block" and a==true then playAction("Block") end
     end)
 end
 if player.Character then task.spawn(bind,player.Character) end
