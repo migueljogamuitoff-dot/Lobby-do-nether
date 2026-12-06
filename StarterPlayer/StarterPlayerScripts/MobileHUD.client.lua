@@ -133,10 +133,12 @@ local function makeSlider(labelText: string, min: number, max: number, value: nu
 end
 
 heading("ECLIPSE  •  CONFIGURAÇÕES")
-actionButton("Pular animação de abertura de baús: " .. (settings.SkipChestCutscene and "SIM" or "NÃO"), function()
+local chestSkipButton = actionButton("Pular animação de abertura de baús: " .. (settings.SkipChestCutscene and "SIM" or "NÃO"), function()
     settings.SkipChestCutscene = not settings.SkipChestCutscene
+    chestSkipButton.Text = "Pular animação de abertura de baús: " .. (settings.SkipChestCutscene and "SIM" or "NÃO")
     updateSettings:FireServer(settings)
-end).Name = "ChestSkipToggle"
+end)
+chestSkipButton.Name = "ChestSkipToggle"
 makeSlider("Campo de visão (FOV)", 60, 100, settings.CameraFOV, "°", function(v)
     settings.CameraFOV = v
     local camera = Workspace.CurrentCamera
