@@ -55,7 +55,23 @@ local function applyStats(player:Player)
     local race=Catalog.Races[d.Race];local armor=Catalog.Armors[d.Armor]
     local clan=Catalog.Clans[d.Clan];local bonus=clan and clan.Bonus or {}
     local stats=d.Stats;local weight=armor.Weight
-    local combat=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CombatConfig"))
+    local passive={MaxHealth=0,DamageReduction=0,EnergyCostMultiplier=1,CounterDamage=1,ComboDamage=1,PoiseDamage=1,LastStand=false}
+    local profileService=_G.EclipseProfileService
+    local profile=profileService and profileService.GetProfile(player)
+    if profile and profile.UnlockedSkills then
+        for treeId,tree in pairs(Catalog.SkillTrees) do
+            for nodeId,node in pairs(tree.Nodes) do
+                if profile.UnlockedSkills[nodeId] and node.Passive then
+                    for key,value in pairs(node.Passive) do
+                        if key=="EnergyCostMultiplier" then passive[key]*=value
+                        elseif key=="CounterDamage" or key=="ComboDamage" or key=="PoiseDamage" then passive[key]=math.max(passive[key],value)
+                        elseif key=="LastStand" then passive[key]=value
+                        else passive[key]=(passive[key] or 0)+value end
+                    end
+                end
+            end
+        end
+    end
     local profileService=_G.EclipseProfileService
     local profile=profileService and profileService.GetProfile(player)
     local weaponId=profile and profile.Equipment and profile.Equipment.Weapon
@@ -72,6 +88,13 @@ local function applyStats(player:Player)
     player:SetAttribute("EclipseSpirit",stats.Spirit+(bonus.Spirit or 0)*100)
     player:SetAttribute("EclipseClanEnduranceBonus",bonus.Endurance or 0)
     player:SetAttribute("EclipseClanStaminaBonus",bonus.Stamina or 0)
+    player:SetAttribute("EclipseBonusMaxHealth",passive.MaxHealth)
+    player:SetAttribute("EclipseDamageReduction",passive.DamageReduction)
+    player:SetAttribute("EclipseEnergyCostMultiplier",passive.EnergyCostMultiplier)
+    player:SetAttribute("EclipseCounterDamage",passive.CounterDamage)
+    player:SetAttribute("EclipseComboDamage",passive.ComboDamage)
+    player:SetAttribute("EclipsePoiseDamage",passive.PoiseDamage)
+    player:SetAttribute("EclipseLastStand",passive.LastStand)
     player:SetAttribute("EclipseArmorWeight",armor.Weight)
     if player:GetAttribute("EclipseStamina")==nil then player:SetAttribute("EclipseStamina",maxStamina) end
     local char=player.Character
@@ -83,7 +106,7 @@ local function applyStats(player:Player)
         char:SetAttribute("EclipseDefense",armor.Defense+stats.Endurance*0.5)
         local hum=char:FindFirstChildOfClass("Humanoid")
         if hum then
-            hum.MaxHealth=(race.Health or 100)+stats.Endurance*8
+            hum.MaxHealth=(race.Health or 100)+stats.Endurance*8+passive.MaxHealth
             hum.Health=math.min(hum.Health,hum.MaxHealth)
         end
     end
