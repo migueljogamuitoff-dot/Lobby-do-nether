@@ -122,7 +122,19 @@ RunService.RenderStepped:Connect(function(dt)
         left = CFrame.Angles(math.rad(-8), 0, math.rad(-8))
     end
 
-    if moving then
+    if humanoid:GetAttribute("EclipseClimbing") == true then
+        right = CFrame.Angles(math.rad(-95 + wave * 8), 0, math.rad(12))
+        left = CFrame.Angles(math.rad(-95 - wave * 8), 0, math.rad(-12))
+        waist = CFrame.Angles(math.rad(-12), 0, 0)
+        hipR = CFrame.Angles(math.rad(wave * 9), 0, 0)
+        hipL = CFrame.Angles(math.rad(-wave * 9), 0, 0)
+    elseif humanoid:GetState() == Enum.HumanoidStateType.Jumping or humanoid:GetState() == Enum.HumanoidStateType.Freefall then
+        right *= CFrame.Angles(math.rad(-24), 0, math.rad(12))
+        left *= CFrame.Angles(math.rad(-24), 0, math.rad(-12))
+        waist *= CFrame.Angles(math.rad(-8), 0, 0)
+        hipR = CFrame.Angles(math.rad(-18), 0, 0)
+        hipL = CFrame.Angles(math.rad(18), 0, 0)
+    elseif moving then
         local amount = run and 1 or 0.45
         hipR = CFrame.Angles(wave * math.rad(22) * amount, 0, 0)
         hipL = CFrame.Angles(-wave * math.rad(22) * amount, 0, 0)
