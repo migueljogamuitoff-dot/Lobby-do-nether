@@ -44,7 +44,7 @@ local function renderInventory()
         local item=Catalog.Items[entry.Id] or Catalog.Weapons[entry.Id]
         if item and entry.Amount>0 then
             local rarity=item.Rarity or "Common"
-            local actionText=item.Type=="Weapon" or Catalog.Weapons[entry.Id] and "EQUIPAR" or "USAR"
+            local actionText=(item.Type=="Weapon" or Catalog.Weapons[entry.Id]~=nil) and "EQUIPAR" or "USAR"
             if item.Type=="Material" then actionText="MATERIAL" end
             if actionText=="EQUIPAR" then
                 row(item.Name,rarity.."  •  Quantidade: "..entry.Amount,actionText,function() action:FireServer("EquipWeapon",entry.Id) end)
@@ -69,7 +69,12 @@ local function renderSkills()
             local prereq=true
             for _,requirement in ipairs(node.Prerequisites) do if not profile.UnlockedSkills[requirement] then prereq=false end end
             local canUnlock=not unlocked and prereq and profile.Level>=node.Level and profile.SkillPoints>=node.Cost
-            local buttonText=unlocked and "EQUIPAR" or (canUnlock and ("DESBLOQUEAR • "..node.Cost) or ("NÍVEL "..node.Level))
+            local buttonText
+            if unlocked then
+                buttonText=node.SkillId and "EQUIPAR" or "PASSIVA ATIVA"
+            else
+                buttonText=canUnlock and ("DESBLOQUEAR • "..node.Cost) or ("NÍVEL "..node.Level)
+            end
             row(node.Name,node.Description.."  •  "..node.Cost.." ponto(s)",buttonText,function()
                 if unlocked and node.SkillId then action:FireServer("EquipSkill",{SkillId=node.SkillId,Slot=chosenSlot})
                 elseif canUnlock then action:FireServer("UnlockSkill",treeId..":"..nodeId) end
