@@ -133,7 +133,11 @@ local function register(instance:Instance)
             instance:SetAttribute("BossPhase","Defeated")
             for userId,lastHit in pairs(state.Participants) do
                 local player=Players:GetPlayerByUserId(userId)
-                if player and os.clock()-lastHit<180 then awardBoss(player,profile) end
+                if player and os.clock()-lastHit<180 then
+                    awardBoss(player,profile)
+                    local adventure=_G.EclipseAdventureService
+                    if adventure then adventure.AdvanceQuest(player,"Boss",instance:GetAttribute("BossId") or "AshenWarden",1) end
+                end
             end
             for _,player in ipairs(nearbyPlayers(root.Position,260)) do
                 local remote=ReplicatedStorage:FindFirstChild("EclipseRemotes")
