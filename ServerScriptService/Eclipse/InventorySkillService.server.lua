@@ -46,7 +46,10 @@ local function sanitize(data:any)
 end
 local function publish(player:Player)
     local p=profiles[player.UserId]
-    if p then ProfileChanged:FireClient(player,p) end
+    if p then
+        player:SetAttribute("EclipseLevel",p.Level)
+        ProfileChanged:FireClient(player,p)
+    end
 end
 local function save(player:Player)
     local data=profiles[player.UserId]
@@ -133,6 +136,7 @@ function API.AddItem(player:Player,id:string,amount:number) return addItem(playe
 function API.AddXP(player:Player,amount:number) addXP(player,amount) end
 function API.GetProfile(player:Player) return profiles[player.UserId] end
 function API.Save(player:Player) task.spawn(save,player) end
+function API.Save(player:Player) task.spawn(save,player) end
 function API.AddGold(player:Player,amount:number)
     local p=profiles[player.UserId];if not p then return false end
     p.Gold=math.max(0,p.Gold+math.floor(amount));publish(player);task.spawn(save,player);return true
@@ -173,6 +177,11 @@ Action.OnServerEvent:Connect(function(player,action,value)
         p.Equipment.Weapon=value
         for _,item in ipairs(p.Inventory) do if Catalog.Weapons[item.Id] then item.Equipped=(item.Id==value) end end
         makeWeaponTool(player,value)
+        local adventure=_G.EclipseAdventureService
+        if adventure then
+            adventure.AdvanceQuest(player,"EquipWeapon",value,1)
+            adventure.RefreshStats(player)
+        end
     elseif action=="UnlockSkill" and typeof(value)=="string" then
         local treeId,nodeId=value:match("^(%w+):([%w_]+)$")
         local tree=treeId and Catalog.SkillTrees[treeId]
