@@ -183,7 +183,10 @@ task.spawn(function()
                 else stamina=math.min(max,stamina+5.5*0.2) end
                 player:SetAttribute("EclipseStamina",stamina)
                 player:SetAttribute("EclipseMaxStamina",max)
-                if stamina<=0 and t then t.Sprint=false;t.Climb=false;t.Glide=false end
+                if stamina<=0 then
+                    if t then t.Sprint=false;t.Climb=false;t.Glide=false end
+                    if player:GetAttribute("EclipseGliding")==true then player:SetAttribute("EclipseGliding",false) end
+                end
             end
         end
     end
