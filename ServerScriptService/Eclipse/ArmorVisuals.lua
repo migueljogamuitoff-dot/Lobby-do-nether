@@ -30,13 +30,13 @@ function ArmorVisuals.Apply(character:Model,armorId:string)
     local rightArm=character:FindFirstChild("RightUpperArm") :: BasePart?
     if not torso or not lower then model:Destroy();return end
     if armorId=="Traveler" then
-        attach(model,torso,"LeatherVest",Vector3.new(2.15,1.7,0.28),CFrame.new(0,0,-0.58),baseColor,Enum.Material.Leather)
-        attach(model,lower,"TravelBelt",Vector3.new(2.05,0.32,0.3),CFrame.new(0,-0.12,-0.52),Color3.fromRGB(54,39,31),Enum.Material.Leather)
+        attach(model,torso,"LeatherVest",Vector3.new(2.15,1.7,0.28),CFrame.new(0,0,-0.58),baseColor,Enum.Material.Fabric)
+        attach(model,lower,"TravelBelt",Vector3.new(2.05,0.32,0.3),CFrame.new(0,-0.12,-0.52),Color3.fromRGB(54,39,31),Enum.Material.Fabric)
     elseif armorId=="Ranger" then
-        attach(model,torso,"RangerChest",Vector3.new(2.3,1.8,0.34),CFrame.new(0,0,-0.58),baseColor,Enum.Material.Leather)
-        attach(model,torso,"RangerShoulderL",Vector3.new(0.85,0.55,0.8),CFrame.new(-0.92,0.72,0),Color3.fromRGB(104,125,76),Enum.Material.Leather,Enum.PartType.Ball)
-        attach(model,torso,"RangerShoulderR",Vector3.new(0.85,0.55,0.8),CFrame.new(0.92,0.72,0),Color3.fromRGB(104,125,76),Enum.Material.Leather,Enum.PartType.Ball)
-        attach(model,lower,"RangerBelt",Vector3.new(2.1,0.38,0.35),CFrame.new(0,-0.1,-0.55),Color3.fromRGB(42,55,39),Enum.Material.Leather)
+        attach(model,torso,"RangerChest",Vector3.new(2.3,1.8,0.34),CFrame.new(0,0,-0.58),baseColor,Enum.Material.Fabric)
+        attach(model,torso,"RangerShoulderL",Vector3.new(0.85,0.55,0.8),CFrame.new(-0.92,0.72,0),Color3.fromRGB(104,125,76),Enum.Material.Fabric,Enum.PartType.Ball)
+        attach(model,torso,"RangerShoulderR",Vector3.new(0.85,0.55,0.8),CFrame.new(0.92,0.72,0),Color3.fromRGB(104,125,76),Enum.Material.Fabric,Enum.PartType.Ball)
+        attach(model,lower,"RangerBelt",Vector3.new(2.1,0.38,0.35),CFrame.new(0,-0.1,-0.55),Color3.fromRGB(42,55,39),Enum.Material.Fabric)
     elseif armorId=="Moonweave" then
         attach(model,torso,"MoonweaveRobe",Vector3.new(2.25,2.3,0.4),CFrame.new(0,-0.15,-0.55),baseColor,Enum.Material.Fabric)
         attach(model,torso,"MoonBrooch",Vector3.new(0.45,0.45,0.14),CFrame.new(0,0.45,-0.79),Color3.fromRGB(153,174,255),Enum.Material.Neon,Enum.PartType.Ball)
