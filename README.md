@@ -1,33 +1,37 @@
-# Lobby do Nether — The World SMP
+# ECLIPSE — ERA DOS MONSTROS
 
-Hub temático do Nether com blackstone, basalto, tijolos do Nether, portais e NPC cartógrafo de RTP.
+Projeto Roblox/Luau para ser aberto e continuado no Rustudio (mobile).
 
-## Conteúdo e estado
+> Este repositório foi reaproveitado com autorização do proprietário. O conteúdo antigo do lobby Nether não faz mais parte do projeto principal. O histórico Git continua preservado.
 
-- Tipo: NETHER
-- Mundo configurado: `nether_lobby`
-- Spawn de referência: `0.5,74,18.5`
-- Construção: Fortaleza infernal, portais, pilares de basalto, bancas e iluminação temática; sem mobs e sem PvP no lobby.
-- Interação central: NPC cartógrafo protegido; clique com o botão direito para abrir o menu RTP do The World SMPCore.
+## Primeiro marco: fundação jogável
 
-> Este repositório guarda a especificação e a configuração do lobby. O mundo Minecraft jogável é gerado pelo The World SMPCore no servidor e pode ser exportado como ZIP com `/theworld exportlobbies`. Não há um arquivo de mundo binário neste repositório ainda.
+- Geração procedural de um cenário de fantasia sombria com formações rochosas estilizadas, rachaduras visuais e vegetação.
+- Configuração central compartilhada.
+- Menu gráfico mobile com perfis Econômico, Baixo, Médio, Alto e Ultra.
+- Ajustes reais de sombras, efeitos locais, distância de detalhes e densidade visual.
+- Adaptação automática básica por desempenho.
+- Scripts separados por responsabilidade.
 
-## Gerar no servidor
+## Importar no Roblox Studio / Rustudio
 
-1. Instale o JAR compilado do The World SMPCore em `plugins/`.
-2. Reinicie o servidor.
-3. Como administrador, execute `/theworld gerarlobbies` para criar os mundos que ainda não existem.
-4. Para gerar uma nova versão sem apagar os mundos antigos, faça backup e execute `/theworld regenerarlobbies`.
-5. Use `/theworld setspawn nether` se quiser ajustar o ponto de chegada.
+Copie os arquivos Luau para os serviços indicados pela estrutura de pastas:
 
-## Requisitos
+- `ReplicatedStorage/Shared/EclipseConfig.lua` → ModuleScript em ReplicatedStorage/Shared.
+- `ServerScriptService/Eclipse/WorldGenerator.server.lua` → Script em ServerScriptService/Eclipse.
+- `ServerScriptService/Eclipse/Bootstrap.server.lua` → Script em ServerScriptService/Eclipse.
+- `StarterPlayer/StarterPlayerScripts/GraphicsController.client.lua` → LocalScript em StarterPlayerScripts.
 
-- Paper 26.3
-- Java 25
-- The World SMPCore
+Crie as pastas `Shared` e `Eclipse` se não existirem. Os scripts de servidor geram o protótipo quando o servidor inicia.
 
-Projeto The World SMP — mundos de lobby separados do Survival.
+## Limites gráficos do Roblox
 
-## Identificação dos NPCs
+Experiências Roblox não podem definir diretamente a resolução interna de renderização por Luau. O menu oferece uma escala de detalhe visual (LOD/efeitos/distância) e perfis gráficos reais; o motor Roblox continua responsável pelo escalonamento interno de resolução. A interface permanece nítida.
 
-O NPC de teleporte tem uma placa flutuante com o nome **The World SMP** e uma descrição da função (RTP). A placa usa TextDisplay com alcance de visualização ampliado, para continuar visível de mais longe. Clique com o botão direito no cartógrafo para abrir os destinos.
+## Próximos módulos
+
+Combate, atributos, inventário, drops, IA de monstros, chefes, crafting, construção, lobby, streaming por regiões, áudio e VFX serão adicionados em etapas testáveis. Nenhum sistema futuro é considerado pronto apenas por estar listado aqui.
+
+## Estado
+
+Marco 01 — fundação visual e opções gráficas mobile. Protótipo inicial; precisa ser executado e testado no Rustudio antes de avançar.
