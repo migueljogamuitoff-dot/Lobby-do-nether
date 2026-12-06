@@ -130,6 +130,8 @@ local function makeWeaponTool(player:Player,id:string)
     local guardWeld=Instance.new("WeldConstraint");guardWeld.Part0=handle;guardWeld.Part1=guard;guardWeld.Parent=handle
     tool.Grip=CFrame.new(0,-0.75,0)*CFrame.Angles(math.rad(90),0,0)
     tool.Parent=backpack
+    local adventure=_G.EclipseAdventureService
+    if adventure and adventure.RefreshStats then adventure.RefreshStats(player) end
 end
 local API={}
 function API.AddItem(player:Player,id:string,amount:number) return addItem(player,id,amount) end
