@@ -136,7 +136,6 @@ function API.AddItem(player:Player,id:string,amount:number) return addItem(playe
 function API.AddXP(player:Player,amount:number) addXP(player,amount) end
 function API.GetProfile(player:Player) return profiles[player.UserId] end
 function API.Save(player:Player) task.spawn(save,player) end
-function API.Save(player:Player) task.spawn(save,player) end
 function API.AddGold(player:Player,amount:number)
     local p=profiles[player.UserId];if not p then return false end
     p.Gold=math.max(0,p.Gold+math.floor(amount));publish(player);task.spawn(save,player);return true
