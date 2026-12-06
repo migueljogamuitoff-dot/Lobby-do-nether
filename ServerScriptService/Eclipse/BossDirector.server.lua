@@ -1,21 +1,21 @@
 --!strict
--- ECLIPSE | Multi-phase boss controller.
--- Tag a humanoid Model with EclipseBoss and set BossId="AshenWarden".
+-- ECLIPSE | Phase-based bosses, telegraphed attacks, optional minion summons and rewards.
 local CollectionService=game:GetService("CollectionService")
 local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
+local ServerStorage=game:GetService("ServerStorage")
 local Catalog=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseCatalog"))
-local profiles=Catalog.Bosses
 local Cinematic=require(script.Parent:WaitForChild("CinematicService"))
+local profiles=Catalog.Bosses
 local tracked={}
 local rng=Random.new()
 
 local function phaseFor(profile:any,ratio:number)
-    local chosen=profile.Phases[1]
-    for _,phase in ipairs(profile.Phases) do if ratio<=phase.At then chosen=phase end end
-    return chosen
+    local selected=profile.Phases[1]
+    for _,phase in ipairs(profile.Phases) do if ratio<=phase.At then selected=phase end end
+    return selected
 end
-local function nearestPlayers(position:Vector3,radius:number)
+local function nearbyPlayers(position:Vector3,radius:number)
     local result={}
     for _,player in ipairs(Players:GetPlayers()) do
         local char=player.Character;local root=char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -23,60 +23,108 @@ local function nearestPlayers(position:Vector3,radius:number)
     end
     return result
 end
-local function shockwave(model:Model,root:BasePart,phase:any)
+local function telegraph(model:Model,root:BasePart,radius:number)
     model:SetAttribute("BossTelegraph",true)
-    local warning=Instance.new("Part")
-    warning.Name="BossAttackWarning";warning.Shape=Enum.PartType.Cylinder
-    warning.Size=Vector3.new(0.35,phase.Radius*2,phase.Radius*2)
-    warning.CFrame=CFrame.new(root.Position+Vector3.new(0,-2.5,0))*CFrame.Angles(0,0,math.rad(90))
-    warning.Anchored=true;warning.CanCollide=false;warning.CanTouch=false
-    warning.Material=Enum.Material.Neon;warning.Color=Color3.fromRGB(190,55,90);warning.Transparency=0.55
-    warning.Parent=workspace
-    task.wait(1.2)
-    if not model.Parent then warning:Destroy();return end
-    for _,player in ipairs(nearestPlayers(root.Position,phase.Radius)) do
-        local char=player.Character;local hum=char and char:FindFirstChildOfClass("Humanoid")
-        if hum then hum:TakeDamage(phase.Damage) end
+    local ring=Instance.new("Part");ring.Name="BossWarning";ring.Shape=Enum.PartType.Cylinder
+    ring.Size=Vector3.new(0.25,2,2);ring.CFrame=CFrame.new(root.Position-Vector3.new(0,2.7,0))*CFrame.Angles(0,0,math.rad(90))
+    ring.Anchored=true;ring.CanCollide=false;ring.CanTouch=false;ring.Material=Enum.Material.Neon
+    ring.Color=Color3.fromRGB(235,64,93);ring.Transparency=0.4;ring.Parent=workspace
+    local TweenService=game:GetService("TweenService")
+    TweenService:Create(ring,TweenInfo.new(1.25,Enum.EasingStyle.Quart),{Size=Vector3.new(0.25,radius*2,radius*2),Transparency=0.78}):Play()
+    task.wait(1.25)
+    if model.Parent then
+        for _,player in ipairs(nearbyPlayers(root.Position,radius)) do
+            local char=player.Character;local hum=char and char:FindFirstChildOfClass("Humanoid")
+            if hum and char:GetAttribute("EclipseInvulnerable")~=true then
+                local damage=char:GetAttribute("EclipseBlocking")==true and 22 or 68
+                hum:TakeDamage(damage)
+            end
+        end
+        model:SetAttribute("BossTelegraph",false)
     end
-    warning:Destroy();model:SetAttribute("BossTelegraph",false)
+    ring:Destroy()
+end
+local function summon(model:Model,root:BasePart)
+    local assets=ServerStorage:FindFirstChild("EclipseAssets")
+    local monsters=assets and assets:FindFirstChild("Monsters")
+    local template=monsters and monsters:FindFirstChild("AshWolf")
+    if not template or not template:IsA("Model") then
+        model:SetAttribute("BossSummonRequested",true)
+        task.delay(1,function() if model.Parent then model:SetAttribute("BossSummonRequested",false) end end)
+        return
+    end
+    for i=1,2 do
+        local minion=template:Clone()
+        minion:SetAttribute("MonsterId","AshWolf")
+        minion:PivotTo(root.CFrame*CFrame.new(i==1 and -12 or 12,0,-18))
+        minion.Parent=workspace
+        CollectionService:AddTag(minion,"EclipseMonster")
+    end
+end
+local function awardBoss(player:Player,profile:any)
+    local service=_G.EclipseProfileService
+    if not service then return end
+    service.AddXP(player,profile.XP)
+    for _,drop in ipairs(profile.Drops or {}) do
+        local chance=drop.Chance or 1
+        if rng:NextNumber()<=chance then
+            local amount=rng:NextInteger(drop.Min or 1,drop.Max or drop.Min or 1)
+            service.AddItem(player,drop.Item,amount)
+        end
+    end
 end
 local function register(instance:Instance)
     if not instance:IsA("Model") or tracked[instance] then return end
-    local hum=instance:FindFirstChildOfClass("Humanoid");local root=instance:FindFirstChild("HumanoidRootPart")
+    local hum=instance:FindFirstChildOfClass("Humanoid")
+    local root=instance:FindFirstChild("HumanoidRootPart")
     if not hum or not root or not root:IsA("BasePart") then return end
     local id=instance:GetAttribute("BossId") or "AshenWarden"
-    local profile=profiles[id];if not profile then warn("[ECLIPSE] Unknown boss id "..tostring(id));return end
+    local profile=profiles[id]
+    if not profile then warn("[ECLIPSE] Unknown BossId: "..tostring(id));return end
     hum.MaxHealth=profile.Health;hum.Health=profile.Health
-    local state={Phase=0,Busy=false,LastMove=0}
+    instance:SetAttribute("IsBoss",true)
+    local state={CurrentPhase=nil,Busy=false,LastAction=0,Participants={}}
     tracked[instance]=state
-    for _,player in ipairs(nearestPlayers(root.Position,220)) do Cinematic.PlayBossIntro(player,profile.Name,root.Position) end
+    for _,player in ipairs(nearbyPlayers(root.Position,220)) do Cinematic.PlayBossIntro(player,profile.Name,root.Position) end
+    hum.HealthChanged:Connect(function()
+        local userId=instance:GetAttribute("LastDamagerUserId")
+        if typeof(userId)=="number" then state.Participants[userId]=os.clock() end
+    end)
     task.spawn(function()
         while instance.Parent and hum.Health>0 do
             local ratio=hum.Health/hum.MaxHealth
             local phase=phaseFor(profile,ratio)
-            if state.Phase~=phase then
-                state.Phase=phase;hum.WalkSpeed=phase.Speed
+            if state.CurrentPhase~=phase then
+                state.CurrentPhase=phase;hum.WalkSpeed=phase.Speed
                 instance:SetAttribute("BossPhase",phase.Name)
                 instance:SetAttribute("BossPhaseAt",phase.At)
-            end
-            if not state.Busy and os.clock()-state.LastMove>=phase.AttackDelay then
-                state.Busy=true;state.LastMove=os.clock()
-                if phase.Shockwave then shockwave(instance,root,phase) end
-                if phase.Summon then
-                    instance:SetAttribute("BossSummonRequested",true)
-                    task.delay(0.5,function() if instance.Parent then instance:SetAttribute("BossSummonRequested",false) end end)
+                for _,player in ipairs(nearbyPlayers(root.Position,180)) do
+                    local remote=ReplicatedStorage:FindFirstChild("EclipseRemotes")
+                    local event=remote and remote:FindFirstChild("Cinematic")
+                    if event and event:IsA("RemoteEvent") then
+                        event:FireClient(player,{kind="Boss",title=phase.Name,subtitle=profile.Name,duration=2.5,position=root.Position})
+                    end
                 end
+            end
+            if not state.Busy and os.clock()-state.LastAction>=phase.AttackDelay then
+                state.Busy=true;state.LastAction=os.clock()
+                if phase.Shockwave then telegraph(instance,root,phase.Radius) end
+                if phase.Summon then summon(instance,root) end
                 state.Busy=false
             end
             task.wait(0.2)
         end
         if instance.Parent then
             instance:SetAttribute("BossPhase","Defeated")
-            for _,player in ipairs(nearestPlayers(root.Position,260)) do
-                local remotes=ReplicatedStorage:FindFirstChild("EclipseRemotes")
-                local remote=remotes and remotes:FindFirstChild("Cinematic")
-                if remote and remote:IsA("RemoteEvent") then
-                    remote:FireClient(player,{kind="Boss",title=profile.Name.." DERROTADA",subtitle="A TERRA SILENCIA",position=root.Position,duration=3.5})
+            for userId,lastHit in pairs(state.Participants) do
+                local player=Players:GetPlayerByUserId(userId)
+                if player and os.clock()-lastHit<180 then awardBoss(player,profile) end
+            end
+            for _,player in ipairs(nearbyPlayers(root.Position,260)) do
+                local remote=ReplicatedStorage:FindFirstChild("EclipseRemotes")
+                local event=remote and remote:FindFirstChild("Cinematic")
+                if event and event:IsA("RemoteEvent") then
+                    event:FireClient(player,{kind="Boss",title=profile.Name.." DERROTADA",subtitle="A TERRA SILENCIA",position=root.Position,duration=4})
                 end
             end
         end
