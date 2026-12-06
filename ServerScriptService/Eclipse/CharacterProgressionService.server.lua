@@ -73,9 +73,11 @@ local function applyStats(player:Player)
         end
     end
     local weaponId=profile and profile.Equipment and profile.Equipment.Weapon
+    local level=profile and profile.Level or 1
     local weaponWeight=weaponId=="Kingsbane" and 14 or weaponId=="HollowSpear" and 8 or weaponId=="Moonfang" and 4 or 2
     weight=(weight+weaponWeight)/(race.Carry or 1)
-    local maxStamina=(race.Stamina or 100)+stats.Endurance*5
+    local maxStamina=(race.Stamina or 100)+stats.Endurance*5+math.max(0,level-1)*0.35
+    player:SetAttribute("EclipseLevel",level)
     player:SetAttribute("EclipseRace",d.Race)
     player:SetAttribute("EclipseClan",d.Clan)
     player:SetAttribute("EclipseArmor",d.Armor)
@@ -104,7 +106,7 @@ local function applyStats(player:Player)
         char:SetAttribute("EclipseDefense",armor.Defense+stats.Endurance*0.5)
         local hum=char:FindFirstChildOfClass("Humanoid")
         if hum then
-            hum.MaxHealth=(race.Health or 100)+stats.Endurance*8+passive.MaxHealth
+            hum.MaxHealth=(race.Health or 100)+stats.Endurance*8+math.max(0,level-1)*2+passive.MaxHealth
             hum.Health=math.min(hum.Health,hum.MaxHealth)
         end
     end
