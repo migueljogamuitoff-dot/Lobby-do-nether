@@ -1,0 +1,255 @@
+--!strict
+-- ECLIPSE | Own R15 locomotion/weapon animation controller.
+-- Disables Roblox's default Animate script and stops all default tracks.
+-- Uses a bespoke procedural pose system until the project's final authored clips are assigned.
+local Players=game:GetService("Players")
+local RunService=game:GetService("RunService")
+local UserInputService=game:GetService("UserInputService")
+local ReplicatedStorage=game:GetService("ReplicatedStorage")
+local player=Players.LocalPlayer
+
+local character:Model?
+local humanoid:Humanoid?
+local root:BasePart?
+local motors:{[string]:Motor6D}={}
+local weaponType="Fists"
+local weaponDrawn=false
+local sprinting=false
+local attackKind=""
+local attackStarted=0
+local attackDuration=0.55
+local lastGrounded=0
+local landingUntil=0
+local seed=0
+
+local function stopRobloxAnimator(model:Model)
+    local animate=model:FindFirstChild("Animate")
+    if animate and animate:IsA("LocalScript") then animate.Disabled=true end
+    local hum=model:FindFirstChildOfClass("Humanoid")
+    if hum then
+        local animator=hum:FindFirstChildOfClass("Animator")
+        if animator then
+            for _,track in ipairs(animator:GetPlayingAnimationTracks()) do
+                pcall(function() track:Stop(0) end)
+            end
+        end
+    end
+end
+local function motor(parent:Instance,name:string):Motor6D?
+    local found=parent:FindFirstChild(name,true)
+    return found and found:IsA("Motor6D") and found or nil
+end
+local function findWeapon(model:Model)
+    local tool=model:FindFirstChildOfClass("Tool")
+    if not tool then return "Fists",false end
+    local kind=tool:GetAttribute("WeaponType")
+    return typeof(kind)=="string" and kind or "Light",true
+end
+local function bind(model:Model)
+    character=model
+    stopRobloxAnimator(model)
+    humanoid=model:WaitForChild("Humanoid") :: Humanoid
+    root=model:WaitForChild("HumanoidRootPart") :: BasePart
+    local upper=model:WaitForChild("UpperTorso",10)
+    local lower=model:WaitForChild("LowerTorso",10)
+    if not upper or not lower then warn("[ECLIPSE] O animador próprio requer rig R15.");return end
+    motors.Root=motor(root,"Root")
+    motors.Waist=motor(lower,"Waist")
+    motors.Neck=motor(upper,"Neck")
+    motors.RightShoulder=motor(upper,"RightShoulder")
+    motors.LeftShoulder=motor(upper,"LeftShoulder")
+    motors.RightElbow=motor(model,"RightElbow")
+    motors.LeftElbow=motor(model,"LeftElbow")
+    motors.RightWrist=motor(model,"RightWrist")
+    motors.LeftWrist=motor(model,"LeftWrist")
+    motors.RightHip=motor(lower,"RightHip")
+    motors.LeftHip=motor(lower,"LeftHip")
+    motors.RightKnee=motor(model,"RightKnee")
+    motors.LeftKnee=motor(model,"LeftKnee")
+    weaponType,weaponDrawn=findWeapon(model)
+    seed=os.clock()%100
+    model.ChildAdded:Connect(function(child)
+        if child:IsA("Tool") then
+            task.wait()
+            weaponType,weaponDrawn=findWeapon(model)
+            attackKind="Equip";attackStarted=os.clock();attackDuration=0.62
+        end
+    end)
+    model.ChildRemoved:Connect(function(child)
+        if child:IsA("Tool") then
+            weaponType="Fists";weaponDrawn=false
+            attackKind="Unequip";attackStarted=os.clock();attackDuration=0.4
+        end
+    end)
+    humanoid.StateChanged:Connect(function(_,newState)
+        if newState==Enum.HumanoidStateType.Landed then
+            landingUntil=os.clock()+0.28
+        end
+    end)
+end
+local function apply(name:string,target:CFrame,alpha:number)
+    local m=motors[name]
+    if m then m.Transform=m.Transform:Lerp(target,alpha) end
+end
+
+local bindName="EclipseOwnCharacterAnimation"
+RunService:BindToRenderStep(bindName,Enum.RenderPriority.Character.Value+1,function(dt)
+    if not character or not humanoid or not root or humanoid.Health<=0 then return end
+    local t=os.clock()
+    local moving=humanoid.MoveDirection.Magnitude>0.08
+    local horizontal=Vector3.new(root.AssemblyLinearVelocity.X,0,root.AssemblyLinearVelocity.Z).Magnitude
+    local weight=player:GetAttribute("EclipseCarryWeight") or 0
+    local stamina=player:GetAttribute("EclipseStamina") or 100
+    local climb=humanoid:GetAttribute("EclipseClimbing")==true
+    local airborne=humanoid.FloorMaterial==Enum.Material.Air
+    local running=sprinting and moving and stamina>2
+    local fatigue=math.clamp(weight/28,0,0.42)
+    local phase=t*(running and 13 or 8.5)
+    local wave=math.sin(phase)
+    local breathe=math.sin(t*1.55+seed)*0.018
+    local blend=math.clamp(dt*15,0,1)
+
+    local rootPose=CFrame.identity
+    local waist=CFrame.Angles(breathe,0,0)
+    local neck=CFrame.Angles(-breathe*0.5,0,0)
+    local rArm=CFrame.identity
+    local lArm=CFrame.identity
+    local rElbow=CFrame.identity
+    local lElbow=CFrame.identity
+    local rWrist=CFrame.identity
+    local lWrist=CFrame.identity
+    local rHip=CFrame.identity
+    local lHip=CFrame.identity
+    local rKnee=CFrame.identity
+    local lKnee=CFrame.identity
+
+    -- Archetype-specific ready stances. The sword remains posed even while still.
+    if weaponDrawn then
+        if weaponType=="Heavy" then
+            rArm=CFrame.Angles(math.rad(-48),math.rad(8),math.rad(34))
+            lArm=CFrame.Angles(math.rad(-38),math.rad(-12),math.rad(-25))
+            rElbow=CFrame.Angles(math.rad(-48),0,0);lElbow=CFrame.Angles(math.rad(-55),0,0)
+            waist*=CFrame.Angles(math.rad(5),math.rad(-7),0)
+        elseif weaponType=="Dual" then
+            rArm=CFrame.Angles(math.rad(-34),math.rad(8),math.rad(24))
+            lArm=CFrame.Angles(math.rad(-35),math.rad(-8),math.rad(-24))
+            rElbow=CFrame.Angles(math.rad(-24),0,0);lElbow=CFrame.Angles(math.rad(-24),0,0)
+            waist*=CFrame.Angles(0,math.rad(-6),0)
+        elseif weaponType=="Spear" then
+            rArm=CFrame.Angles(math.rad(-48),math.rad(15),math.rad(16))
+            lArm=CFrame.Angles(math.rad(-68),math.rad(-15),math.rad(-14))
+            rElbow=CFrame.Angles(math.rad(-25),0,0);lElbow=CFrame.Angles(math.rad(-35),0,0)
+        elseif weaponType=="Light" then
+            rArm=CFrame.Angles(math.rad(-30),math.rad(5),math.rad(20))
+            lArm=CFrame.Angles(math.rad(-8),math.rad(-8),math.rad(-8))
+            rElbow=CFrame.Angles(math.rad(-25),0,0)
+            waist*=CFrame.Angles(0,math.rad(-5),0)
+        end
+    else
+        rArm=CFrame.Angles(math.rad(-7),0,math.rad(8))
+        lArm=CFrame.Angles(math.rad(-7),0,math.rad(-8))
+    end
+
+    if climb then
+        local climbWave=math.sin(t*5.5)
+        rArm=CFrame.Angles(math.rad(-105+climbWave*24),0,math.rad(12))
+        lArm=CFrame.Angles(math.rad(-105-climbWave*24),0,math.rad(-12))
+        rElbow=CFrame.Angles(math.rad(-28),0,0);lElbow=CFrame.Angles(math.rad(-28),0,0)
+        rHip=CFrame.Angles(math.rad(climbWave*17),0,0);lHip=CFrame.Angles(math.rad(-climbWave*17),0,0)
+        waist=CFrame.Angles(math.rad(-15),0,0)
+    elseif airborne then
+        local falling=root.AssemblyLinearVelocity.Y<0
+        rArm*=CFrame.Angles(math.rad(falling and -30 or -48),0,math.rad(12))
+        lArm*=CFrame.Angles(math.rad(falling and -30 or -48),0,math.rad(-12))
+        rHip=CFrame.Angles(math.rad(-22),0,0);lHip=CFrame.Angles(math.rad(22),0,0)
+        waist*=CFrame.Angles(math.rad(-10),0,0)
+    elseif t<landingUntil then
+        local landAlpha=(landingUntil-t)/0.28
+        rootPose=CFrame.new(0,-0.22*landAlpha,0)
+        waist*=CFrame.Angles(math.rad(16*landAlpha),0,0)
+        rKnee=CFrame.Angles(math.rad(-24*landAlpha),0,0)
+        lKnee=CFrame.Angles(math.rad(-24*landAlpha),0,0)
+    elseif moving then
+        local stride=(running and 1 or 0.64)*(1-fatigue*0.45)
+        rHip=CFrame.Angles(wave*math.rad(28)*stride,0,0)
+        lHip=CFrame.Angles(-wave*math.rad(28)*stride,0,0)
+        rKnee=CFrame.Angles(math.max(0,-wave)*math.rad(30)*stride,0,0)
+        lKnee=CFrame.Angles(math.max(0,wave)*math.rad(30)*stride,0,0)
+        waist*=CFrame.Angles(math.rad(math.abs(wave)*(running and 5 or 2)),math.rad(wave*2),0)
+        if not weaponDrawn then
+            rArm=CFrame.Angles(-wave*math.rad(23)*stride,0,math.rad(6))
+            lArm=CFrame.Angles(wave*math.rad(23)*stride,0,math.rad(-6))
+        elseif weaponType=="Heavy" then
+            rArm*=CFrame.Angles(-wave*math.rad(5),0,math.rad(wave*2))
+            lArm*=CFrame.Angles(wave*math.rad(4),0,0)
+            rootPose=CFrame.new(0,math.abs(wave)*-0.035,0)
+        elseif weaponType=="Dual" then
+            rArm*=CFrame.Angles(-wave*math.rad(17),0,math.rad(5))
+            lArm*=CFrame.Angles(wave*math.rad(17),0,math.rad(-5))
+        else
+            rArm*=CFrame.Angles(-wave*math.rad(9),0,0)
+            lArm*=CFrame.Angles(wave*math.rad(7),0,0)
+        end
+    end
+
+    -- Short anticipation / strike / recovery arcs. Each weapon class has different weight.
+    local elapsed=t-attackStarted
+    if attackKind~="" and elapsed<attackDuration and not climb then
+        local p=math.clamp(elapsed/attackDuration,0,1)
+        local anticipation=math.clamp(p/0.24,0,1)
+        local recovery=math.clamp((1-p)/0.32,0,1)
+        local hit=math.sin(math.clamp((p-0.24)/0.48,0,1)*math.pi)
+        if attackKind=="Equip" then
+            rArm*=CFrame.Angles(math.rad(-50*(1-p)),0,math.rad(22*(1-p)))
+        elseif attackKind=="Unequip" then
+            rArm*=CFrame.Angles(math.rad(28*p),0,math.rad(-18*p))
+        elseif attackKind=="Dodge" then
+            rootPose*=CFrame.new(0,-0.14,0);waist*=CFrame.Angles(math.rad(-26),0,math.rad(18))
+        elseif attackKind=="Heavy" then
+            rArm*=CFrame.Angles(math.rad(-85*anticipation+110*hit),0,math.rad(72*recovery))
+            lArm*=CFrame.Angles(math.rad(-40*anticipation+55*hit),0,math.rad(-28*recovery))
+            waist*=CFrame.Angles(math.rad(20*hit),math.rad(-22*hit),0)
+        else
+            local side=(math.floor(elapsed*11)%2==0) and 1 or -1
+            local swing=weaponType=="Dual" and 82 or 68
+            rArm*=CFrame.Angles(math.rad(-28*anticipation- swing*hit),math.rad(22*side*hit),math.rad(50*side*hit))
+            if weaponType=="Dual" then lArm*=CFrame.Angles(math.rad(-22*anticipation-65*hit),math.rad(-22*side*hit),math.rad(-44*side*hit)) end
+            waist*=CFrame.Angles(math.rad(8*hit),math.rad(-25*side*hit),0)
+        end
+    end
+
+    apply("Root",rootPose,blend);apply("Waist",waist,blend);apply("Neck",neck,blend)
+    apply("RightShoulder",rArm,blend);apply("LeftShoulder",lArm,blend)
+    apply("RightElbow",rElbow,blend);apply("LeftElbow",lElbow,blend)
+    apply("RightWrist",rWrist,blend);apply("LeftWrist",lWrist,blend)
+    apply("RightHip",rHip,blend);apply("LeftHip",lHip,blend)
+    apply("RightKnee",rKnee,blend);apply("LeftKnee",lKnee,blend)
+
+    if humanoid then
+        local base=16
+        if weaponDrawn and weaponType=="Heavy" then base-=1.4 end
+        humanoid.WalkSpeed=math.max(8,base-weight*0.12+(running and 7 or 0)-fatigue*5)
+    end
+end)
+
+local combat=ReplicatedStorage:FindFirstChild("EclipseCombat")
+local feedback=combat and combat:FindFirstChild("Feedback")
+if feedback and feedback:IsA("RemoteEvent") then
+    feedback.OnClientEvent:Connect(function(kind,a)
+        if kind=="Attack" then
+            attackKind=tostring(a);attackStarted=os.clock();attackDuration=attackKind=="Heavy" and 0.84 or 0.54
+        elseif kind=="Dodge" then
+            attackKind="Dodge";attackStarted=os.clock();attackDuration=0.36
+        elseif kind=="Skill" then
+            attackKind="Heavy";attackStarted=os.clock();attackDuration=0.9
+        end
+    end)
+end
+UserInputService.InputBegan:Connect(function(input,processed)
+    if not processed and input.KeyCode==Enum.KeyCode.LeftShift then sprinting=true end
+end)
+UserInputService.InputEnded:Connect(function(input)
+    if input.KeyCode==Enum.KeyCode.LeftShift then sprinting=false end
+end)
+if player.Character then task.spawn(bind,player.Character) end
+player.CharacterAdded:Connect(bind)
