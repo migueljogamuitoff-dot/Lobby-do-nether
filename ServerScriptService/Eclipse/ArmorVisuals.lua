@@ -50,7 +50,7 @@ function ArmorVisuals.Apply(character:Model,armorId:string)
     elseif armorId=="Abyssal" then
         attach(model,torso,"AbyssalCarapace",Vector3.new(2.55,2.1,0.5),CFrame.new(0,0,-0.58),baseColor,Enum.Material.Slate)
         for side=-1,1,2 do
-            local spike=attach(model,torso,"VoidPauldron",Vector3.new(0.9,1.4,0.85),CFrame.new(side*1.02,0.85,0)*CFrame.Angles(0,0,math.rad(side*18)),Color3.fromRGB(87,54,129),Enum.Material.Metal,Enum.PartType.Wedge)
+            local spike=attach(model,torso,"VoidPauldron",Vector3.new(0.9,1.4,0.85),CFrame.new(side*1.02,0.85,0)*CFrame.Angles(0,0,math.rad(side*18)),Color3.fromRGB(87,54,129),Enum.Material.Metal,Enum.PartType.Block)
             spike.Material=Enum.Material.Neon;spike.Transparency=0.18
         end
         attach(model,torso,"AbyssCore",Vector3.new(0.5,0.65,0.18),CFrame.new(0,0.1,-0.86),Color3.fromRGB(188,91,255),Enum.Material.Neon,Enum.PartType.Ball)
