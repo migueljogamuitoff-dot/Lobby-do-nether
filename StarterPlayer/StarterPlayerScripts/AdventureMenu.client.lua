@@ -20,6 +20,7 @@ local profile=getProfile:InvokeServer()
 local activeTab="PERSONAGEM"
 local currentShop:string?
 local gliding=false
+local traversalState=adventure:WaitForChild("TraversalState") :: RemoteEvent
 
 local gui=Instance.new("ScreenGui");gui.Name="EclipseAdventureMenu";gui.ResetOnSpawn=false;gui.DisplayOrder=27;gui.Parent=player:WaitForChild("PlayerGui")
 local function corner(i:Instance,r:number) local c=Instance.new("UICorner");c.CornerRadius=UDim.new(0,r);c.Parent=i end
@@ -152,6 +153,9 @@ changed.OnClientEvent:Connect(function(updated) data=updated;if panel.Visible th
 profileChanged.OnClientEvent:Connect(function(updated) profile=updated;if panel.Visible and activeTab=="PERSONAGEM" then render() end end)
 shopOpen.OnClientEvent:Connect(function(shopId,shop)
     currentShop=shopId;activeTab="LOJA";panel.Visible=true;data=getData:InvokeServer();profile=getProfile:InvokeServer();render()
+end)
+traversalState.OnClientEvent:Connect(function(mode,value)
+    if mode=="Glide" then gliding=value==true end
 end)
 notice.OnClientEvent:Connect(function(message)
     local toast=Instance.new("TextLabel");toast.Size=UDim2.new(0.86,0,0,48);toast.Position=UDim2.new(0.07,0,0.08,0)
