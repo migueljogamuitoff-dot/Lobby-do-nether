@@ -34,6 +34,9 @@ local function makeDescription(kind:string)
     elseif kind=="HollowStalker" then
         d.HeightScale=1.16;d.WidthScale=0.78;d.DepthScale=0.82;d.HeadScale=0.92
         d.HeadColor=Color3.fromRGB(43,38,65);d.TorsoColor=Color3.fromRGB(48,40,69)
+    elseif kind=="RuinKnight" then
+        d.HeightScale=1.35;d.WidthScale=1.28;d.DepthScale=1.18;d.HeadScale=1.08
+        d.HeadColor=Color3.fromRGB(69,65,78);d.TorsoColor=Color3.fromRGB(58,62,78)
     else
         d.HeightScale=2.1;d.WidthScale=1.75;d.DepthScale=1.8;d.HeadScale=1.35
         d.BodyTypeScale=0.9;d.ProportionScale=0.2
@@ -82,7 +85,7 @@ local function createMonster(id:string,position:Vector3,isBoss:boolean?)
         warn("[ECLIPSE] Could not build "..id..": "..tostring(modelOrError));return nil
     end
     local model=modelOrError
-    model.Name=isBoss and "AshenWarden" or (id=="AshWolf" and "Lobo das Cinzas" or "Perseguidor Oco")
+    model.Name=isBoss and "AshenWarden" or (id=="AshWolf" and "Lobo das Cinzas" or id=="RuinKnight" and "Cavaleiro da Ruína" or "Perseguidor Oco")
     model:SetAttribute("MonsterId",isBoss and "AshWolf" or id)
     model:SetAttribute("BossId",isBoss and "AshenWarden" or nil)
     model:SetAttribute("IsBoss",isBoss==true)
