@@ -4,6 +4,7 @@ local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local DataStoreService=game:GetService("DataStoreService")
 local Catalog=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseCatalog"))
+local ArmorVisuals=require(script.Parent:WaitForChild("ArmorVisuals"))
 local store=DataStoreService:GetDataStore("EclipseAdventureData_v1")
 local profiles:{[number]:any}={}
 local loaded:{[number]:boolean}={}
@@ -75,6 +76,10 @@ local function applyStats(player:Player)
     if player:GetAttribute("EclipseStamina")==nil then player:SetAttribute("EclipseStamina",maxStamina) end
     local char=player.Character
     if char then
+        if char:GetAttribute("EclipseVisualArmor")~=d.Armor then
+            ArmorVisuals.Apply(char,d.Armor)
+            char:SetAttribute("EclipseVisualArmor",d.Armor)
+        end
         char:SetAttribute("EclipseDefense",armor.Defense+stats.Endurance*0.5)
         local hum=char:FindFirstChildOfClass("Humanoid")
         if hum then
