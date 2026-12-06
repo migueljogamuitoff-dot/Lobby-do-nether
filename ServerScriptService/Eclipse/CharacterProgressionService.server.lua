@@ -72,8 +72,6 @@ local function applyStats(player:Player)
             end
         end
     end
-    local profileService=_G.EclipseProfileService
-    local profile=profileService and profileService.GetProfile(player)
     local weaponId=profile and profile.Equipment and profile.Equipment.Weapon
     local weaponWeight=weaponId=="Kingsbane" and 14 or weaponId=="HollowSpear" and 8 or weaponId=="Moonfang" and 4 or 2
     weight=(weight+weaponWeight)/(race.Carry or 1)
