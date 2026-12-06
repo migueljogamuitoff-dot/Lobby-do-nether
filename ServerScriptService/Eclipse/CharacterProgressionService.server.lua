@@ -1,0 +1,167 @@
+--!strict
+-- ECLIPSE | Character sheet, race/clan, armor weight and server-owned stamina.
+local Players=game:GetService("Players")
+local ReplicatedStorage=game:GetService("ReplicatedStorage")
+local DataStoreService=game:GetService("DataStoreService")
+local Catalog=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseCatalog"))
+local store=DataStoreService:GetDataStore("EclipseAdventureData_v1")
+local profiles:{[number]:any}={}
+local loaded:{[number]:boolean}={}
+local folder=ReplicatedStorage:FindFirstChild("EclipseAdventure") or Instance.new("Folder")
+folder.Name="EclipseAdventure";folder.Parent=ReplicatedStorage
+local function remote(name:string,className:string)
+    local r=folder:FindFirstChild(name) or Instance.new(className);r.Name=name;r.Parent=folder;return r
+end
+local GetData=remote("GetData","RemoteFunction") :: RemoteFunction
+local Changed=remote("Changed","RemoteEvent") :: RemoteEvent
+local Action=remote("Action","RemoteEvent") :: RemoteEvent
+local TraversalState=remote("TraversalState","RemoteEvent") :: RemoteEvent
+
+local function defaultData()
+    return {Race="Human",Clan="None",Armor="Traveler",Stats={Strength=0,Endurance=0,Agility=0,Spirit=0},
+        OwnedMounts={AshenSteed=true},OwnedGliders={WandererGlider=true},ActiveQuest=nil,QuestProgress={},CompletedQuests={}}
+end
+local function sanitize(data:any)
+    local d=defaultData();if typeof(data)~="table" then return d end
+    if Catalog.Races[data.Race] then d.Race=data.Race end
+    if Catalog.Clans[data.Clan] then d.Clan=data.Clan end
+    if Catalog.Armors[data.Armor] then d.Armor=data.Armor end
+    if typeof(data.Stats)=="table" then
+        for key in pairs(d.Stats) do d.Stats[key]=math.clamp(math.floor(tonumber(data.Stats[key]) or 0),0,100) end
+    end
+    for key in pairs(d.OwnedMounts) do d.OwnedMounts[key]=true end
+    if typeof(data.OwnedMounts)=="table" then for id,value in pairs(data.OwnedMounts) do if Catalog.Mounts[id] and value==true then d.OwnedMounts[id]=true end end end
+    if typeof(data.OwnedGliders)=="table" then for id,value in pairs(data.OwnedGliders) do if Catalog.Gliders[id] and value==true then d.OwnedGliders[id]=true end end end
+    if typeof(data.ActiveQuest)=="string" and Catalog.Quests[data.ActiveQuest] then d.ActiveQuest=data.ActiveQuest end
+    if typeof(data.QuestProgress)=="table" then d.QuestProgress=data.QuestProgress end
+    if typeof(data.CompletedQuests)=="table" then d.CompletedQuests=data.CompletedQuests end
+    return d
+end
+local function save(player:Player)
+    local d=profiles[player.UserId];if not d then return end
+    local ok,err=pcall(function() store:SetAsync("u_"..player.UserId,d) end)
+    if not ok then warn("[ECLIPSE] Character data save failed: "..tostring(err)) end
+end
+local function publish(player:Player)
+    local d=profiles[player.UserId];if d then Changed:FireClient(player,d) end
+end
+local function applyStats(player:Player)
+    local d=profiles[player.UserId];if not d then return end
+    local race=Catalog.Races[d.Race];local armor=Catalog.Armors[d.Armor]
+    local stats=d.Stats;local weight=armor.Weight
+    local combat=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CombatConfig"))
+    local profileService=_G.EclipseProfileService
+    local profile=profileService and profileService.GetProfile(player)
+    local weaponId=profile and profile.Equipment and profile.Equipment.Weapon
+    local weaponWeight=weaponId=="Kingsbane" and 14 or weaponId=="HollowSpear" and 8 or weaponId=="Moonfang" and 4 or 2
+    weight+=weaponWeight
+    local maxStamina=(race.Stamina or 100)+stats.Endurance*5
+    player:SetAttribute("EclipseRace",d.Race)
+    player:SetAttribute("EclipseClan",d.Clan)
+    player:SetAttribute("EclipseArmor",d.Armor)
+    player:SetAttribute("EclipseCarryWeight",weight)
+    player:SetAttribute("EclipseMaxStamina",maxStamina)
+    player:SetAttribute("EclipseStrength",stats.Strength)
+    player:SetAttribute("EclipseAgility",stats.Agility)
+    player:SetAttribute("EclipseSpirit",stats.Spirit)
+    if player:GetAttribute("EclipseStamina")==nil then player:SetAttribute("EclipseStamina",maxStamina) end
+    local char=player.Character
+    if char then
+        char:SetAttribute("EclipseDefense",armor.Defense+stats.Endurance*0.5)
+        local hum=char:FindFirstChildOfClass("Humanoid")
+        if hum then
+            hum.MaxHealth=(race.Health or 100)+stats.Endurance*8
+            hum.Health=math.min(hum.Health,hum.MaxHealth)
+        end
+    end
+end
+local function getData(player:Player) return profiles[player.UserId] end
+local API={}
+function API.GetData(player:Player) return getData(player) end
+function API.AdvanceQuest(player:Player,kind:string,target:string,amount:number)
+    local d=getData(player);if not d or not d.ActiveQuest then return end
+    local q=Catalog.Quests[d.ActiveQuest]
+    if not q or q.Type~=kind or q.Target~=target then return end
+    d.QuestProgress[d.ActiveQuest]=math.min(q.Count,(d.QuestProgress[d.ActiveQuest] or 0)+amount)
+    if d.QuestProgress[d.ActiveQuest]>=q.Count then
+        local service=_G.EclipseProfileService
+        if service then service.AddXP(player,q.XP);service.AddGold(player,q.Gold) end
+        d.CompletedQuests[d.ActiveQuest]=true
+        d.ActiveQuest=nil
+        player:SetAttribute("EclipseQuestReady",true)
+    end
+    publish(player);task.spawn(save,player)
+end
+_G.EclipseAdventureService=API
+
+Players.PlayerAdded:Connect(function(player)
+    local ok,data=pcall(function() return store:GetAsync("u_"..player.UserId) end)
+    profiles[player.UserId]=sanitize(ok and data or nil);loaded[player.UserId]=true
+    if not ok then warn("[ECLIPSE] Character data load failed; defaults used.") end
+    applyStats(player)
+    player.CharacterAdded:Connect(function() task.wait(0.4);applyStats(player) end)
+    publish(player)
+end)
+GetData.OnServerInvoke=function(player)
+    while player.Parent and not loaded[player.UserId] do task.wait() end
+    return profiles[player.UserId] or defaultData()
+end
+Action.OnServerEvent:Connect(function(player,action,value)
+    local d=getData(player);if not d or typeof(action)~="string" then return end
+    if action=="ChooseRace" and typeof(value)=="string" and Catalog.Races[value] then
+        if player:GetAttribute("EclipseRaceChosen")==true then return end
+        d.Race=value;player:SetAttribute("EclipseRaceChosen",true)
+    elseif action=="JoinClan" and typeof(value)=="string" and Catalog.Clans[value] then
+        d.Clan=value
+    elseif action=="EquipArmor" and typeof(value)=="string" and Catalog.Armors[value] then
+        d.Armor=value
+    elseif action=="AllocateStat" and typeof(value)=="string" and d.Stats[value]~=nil then
+        local service=_G.EclipseProfileService
+        local profile=service and service.GetProfile(player)
+        if not profile or profile.SkillPoints<1 then return end
+        profile.SkillPoints-=1;d.Stats[value]+=1
+        -- Persist through the profile service by a harmless XP-free save hook.
+        if service.Save then service.Save(player) end
+    else return end
+    applyStats(player);publish(player);task.spawn(save,player)
+end)
+
+local traversal:{[number]:{Sprint:boolean,Climb:boolean,Glide:boolean}}={}
+TraversalState.OnServerEvent:Connect(function(player,mode,on)
+    if typeof(mode)~="string" or typeof(on)~="boolean" then return end
+    local t=traversal[player.UserId] or {Sprint=false,Climb=false,Glide=false}
+    if mode=="Sprint" then t.Sprint=on
+    elseif mode=="Climb" then t.Climb=on
+    elseif mode=="Glide" then t.Glide=on
+    else return end
+    traversal[player.UserId]=t
+end)
+task.spawn(function()
+    while true do
+        task.wait(0.2)
+        for _,player in ipairs(Players:GetPlayers()) do
+            local d=profiles[player.UserId];local t=traversal[player.UserId]
+            if d then
+                local race=Catalog.Races[d.Race];local armor=Catalog.Armors[d.Armor]
+                local max=(race.Stamina or 100)+d.Stats.Endurance*5
+                local stamina=player:GetAttribute("EclipseStamina") or max
+                local weight=player:GetAttribute("EclipseCarryWeight") or armor.Weight
+                local cost=0
+                if t then
+                    if t.Sprint then cost+=4.2 end
+                    if t.Climb then cost+=6.5*armor.StaminaCost*(1+weight/30) end
+                    if t.Glide then cost+=Catalog.Gliders.WandererGlider.Drain end
+                end
+                if cost>0 then stamina=math.max(0,stamina-cost*0.2)
+                else stamina=math.min(max,stamina+5.5*0.2) end
+                player:SetAttribute("EclipseStamina",stamina)
+                player:SetAttribute("EclipseMaxStamina",max)
+                if stamina<=0 and t then t.Sprint=false;t.Climb=false;t.Glide=false end
+            end
+        end
+    end
+end)
+Players.PlayerRemoving:Connect(function(player)
+    save(player);profiles[player.UserId]=nil;loaded[player.UserId]=nil;traversal[player.UserId]=nil
+end)
+game:BindToClose(function() for _,player in ipairs(Players:GetPlayers()) do save(player) end end)
