@@ -146,11 +146,8 @@ Action.OnServerEvent:Connect(function(player,action,value)
         d.Armor=value
     elseif action=="AllocateStat" and typeof(value)=="string" and d.Stats[value]~=nil then
         local service=_G.EclipseProfileService
-        local profile=service and service.GetProfile(player)
-        if not profile or profile.SkillPoints<1 then return end
-        profile.SkillPoints-=1;d.Stats[value]+=1
-        -- Persist through the profile service by a harmless XP-free save hook.
-        if service.Save then service.Save(player) end
+        if not service or not service.SpendSkillPoint or not service.SpendSkillPoint(player) then return end
+        d.Stats[value]+=1
     else return end
     applyStats(player);publish(player);task.spawn(save,player)
 end)
