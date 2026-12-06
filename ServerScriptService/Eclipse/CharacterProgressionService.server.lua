@@ -190,9 +190,14 @@ local traversal:{[number]:{Sprint:boolean,Climb:boolean,Glide:boolean}}={}
 TraversalState.OnServerEvent:Connect(function(player,mode,on)
     if typeof(mode)~="string" or typeof(on)~="boolean" then return end
     local t=traversal[player.UserId] or {Sprint=false,Climb=false,Glide=false}
-    if mode=="Sprint" then t.Sprint=on
-    elseif mode=="Climb" then t.Climb=on
-    elseif mode=="Glide" then t.Glide=on
+    if mode=="Sprint" then
+        t.Sprint=on
+        player:SetAttribute("EclipseSprinting",on)
+    elseif mode=="Climb" then
+        t.Climb=on
+        player:SetAttribute("EclipseClimbing",on)
+    elseif mode=="Glide" then
+        t.Glide=on
     else return end
     traversal[player.UserId]=t
 end)
