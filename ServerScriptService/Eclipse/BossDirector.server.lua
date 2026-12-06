@@ -38,8 +38,14 @@ local function telegraph(model:Model,root:BasePart,radius:number,damage:number)
             if hum and char:GetAttribute("EclipseInvulnerable")~=true then
                 local finalDamage=char:GetAttribute("EclipseBlocking")==true and damage*0.32 or damage
                 local defense=char:GetAttribute("EclipseDefense") or 0
-                finalDamage*=1-math.clamp(defense/85,0,0.48)
-                hum:TakeDamage(finalDamage)
+                local passiveReduction=player:GetAttribute("EclipseDamageReduction") or 0
+                finalDamage*=1-math.clamp(defense/85+passiveReduction,0,0.68)
+                if finalDamage>=hum.Health and player:GetAttribute("EclipseLastStand")==true and char:GetAttribute("EclipseLastStandUsed")~=true then
+                    char:SetAttribute("EclipseLastStandUsed",true)
+                    hum.Health=1
+                else
+                    hum:TakeDamage(finalDamage)
+                end
             end
         end
         model:SetAttribute("BossTelegraph",false)
