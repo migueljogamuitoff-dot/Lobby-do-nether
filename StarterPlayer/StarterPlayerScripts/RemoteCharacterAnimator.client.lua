@@ -1,0 +1,163 @@
+--!strict
+-- ECLIPSE | Recreates other players' procedural R15 motion locally on each client.
+-- Motor6D.Transform is local animation state; this renderer lets everyone see the same
+-- stance/locomotion from replicated movement, equipment and combat-intent attributes.
+local Players=game:GetService("Players")
+local RunService=game:GetService("RunService")
+local CollectionService=game:GetService("CollectionService")
+local localPlayer=Players.LocalPlayer
+local states:{[Player]:any}={}
+local UPDATE_STEP=1/30
+
+local function findMotor(model:Model,name:string):Motor6D?
+    local result=model:FindFirstChild(name,true)
+    return result and result:IsA("Motor6D") and result or nil
+end
+local function stopDefaultTracks(character:Model,humanoid:Humanoid)
+    local animate=character:FindFirstChild("Animate")
+    if animate and animate:IsA("LocalScript") then animate.Disabled=true end
+    local animator=humanoid:FindFirstChildOfClass("Animator")
+    if animator then
+        for _,track in ipairs(animator:GetPlayingAnimationTracks()) do
+            pcall(function() track:Stop(0) end)
+        end
+    end
+end
+local function bind(player:Player,character:Model)
+    if player==localPlayer then return end
+    local humanoid=character:WaitForChild("Humanoid",10) :: Humanoid?
+    local root=character:WaitForChild("HumanoidRootPart",10) :: BasePart?
+    local upper=character:WaitForChild("UpperTorso",10)
+    local lower=character:WaitForChild("LowerTorso",10)
+    if not humanoid or not root or not upper or not lower then return end
+    stopDefaultTracks(character,humanoid)
+    states[player]={
+        Character=character,Humanoid=humanoid,Root=root,Accumulator=0,
+        Motors={
+            Waist=findMotor(character,"Waist"),Neck=findMotor(character,"Neck"),
+            Right=findMotor(character,"RightShoulder"),Left=findMotor(character,"LeftShoulder"),
+            RightHip=findMotor(character,"RightHip"),LeftHip=findMotor(character,"LeftHip"),
+            RightKnee=findMotor(character,"RightKnee"),LeftKnee=findMotor(character,"LeftKnee"),
+        },
+        LastActionAt=0,
+    }
+end
+local function unbind(player:Player)
+    states[player]=nil
+end
+local function onPlayer(player:Player)
+    if player==localPlayer then return end
+    player.CharacterAdded:Connect(function(character) task.spawn(bind,player,character) end)
+    player.CharacterRemoving:Connect(function() unbind(player) end)
+    if player.Character then task.spawn(bind,player,player.Character) end
+end
+for _,player in ipairs(Players:GetPlayers()) do onPlayer(player) end
+Players.PlayerAdded:Connect(onPlayer)
+Players.PlayerRemoving:Connect(unbind)
+
+local function blend(motor:Motor6D?,pose:CFrame,alpha:number)
+    if motor then motor.Transform=motor.Transform:Lerp(pose,alpha) end
+end
+RunService.RenderStepped:Connect(function(dt)
+    for player,state in pairs(states) do
+        state.Accumulator+=dt
+        if state.Accumulator<UPDATE_STEP then continue end
+        local step=state.Accumulator;state.Accumulator=0
+        local character=state.Character :: Model
+        local humanoid=state.Humanoid :: Humanoid
+        local root=state.Root :: BasePart
+        if not character.Parent or humanoid.Health<=0 then continue end
+        local distance=(root.Position-(workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position or root.Position)).Magnitude
+        if distance>260 then continue end
+        local tool=character:FindFirstChildOfClass("Tool")
+        local weaponType=tool and tool:GetAttribute("WeaponType") or "Fists"
+        local drawn=tool~=nil
+        local moving=Vector3.new(root.AssemblyLinearVelocity.X,0,root.AssemblyLinearVelocity.Z).Magnitude>1.2
+        local sprinting=player:GetAttribute("EclipseSprinting")==true
+        local climbing=player:GetAttribute("EclipseClimbing")==true
+        local gliding=player:GetAttribute("EclipseGliding")==true
+        local t=os.clock()
+        local wave=math.sin(t*(sprinting and 12 or 7))
+        local right,left,waist,neck=CFrame.identity,CFrame.identity,CFrame.identity,CFrame.identity
+        local hipR,hipL,kneeR,kneeL=CFrame.identity,CFrame.identity,CFrame.identity,CFrame.identity
+        if drawn and weaponType=="Heavy" then
+            right=CFrame.Angles(math.rad(-48),math.rad(8),math.rad(34))
+            left=CFrame.Angles(math.rad(-38),math.rad(-12),math.rad(-25))
+            waist=CFrame.Angles(math.rad(5),math.rad(-7),0)
+        elseif drawn and weaponType=="Dual" then
+            right=CFrame.Angles(math.rad(-34),math.rad(8),math.rad(24))
+            left=CFrame.Angles(math.rad(-35),math.rad(-8),math.rad(-24))
+        elseif drawn and weaponType=="Spear" then
+            right=CFrame.Angles(math.rad(-48),math.rad(15),math.rad(16))
+            left=CFrame.Angles(math.rad(-68),math.rad(-15),math.rad(-14))
+        elseif drawn and weaponType=="Light" then
+            right=CFrame.Angles(math.rad(-30),math.rad(5),math.rad(20))
+            left=CFrame.Angles(math.rad(-8),math.rad(-8),math.rad(-8))
+            waist=CFrame.Angles(0,math.rad(-5),0)
+        else
+            right=CFrame.Angles(math.rad(-7),0,math.rad(8))
+            left=CFrame.Angles(math.rad(-7),0,math.rad(-8))
+        end
+        if climbing then
+            local climbWave=math.sin(t*5.5)
+            right=CFrame.Angles(math.rad(-105+climbWave*24),0,math.rad(12))
+            left=CFrame.Angles(math.rad(-105-climbWave*24),0,math.rad(-12))
+            waist=CFrame.Angles(math.rad(-15),0,0)
+            hipR=CFrame.Angles(math.rad(climbWave*17),0,0)
+            hipL=CFrame.Angles(math.rad(-climbWave*17),0,0)
+        elseif gliding then
+            right=CFrame.Angles(math.rad(-18),0,math.rad(78))
+            left=CFrame.Angles(math.rad(-18),0,math.rad(-78))
+            waist=CFrame.Angles(math.rad(-8),0,0)
+        elseif moving then
+            local amount=sprinting and 1 or 0.62
+            hipR=CFrame.Angles(wave*math.rad(27)*amount,0,0)
+            hipL=CFrame.Angles(-wave*math.rad(27)*amount,0,0)
+            kneeR=CFrame.Angles(math.max(0,-wave)*math.rad(28)*amount,0,0)
+            kneeL=CFrame.Angles(math.max(0,wave)*math.rad(28)*amount,0,0)
+            waist*=CFrame.Angles(math.rad(math.abs(wave)*(sprinting and 5 or 2)),math.rad(wave*2),0)
+            if not drawn then
+                right=CFrame.Angles(-wave*math.rad(23)*amount,0,math.rad(6))
+                left=CFrame.Angles(wave*math.rad(23)*amount,0,math.rad(-6))
+            elseif weaponType=="Dual" then
+                right*=CFrame.Angles(-wave*math.rad(17),0,math.rad(5))
+                left*=CFrame.Angles(wave*math.rad(17),0,math.rad(-5))
+            elseif weaponType=="Heavy" then
+                right*=CFrame.Angles(-wave*math.rad(5),0,0)
+            end
+        else
+            local breath=math.sin(t*1.55)*math.rad(1.2)
+            waist*=CFrame.Angles(breath,0,0)
+        end
+
+        local action=character:GetAttribute("LastCombatAction")
+        local actionAt=character:GetAttribute("LastCombatActionAt") or 0
+        if actionAt>state.LastActionAt then
+            state.LastActionAt=actionAt
+        end
+        local elapsed=t-state.LastActionAt
+        if action and elapsed>=0 and elapsed<0.85 then
+            local p=math.clamp(elapsed/(action=="Heavy" and 0.84 or 0.54),0,1)
+            local hit=math.sin(p*math.pi)
+            if action=="Heavy" then
+                right*=CFrame.Angles(math.rad(-85*(1-p)+110*hit),0,math.rad(72*(1-p)))
+                left*=CFrame.Angles(math.rad(-40*(1-p)+55*hit),0,math.rad(-28*(1-p)))
+                waist*=CFrame.Angles(math.rad(20*hit),math.rad(-22*hit),0)
+            elseif action=="Light" then
+                right*=CFrame.Angles(math.rad(-68*hit),math.rad(15*hit),math.rad(50*hit))
+                waist*=CFrame.Angles(math.rad(8*hit),math.rad(-18*hit),0)
+            elseif action=="Dodge" then
+                waist*=CFrame.Angles(math.rad(-20),0,math.rad(18))
+            end
+        end
+        if character:GetAttribute("EclipseBlocking")==true then
+            right*=CFrame.Angles(math.rad(-55),0,math.rad(24))
+            left*=CFrame.Angles(math.rad(-55),0,math.rad(-24))
+        end
+        local alpha=math.clamp(step*13,0,1)
+        local m=state.Motors
+        blend(m.Right,right,alpha);blend(m.Left,left,alpha);blend(m.Waist,waist,alpha);blend(m.Neck,neck,alpha)
+        blend(m.RightHip,hipR,alpha);blend(m.LeftHip,hipL,alpha)
+        blend(m.RightKnee,kneeR,alpha);blend(m.LeftKnee,kneeL,alpha)
+    end
+end)
