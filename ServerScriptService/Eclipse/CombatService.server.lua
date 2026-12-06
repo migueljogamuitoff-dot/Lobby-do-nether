@@ -66,7 +66,10 @@ actionRemote.OnServerEvent:Connect(function(player,action,skillSlot)
     local root=char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
     if not char or not hum or hum.Health<=0 or not root then return end
     local s=getState(player);local now=os.clock();local weapon=getWeapon(player)
-    if action=="BlockStart" then setBlocking(player,true);return end
+    if action=="BlockStart" then
+        char:SetAttribute("LastCombatAction","Block");char:SetAttribute("LastCombatActionAt",now)
+        setBlocking(player,true);return
+    end
     if action=="BlockEnd" then setBlocking(player,false);return end
     if action=="Light" or action=="Heavy" then
         if char:GetAttribute("EclipseBlocking")==true then return end
@@ -74,6 +77,9 @@ actionRemote.OnServerEvent:Connect(function(player,action,skillSlot)
         if now-s.LastAttack<cooldown then return end
         if now-s.LastAttack>Combat.ComboResetSeconds then s.Combo=0 end
         s.LastAttack=now;s.Combo=(s.Combo%4)+1
+        char:SetAttribute("LastCombatAction",action);char:SetAttribute("LastCombatActionAt",now)
+        local heavyCount=action=="Heavy" and ((char:GetAttribute("EclipseHeavyPattern") or 0)+1) or 0
+        char:SetAttribute("EclipseHeavyPattern",heavyCount)
         char:SetAttribute("EclipseAttackWindup",true)
         task.delay(0.22,function() if char.Parent then char:SetAttribute("EclipseAttackWindup",false) end end)
         damageInFront(player,weapon.Reach,weapon.Damage*(action=="Heavy" and 1.8 or 1))
@@ -83,6 +89,7 @@ actionRemote.OnServerEvent:Connect(function(player,action,skillSlot)
     if action=="Dodge" then
         if now-(s.Cooldowns.Dodge or 0)<1.15 then return end
         s.Cooldowns.Dodge=now
+        char:SetAttribute("LastCombatAction","Dodge");char:SetAttribute("LastCombatActionAt",now)
         local direction=hum.MoveDirection
         if direction.Magnitude<0.1 then direction=-root.CFrame.LookVector end
         char:SetAttribute("EclipseInvulnerable",true)
