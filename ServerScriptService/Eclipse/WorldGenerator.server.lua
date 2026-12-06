@@ -4,6 +4,7 @@
 -- Terrain-first generation keeps the world much cheaper than a giant Part map.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CollectionService = game:GetService("CollectionService")
 local Workspace = game:GetService("Workspace")
 local Terrain = Workspace.Terrain
 
@@ -173,6 +174,7 @@ for i = 1, 8 do
         CFrame.new(390 + x, 9 + height * 0.5, -300 + z) * CFrame.Angles(0, -angle, math.rad(rng:NextNumber(-4, 4))),
         Color3.fromRGB(77, 79, 91), Enum.Material.Slate)
     column:SetAttribute("EclipseDetail", true)
+    CollectionService:AddTag(column, "EclipseClimbable")
 end
 part(ruins, "AncientSeal", Vector3.new(14, 1.5, 14), CFrame.new(390, 12, -300), Color3.fromRGB(103, 49, 147), Enum.Material.Neon, Enum.PartType.Cylinder)
 
