@@ -48,6 +48,7 @@ end
 updateSettings.OnServerEvent:Connect(function(player, incoming)
     local safe = sanitize(incoming)
     cache[player.UserId] = safe
+    updateSettings:FireClient(player, safe)
     task.spawn(function()
         pcall(function() store:SetAsync("u_" .. player.UserId, safe) end)
     end)
