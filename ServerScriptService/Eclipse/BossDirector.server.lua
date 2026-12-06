@@ -135,6 +135,7 @@ local function register(instance:Instance)
                 state.Busy=true;state.LastAction=os.clock()
                 local attackRadius=phase.Shockwave and phase.Radius or 12
                 local attackDamage=phase.Damage or profile.Damage
+                instance:SetAttribute("LastAttackAt",os.clock())
                 telegraph(instance,root,attackRadius,attackDamage)
                 if phase.Summon then summon(instance,root) end
                 state.Busy=false
