@@ -211,6 +211,8 @@ Action.OnServerEvent:Connect(function(player,action,value)
         entry.Amount-=1
         if entry.Amount<=0 then table.remove(p.Inventory,table.find(p.Inventory,entry)) end
     else return end
+    local adventure=_G.EclipseAdventureService
+    if adventure and adventure.RefreshStats then adventure.RefreshStats(player) end
     publish(player);task.spawn(save,player)
 end)
 
