@@ -108,18 +108,18 @@ presetLayout.Parent = presetRow
 local presetButtons = {}
 local presetNames = {"Economico", "Baixo", "Medio", "Alto", "Ultra"}
 
-local function setEffects(enabled: boolean)
+local function setEffects(particlesEnabled: boolean, atmosphereEnabled: boolean)
     for _, object in ipairs(Lighting:GetChildren()) do
         if object:IsA("BloomEffect") or object:IsA("BlurEffect") or object:IsA("SunRaysEffect") or object:IsA("ColorCorrectionEffect") or object:IsA("DepthOfFieldEffect") then
-            object.Enabled = enabled
+            object.Enabled = particlesEnabled
         elseif object:IsA("Atmosphere") then
-            object.Density = enabled and 0.28 or 0
-            object.Haze = enabled and 1.2 or 0
+            object.Density = atmosphereEnabled and 0.28 or 0
+            object.Haze = atmosphereEnabled and 1.2 or 0
         end
     end
     for _, object in ipairs(Workspace:GetDescendants()) do
         if object:IsA("ParticleEmitter") or object:IsA("Trail") or object:IsA("Beam") then
-            object.Enabled = enabled
+            object.Enabled = particlesEnabled
         end
     end
 end
@@ -141,7 +141,7 @@ local function applyPreset(name: string)
     currentPreset = name
     detailScale = preset.detail
     Lighting.GlobalShadows = preset.shadows
-    setEffects(preset.particles or preset.atmosphere)
+    setEffects(preset.particles, preset.atmosphere)
     applyDetailScale()
     for buttonName, button in pairs(presetButtons) do
         button.BackgroundColor3 = (buttonName == name) and Color3.fromRGB(105, 76, 170) or Color3.fromRGB(43, 39, 59)
@@ -164,6 +164,7 @@ for i, name in ipairs(presetNames) do
     presetButtons[name] = button
     button.Activated:Connect(function()
         autoAdjust = false
+        autoButton.Text = "AUTO: DESLIGADO"
         applyPreset(name)
     end)
 end
@@ -204,11 +205,13 @@ end
 
 detailButton("−", 0, function()
     autoAdjust = false
+    autoButton.Text = "AUTO: DESLIGADO"
     detailScale = math.max(Config.Visual.MinDetailScale, detailScale - 0.1)
     refreshDetail()
 end)
 detailButton("+", 50, function()
     autoAdjust = false
+    autoButton.Text = "AUTO: DESLIGADO"
     detailScale = math.min(Config.Visual.MaxDetailScale, detailScale + 0.1)
     refreshDetail()
 end)
