@@ -23,7 +23,7 @@ local function nearbyPlayers(position:Vector3,radius:number)
     end
     return result
 end
-local function telegraph(model:Model,root:BasePart,radius:number)
+local function telegraph(model:Model,root:BasePart,radius:number,damage:number)
     model:SetAttribute("BossTelegraph",true)
     local ring=Instance.new("Part");ring.Name="BossWarning";ring.Shape=Enum.PartType.Cylinder
     ring.Size=Vector3.new(0.25,2,2);ring.CFrame=CFrame.new(root.Position-Vector3.new(0,2.7,0))*CFrame.Angles(0,0,math.rad(90))
@@ -36,8 +36,8 @@ local function telegraph(model:Model,root:BasePart,radius:number)
         for _,player in ipairs(nearbyPlayers(root.Position,radius)) do
             local char=player.Character;local hum=char and char:FindFirstChildOfClass("Humanoid")
             if hum and char:GetAttribute("EclipseInvulnerable")~=true then
-                local damage=char:GetAttribute("EclipseBlocking")==true and 22 or 68
-                hum:TakeDamage(damage)
+                local finalDamage=char:GetAttribute("EclipseBlocking")==true and damage*0.32 or damage
+                hum:TakeDamage(finalDamage)
             end
         end
         model:SetAttribute("BossTelegraph",false)
@@ -106,9 +106,24 @@ local function register(instance:Instance)
                     end
                 end
             end
+            local nearest,distance=nil,math.huge
+            for _,player in ipairs(nearbyPlayers(root.Position,150)) do
+                local char=player.Character
+                local targetRoot=char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+                if targetRoot then
+                    local d=(targetRoot.Position-root.Position).Magnitude
+                    if d<distance then nearest=player;distance=d end
+                end
+            end
+            if nearest and distance>11 then
+                local targetRoot=nearest.Character and nearest.Character:FindFirstChild("HumanoidRootPart")
+                if targetRoot then hum:MoveTo(targetRoot.Position) end
+            end
             if not state.Busy and os.clock()-state.LastAction>=phase.AttackDelay then
                 state.Busy=true;state.LastAction=os.clock()
-                if phase.Shockwave then telegraph(instance,root,phase.Radius) end
+                local attackRadius=phase.Shockwave and phase.Radius or 12
+                local attackDamage=phase.Damage or profile.Damage
+                telegraph(instance,root,attackRadius,attackDamage)
                 if phase.Summon then summon(instance,root) end
                 state.Busy=false
             end
