@@ -230,7 +230,9 @@ RunService:BindToRenderStep(bindName,Enum.RenderPriority.Character.Value+1,funct
     if humanoid then
         local base=16
         if weaponDrawn and weaponType=="Heavy" then base-=1.4 end
-        humanoid.WalkSpeed=math.max(8,base-weight*0.12+(running and 7 or 0)-fatigue*5)
+        local agility=player:GetAttribute("EclipseAgility") or 0
+        local agilityBonus=math.clamp(agility,0,100)*0.035
+        humanoid.WalkSpeed=math.max(8,base+agilityBonus-weight*0.12+(running and 7 or 0)-fatigue*5)
     end
 end)
 
