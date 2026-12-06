@@ -20,13 +20,14 @@ local Action=remote("Action","RemoteEvent") :: RemoteEvent
 local TraversalState=remote("TraversalState","RemoteEvent") :: RemoteEvent
 
 local function defaultData()
-    return {Race="Human",Clan="None",Armor="Traveler",Stats={Strength=0,Endurance=0,Agility=0,Spirit=0},
+    return {Race="Human",RaceChosen=false,Clan="None",Armor="Traveler",Stats={Strength=0,Endurance=0,Agility=0,Spirit=0},
         OwnedArmors={Traveler=true},OwnedMounts={AshenSteed=true},OwnedGliders={WandererGlider=true},
         ActiveQuest=nil,QuestProgress={},CompletedQuests={}}
 end
 local function sanitize(data:any)
     local d=defaultData();if typeof(data)~="table" then return d end
     if Catalog.Races[data.Race] then d.Race=data.Race end
+    d.RaceChosen=data.RaceChosen==true
     if Catalog.Clans[data.Clan] then d.Clan=data.Clan end
     if Catalog.Armors[data.Armor] then d.Armor=data.Armor end
     if typeof(data.Stats)=="table" then
@@ -161,6 +162,7 @@ Players.PlayerAdded:Connect(function(player)
     profiles[player.UserId]=sanitize(ok and data or nil);loaded[player.UserId]=true
     if not ok then warn("[ECLIPSE] Character data load failed; defaults used.") end
     applyStats(player)
+    player:SetAttribute("EclipseRaceChosen",profiles[player.UserId].RaceChosen)
     if profiles[player.UserId].CompletedQuests.Main_02 then player:SetAttribute("EclipseSecretMerchantUnlocked",true) end
     player.CharacterAdded:Connect(function() task.wait(0.4);applyStats(player) end)
     publish(player)
@@ -172,8 +174,8 @@ end
 Action.OnServerEvent:Connect(function(player,action,value)
     local d=getData(player);if not d or typeof(action)~="string" then return end
     if action=="ChooseRace" and typeof(value)=="string" and Catalog.Races[value] then
-        if player:GetAttribute("EclipseRaceChosen")==true then return end
-        d.Race=value;player:SetAttribute("EclipseRaceChosen",true)
+        if d.RaceChosen then return end
+        d.Race=value;d.RaceChosen=true;player:SetAttribute("EclipseRaceChosen",true)
     elseif action=="JoinClan" and typeof(value)=="string" and Catalog.Clans[value] then
         d.Clan=value
     elseif action=="EquipArmor" and typeof(value)=="string" and Catalog.Armors[value] and d.OwnedArmors[value] then
