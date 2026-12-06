@@ -96,6 +96,7 @@ local function setGlide(player:Player,on:boolean,gliderId:string?)
         local attachment=root:FindFirstChild("EclipseGlideAttachment");if attachment then attachment:Destroy() end
         local wings=char:FindFirstChild("EclipseGlider");if wings then wings:Destroy() end
         player:SetAttribute("EclipseGliding",false)
+        player:SetAttribute("EclipseActiveGlider",nil)
         gliding[player.UserId]=nil
         TraversalState:FireClient(player,"Glide",false)
         return
@@ -108,7 +109,8 @@ local function setGlide(player:Player,on:boolean,gliderId:string?)
     local attachment=Instance.new("Attachment");attachment.Name="EclipseGlideAttachment";attachment.Parent=root
     local force=Instance.new("VectorForce");force.Name="EclipseGlideForce";force.Attachment0=attachment
     force.RelativeTo=Enum.ActuatorRelativeTo.World;force.ApplyAtCenterOfMass=true
-    force.Force=Vector3.new(0,root.AssemblyMass*Workspace.Gravity*0.72,0);force.Parent=root
+    local lift=id=="Moonwing" and 0.79 or id=="AbyssWings" and 0.75 or 0.72
+    force.Force=Vector3.new(0,root.AssemblyMass*Workspace.Gravity*lift,0);force.Parent=root
     local torso=char:FindFirstChild("UpperTorso") :: BasePart?
     if torso then
         local wingModel=Instance.new("Model");wingModel.Name="EclipseGlider";wingModel.Parent=char
@@ -120,6 +122,7 @@ local function setGlide(player:Player,on:boolean,gliderId:string?)
     end
     gliding[player.UserId]=true
     player:SetAttribute("EclipseGliding",true)
+    player:SetAttribute("EclipseActiveGlider",id)
     TraversalState:FireClient(player,"Glide",true)
 end
 
@@ -131,6 +134,7 @@ end)
 Players.PlayerAdded:Connect(function(player)
     player:GetAttributeChangedSignal("EclipseGliding"):Connect(function()
         if player:GetAttribute("EclipseGliding")==false then
+            player:SetAttribute("EclipseActiveGlider",nil)
             local char=player.Character
             local root=char and char:FindFirstChild("HumanoidRootPart")
             if root then
