@@ -68,6 +68,7 @@ local function applyStats(player:Player)
     player:SetAttribute("EclipseStrength",stats.Strength)
     player:SetAttribute("EclipseAgility",stats.Agility)
     player:SetAttribute("EclipseSpirit",stats.Spirit)
+    player:SetAttribute("EclipseArmorWeight",armor.Weight)
     if player:GetAttribute("EclipseStamina")==nil then player:SetAttribute("EclipseStamina",maxStamina) end
     local char=player.Character
     if char then
@@ -174,7 +175,7 @@ task.spawn(function()
                 if t then
                     if t.Sprint then cost+=4.2 end
                     if t.Climb then cost+=6.5*armor.StaminaCost*(1+weight/30) end
-                    if t.Glide then cost+=Catalog.Gliders.WandererGlider.Drain end
+                    if t.Glide or player:GetAttribute("EclipseGliding")==true then cost+=Catalog.Gliders.WandererGlider.Drain end
                 end
                 if cost>0 then stamina=math.max(0,stamina-cost*0.2)
                 else stamina=math.min(max,stamina+5.5*0.2) end
