@@ -54,7 +54,7 @@ local function decorate(model:Model,kind:string)
         end
         if kind~="HollowStalker" then
             for side=-1,1,2 do
-                addWeldPart(model,head,"Horn",Vector3.new(0.22,0.85,0.22),CFrame.new(side*0.32,0.58,0.03)*CFrame.Angles(0,0,math.rad(side*16)),Color3.fromRGB(42,37,55),Enum.Material.Slate,Enum.PartType.Wedge)
+                addWeldPart(model,head,"Horn",Vector3.new(0.22,0.85,0.22),CFrame.new(side*0.32,0.58,0.03)*CFrame.Angles(0,0,math.rad(side*16)),Color3.fromRGB(42,37,55),Enum.Material.Slate,Enum.PartType.Block)
             end
         else
             addWeldPart(model,head,"VoidCrown",Vector3.new(0.5,1.1,0.5),CFrame.new(0,0.7,0),Color3.fromRGB(116,68,181),Enum.Material.Neon,Enum.PartType.Ball)
@@ -63,7 +63,7 @@ local function decorate(model:Model,kind:string)
     if torso then
         for i=1,(kind=="AshenWarden" and 7 or 3) do
             local side=(i%2==0) and 1 or -1
-            addWeldPart(model,torso,"ArmorSpike",Vector3.new(0.28,0.85,0.32),CFrame.new(side*(0.65+i*0.06),0.45-i*0.12,0.1)*CFrame.Angles(0,0,math.rad(side*26)),Color3.fromRGB(79,61,91),Enum.Material.Metal,Enum.PartType.Wedge)
+            addWeldPart(model,torso,"ArmorSpike",Vector3.new(0.28,0.85,0.32),CFrame.new(side*(0.65+i*0.06),0.45-i*0.12,0.1)*CFrame.Angles(0,0,math.rad(side*26)),Color3.fromRGB(79,61,91),Enum.Material.Metal,Enum.PartType.Block)
         end
     end
     local root=model:FindFirstChild("HumanoidRootPart") :: BasePart?
