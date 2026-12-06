@@ -129,6 +129,15 @@ local API={}
 function API.AddItem(player:Player,id:string,amount:number) return addItem(player,id,amount) end
 function API.AddXP(player:Player,amount:number) addXP(player,amount) end
 function API.GetProfile(player:Player) return profiles[player.UserId] end
+function API.AddGold(player:Player,amount:number)
+    local p=profiles[player.UserId];if not p then return false end
+    p.Gold=math.max(0,p.Gold+math.floor(amount));publish(player);task.spawn(save,player);return true
+end
+function API.SpendGold(player:Player,amount:number)
+    local p=profiles[player.UserId];amount=math.max(0,math.floor(amount))
+    if not p or p.Gold<amount then return false end
+    p.Gold-=amount;publish(player);task.spawn(save,player);return true
+end
 _G.EclipseProfileService=API
 
 Players.PlayerAdded:Connect(function(player)
