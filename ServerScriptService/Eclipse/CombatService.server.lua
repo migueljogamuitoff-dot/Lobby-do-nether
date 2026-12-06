@@ -48,7 +48,12 @@ local function damageInFront(player:Player,radius:number,damage:number)
                 if offset.Magnitude<=radius and root.CFrame.LookVector:Dot(direction)>0.05 then
                     local strength=player:GetAttribute("EclipseStrength") or 0
                     local finalDamage=damage*(1+math.clamp(strength,0,100)*0.006)
-                    if model:GetAttribute("IsGuarding")==true then finalDamage*=0.42 end
+                    if model:GetAttribute("IsGuarding")==true then
+                        local poise=player:GetAttribute("EclipsePoiseDamage") or 1
+                        local guardFactor=0.42
+                        if player.Character and player.Character:GetAttribute("LastCombatAction")=="Heavy" then guardFactor=math.min(0.78,guardFactor*poise) end
+                        finalDamage*=guardFactor
+                    end
                     model:SetAttribute("LastDamagerUserId",player.UserId)
                     hum:TakeDamage(finalDamage)
                     feedback:FireClient(player,"Hit",finalDamage,targetRoot.Position)
@@ -90,6 +95,7 @@ actionRemote.OnServerEvent:Connect(function(player,action,skillSlot)
     if action=="Dodge" then
         if now-(s.Cooldowns.Dodge or 0)<1.15 then return end
         s.Cooldowns.Dodge=now
+        char:SetAttribute("EclipseLastDodgeAt",now)
         char:SetAttribute("LastCombatAction","Dodge");char:SetAttribute("LastCombatActionAt",now)
         local direction=hum.MoveDirection
         if direction.Magnitude<0.1 then direction=-root.CFrame.LookVector end
@@ -107,7 +113,8 @@ actionRemote.OnServerEvent:Connect(function(player,action,skillSlot)
         local skill=typeof(skillId)=="string" and Catalog.SkillDefinitions[skillId]
         if not skill then feedback:FireClient(player,"LockedSkill",skillSlot);return end
         local spirit=player:GetAttribute("EclipseSpirit") or 0
-        local energyCost=math.max(8,skill.Energy*(1-math.clamp(spirit,0,100)*0.003))
+        local passiveMultiplier=player:GetAttribute("EclipseEnergyCostMultiplier") or 1
+        local energyCost=math.max(8,skill.Energy*(1-math.clamp(spirit,0,100)*0.003)*passiveMultiplier)
         if now-(s.Cooldowns[skillId] or 0)<skill.Cooldown or s.Energy<energyCost then return end
         s.Energy-=energyCost;s.Cooldowns[skillId]=now+skill.Cooldown
         if skill.Kind=="Dash" then
