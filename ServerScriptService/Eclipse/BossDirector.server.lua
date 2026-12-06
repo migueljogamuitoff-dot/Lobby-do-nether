@@ -78,6 +78,10 @@ local function awardBoss(player:Player,profile:any)
         if rng:NextNumber()<=chance then
             local amount=rng:NextInteger(drop.Min or 1,drop.Max or drop.Min or 1)
             service.AddItem(player,drop.Item,amount)
+            local weapon=Catalog.Weapons[drop.Item]
+            if weapon and (weapon.Rarity=="Legendary" or weapon.Rarity=="Mythic" or weapon.Rarity=="Divine") then
+                Cinematic.PlayLegendaryWeapon(player,weapon.Name,weapon.Rarity)
+            end
         end
     end
 end
