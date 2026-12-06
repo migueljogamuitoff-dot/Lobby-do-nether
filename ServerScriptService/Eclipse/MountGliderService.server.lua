@@ -128,6 +128,20 @@ MountAction.OnServerEvent:Connect(function(player,action,id)
     elseif action=="Glide" then setGlide(player,id~=false,typeof(id)=="string" and id or nil)
     elseif action=="StopGlide" then setGlide(player,false) end
 end)
+Players.PlayerAdded:Connect(function(player)
+    player:GetAttributeChangedSignal("EclipseGliding"):Connect(function()
+        if player:GetAttribute("EclipseGliding")==false then
+            local char=player.Character
+            local root=char and char:FindFirstChild("HumanoidRootPart")
+            if root then
+                local force=root:FindFirstChild("EclipseGlideForce");if force then force:Destroy() end
+                local attachment=root:FindFirstChild("EclipseGlideAttachment");if attachment then attachment:Destroy() end
+            end
+            local wings=char and char:FindFirstChild("EclipseGlider");if wings then wings:Destroy() end
+            gliding[player.UserId]=nil
+        end
+    end)
+end)
 Players.PlayerRemoving:Connect(function(player)
     local mount=activeMounts[player.UserId];if mount then mount:Destroy() end
     activeMounts[player.UserId]=nil;gliding[player.UserId]=nil
