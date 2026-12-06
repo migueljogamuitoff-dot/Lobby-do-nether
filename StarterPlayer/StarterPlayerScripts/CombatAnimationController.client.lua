@@ -98,6 +98,7 @@ RunService.RenderStepped:Connect(function(dt)
     local run = moving and (sprinting or speed > 17)
     local t = os.clock()
     local wave = math.sin(t * (run and 12 or 7))
+    humanoid.WalkSpeed = sprinting and (weaponType == "Heavy" and 20 or 25) or (weaponType == "Heavy" and 13 or 16)
     local fade = math.clamp(dt * 12, 0, 1)
 
     local right, left, waist, neck = CFrame.identity, CFrame.identity, CFrame.identity, CFrame.identity
@@ -141,7 +142,10 @@ RunService.RenderStepped:Connect(function(dt)
     if t < attackUntil then
         local progress = 1 - (attackUntil - t) / (attackKind == "Heavy" and 0.72 or 0.42)
         local swing = math.sin(progress * math.pi)
-        if attackKind == "Dodge" then
+        if attackKind == "Equip" then
+            right *= CFrame.Angles(math.rad(-55 * (1 - progress)), 0, math.rad(30 * (1 - progress)))
+            left *= CFrame.Angles(math.rad(-20 * (1 - progress)), 0, math.rad(-12 * (1 - progress)))
+        elseif attackKind == "Dodge" then
             waist *= CFrame.Angles(math.rad(-20), 0, math.rad(18))
         elseif attackKind == "Skill" then
             right *= CFrame.Angles(math.rad(-80 * swing), 0, math.rad(55 * swing))
@@ -171,6 +175,11 @@ local function bindTool(tool: Tool)
         if typeof(kind) == "string" then weaponType = kind end
         attackKind = "Equip"
         attackUntil = os.clock() + 0.5
+    end)
+    tool.Unequipped:Connect(function()
+        weaponType = "Fists"
+        attackKind = "Equip"
+        attackUntil = os.clock() + 0.35
     end)
 end
 
