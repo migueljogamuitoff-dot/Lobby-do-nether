@@ -106,6 +106,7 @@ presetLayout.SortOrder = Enum.SortOrder.LayoutOrder
 presetLayout.Parent = presetRow
 
 local presetButtons = {}
+local autoButton: TextButton? = nil
 local presetNames = {"Economico", "Baixo", "Medio", "Alto", "Ultra"}
 
 local function setEffects(particlesEnabled: boolean, atmosphereEnabled: boolean)
@@ -216,7 +217,7 @@ detailButton("+", 50, function()
     refreshDetail()
 end)
 
-local autoButton = Instance.new("TextButton")
+autoButton = Instance.new("TextButton")
 autoButton.Size = UDim2.new(0.48, 0, 0, 36)
 autoButton.BackgroundColor3 = Color3.fromRGB(43, 39, 59)
 autoButton.TextColor3 = Color3.fromRGB(245, 242, 255)
