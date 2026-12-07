@@ -222,7 +222,7 @@ end
 local function spawnDragonBoss()
     local model,hum,root=makeHumanoidModel("DRAGÃO INVASOR • NÍVEL 1200",Color3.fromRGB(95,41,34),worldPositionNearPlayer(145))
     if not model or not hum or not root then return nil end
-    model:SetAttribute("MonsterId","RuinKnight");model:SetAttribute("MaxHealth",1800000)
+    model:SetAttribute("MonsterId","Dragon");model:SetAttribute("BossId","Dragon");model:SetAttribute("MaxHealth",1800000)
     model:SetAttribute("Damage",950);model:SetAttribute("Speed",21);model:SetAttribute("XPReward",12000)
     model:SetAttribute("AttackDelay",1.4);model:SetAttribute("EclipseDragonBoss",true);model:SetAttribute("EclipseBossMaterial","DragonHeart");model:SetAttribute("EclipseBossBonusMaterial","DragonScale");model:SetAttribute("EclipseBossBonusChance",1);model:SetAttribute("EclipseBossBonusMin",2);model:SetAttribute("EclipseBossBonusMax",4)
     hum.DisplayName="DRAGÃO INVASOR • LV. 1200"
