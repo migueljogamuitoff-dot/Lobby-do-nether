@@ -67,6 +67,7 @@ local function updateDynastyKingdom(player:Player,id:string?)
     player:SetAttribute("EclipseKingdom",id or "Nenhum")
     player:SetAttribute("EclipseKingdomRole",id and role(player,id) or "Sem reino")
     if api and api.Refresh then api.Refresh(player) end
+    if api and api.Save then api.Save(player) end
 end
 local function join(player:Player,id:string)
     if not Catalog.Kingdoms[id] then return end
