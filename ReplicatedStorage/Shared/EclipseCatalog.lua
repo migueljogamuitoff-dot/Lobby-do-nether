@@ -90,6 +90,9 @@ Catalog.Weapons = {
     AbyssalDaggers={Name="Adagas Abissais",Archetype="DualBlades",Rarity="Mythic",Damage=58,Reach=10,AttackSpeed=1.7,AnimationSet="Dual",ClassWeapon="Assassin"},
     AstralStaff={Name="Cajado Astral",Archetype="Staff",Rarity="Legendary",Damage=46,Reach=13,AttackSpeed=0.98,AnimationSet="Staff",ClassWeapon="Mage"},
     VoidGrimoire={Name="Grimório do Vazio",Archetype="Staff",Rarity="Mythic",Damage=62,Reach=14,AttackSpeed=1.02,AnimationSet="Staff",ClassWeapon="Necromancer"},
+    MedicStaff={Name="Cajado do Curandeiro",Archetype="Staff",Rarity="Common",Damage=8,Reach=10,AttackSpeed=0.95,AnimationSet="Staff",ClassWeapon="Medic"},
+    MinerPickaxe={Name="Picareta do Minerador",Archetype="HeavySword",Rarity="Common",Damage=13,Reach=8,AttackSpeed=0.82,AnimationSet="Heavy",ClassWeapon="Miner"},
+    TamerWhip={Name="Chicote do Domador",Archetype="Spear",Rarity="Common",Damage=9,Reach=12,AttackSpeed=1.12,AnimationSet="Spear",ClassWeapon="BeastTamer"},
     TrainingBow={Name="Arco de Treino",Archetype="Bow",Rarity="Common",Damage=12,Reach=150,AttackSpeed=1.1,AnimationSet="Bow",ClassWeapon="Archer"},
     Moonfang={Name="Presa Lunar",Archetype="DualBlades",Rarity="Epic",Damage=23,Reach=8,AttackSpeed=1.5,AnimationSet="Dual"},
     Kingsbane={Name="Kingsbane",Archetype="HeavySword",Rarity="Legendary",Damage=38,Reach=11,AttackSpeed=0.72,AnimationSet="Heavy"},
@@ -209,6 +212,7 @@ Catalog.Quests = {
 Catalog.NPCs = {
     ElderRowan={Name="Rowan, o Mentor",Role="Mentor",Position=Vector3.new(-45,8,142),Color=Color3.fromRGB(112,145,111)},
     CaptainMira={Name="Capitã Mira",Role="Quest",Position=Vector3.new(35,8,145),Color=Color3.fromRGB(125,91,111)},
+    PotionVendor={Name="Serena, a Botica",Role="PotionVendor",Position=Vector3.new(95,8,205),Color=Color3.fromRGB(117,91,151)},
     ScholarIven={Name="Iven, o Erudito",Role="Scholar",Position=Vector3.new(65,8,205),Color=Color3.fromRGB(95,117,155)},
     SecretMerchant={Name="Mercador Sem Rosto",Role="Secret",Position=Vector3.new(520,8,-390),Color=Color3.fromRGB(105,70,145)},
 }
