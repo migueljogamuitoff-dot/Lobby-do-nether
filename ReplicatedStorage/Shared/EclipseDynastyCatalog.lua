@@ -33,6 +33,17 @@ C.RarityPerks = {
     Demon={Multiplier=9.0,Perk="Instinto Demoníaco",Description="Aura intimidadora, chifres e habilidade de ruptura."},
     Archangel={Multiplier=50.0,Perk="Autoridade Celestial",Description="Asas, auréola, voo e poder celestial exclusivo."},
 }
+C.RarityCombatPerks = {
+    Common={Damage=1.0,EnergyRegen=0,HealthRegen=0,ElementalGuard=0,GatherChance=0.03},
+    Uncommon={Damage=1.03,EnergyRegen=0.5,HealthRegen=0.1,ElementalGuard=0.01,GatherChance=0.07},
+    Rare={Damage=1.06,EnergyRegen=1.2,HealthRegen=0.2,ElementalGuard=0.04,GatherChance=0.1},
+    Epic={Damage=1.12,EnergyRegen=1.8,HealthRegen=0.35,ElementalGuard=0.07,GatherChance=0.13},
+    Legendary={Damage=1.2,EnergyRegen=2.8,HealthRegen=0.8,ElementalGuard=0.11,GatherChance=0.16},
+    Mythic={Damage=1.35,EnergyRegen=4.5,HealthRegen=1.5,ElementalGuard=0.16,GatherChance=0.2},
+    Demon={Damage=1.65,EnergyRegen=8,HealthRegen=3.2,ElementalGuard=0.23,GatherChance=0.25},
+    Archangel={Damage=2.2,EnergyRegen=16,HealthRegen=9,ElementalGuard=0.38,GatherChance=0.35},
+}
+
 C.RarityAbility = {
     Common="Gatherer",Uncommon="KeenSenses",Rare="ElementalGuard",Epic="AwakeningStrike",
     Legendary="AncientRegeneration",Mythic="MysticDominion",Demon="InfernalRupture",Archangel="CelestialFlight",
@@ -88,11 +99,11 @@ C.Races = {
         entry("Primordial","Primordial","Mythic","Human",{Health=60,Strength=55,Spirit=45}),
     },
     Demon={
-        entry("DemonKingBlood","Sangue do Rei Demônio","Demon","Drakon",{Strength=180,Health=220,Endurance=170,Spirit=120}),
-        entry("Hellflame","Chama Infernal","Demon","Vesper",{Spirit=240,Strength=120,Agility=120}),
-        entry("AbyssDevourer","Devorador Abissal","Demon","Drakon",{Health=280,Endurance=220,Strength=150}),
-        entry("NightmareBorn","Nascido do Pesadelo","Demon","Vesper",{Agility=220,Spirit=190,Health=130}),
-        entry("DreadSeraph","Serafim Caído","Demon","Sylvan",{Spirit=260,Health=180,Strength=130}),
+        entry("DemonKingBlood","Sangue do Rei Demônio","Demon","Drakon",{Strength=180,Health=220,Endurance=170,Spirit=120},{RollWeight=100}),
+        entry("Hellflame","Chama Infernal","Demon","Vesper",{Spirit=240,Strength=120,Agility=120},{RollWeight=100}),
+        entry("AbyssDevourer","Devorador Abissal","Demon","Drakon",{Health=280,Endurance=220,Strength=150},{RollWeight=100}),
+        entry("NightmareBorn","Nascido do Pesadelo","Demon","Vesper",{Agility=220,Spirit=190,Health=130},{RollWeight=100}),
+        entry("DreadSeraph","Serafim Caído","Demon","Sylvan",{Spirit=260,Health=180,Strength=130},{RollWeight=1}),
     },
     Archangel={
         entry("Aurelia","Aurelia, Linhagem do Arcanjo","Archangel","Sylvan",{Health=9999,Strength=9999,Endurance=9999,Agility=9999,Spirit=9999}),
