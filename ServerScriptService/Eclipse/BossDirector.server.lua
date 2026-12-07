@@ -167,6 +167,11 @@ local function register(instance:Instance)
                 if player and os.clock()-lastHit<180 then
                     awardBoss(player,profile)
                     local inventory=_G.EclipseProfileService
+                    if inventory and inventory.AddItem and rng:NextNumber()<0.06 then
+                        local bossCosmetics={"CosCrown5","CosHalo5","CosAntlers5","CosHorns5","CosMask5"}
+                        local cosmeticId=bossCosmetics[rng:NextInteger(1,#bossCosmetics)]
+                        inventory.AddItem(player,cosmeticId,1)
+                    end
                     local bossId=tostring(instance:GetAttribute("BossId") or "AshenWarden")
                     local pet=Catalog.Pets and Catalog.Pets[bossId.."Pet"]
                     if inventory and pet and rng:NextNumber()<=pet.Chance then inventory.AddItem(player,pet.Id,1) end
