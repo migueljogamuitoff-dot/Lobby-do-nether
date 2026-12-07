@@ -189,13 +189,13 @@ local function spawnBloodSword()
         if claimed or claiming or not prompt.Enabled then return end
         claiming=true
         local profile=_G.EclipseProfileService
-        if not profile or not profile.AddItem then return end
+        if not profile or not profile.AddItem then claiming=false;return end
         if profile.AddItem(player,"BloodMoonEdge",1) then
             claimed=true;prompt.Enabled=false
-        else
-            claiming=false
             broadcast(player.Name.." encontrou a Lâmina da Lua Sangrenta!")
             altar:Destroy()
+        else
+            claiming=false
         end
     end)
     broadcast("Uma antiga lâmina vermelha foi vista em algum lugar do mundo. Procurem o altar!")
@@ -286,18 +286,28 @@ local function spawnMeteorBaby()
     local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Acalmar e domar";prompt.ObjectText="Filhote Meteórico"
     prompt.HoldDuration=5;prompt.MaxActivationDistance=12;prompt.RequiresLineOfSight=false;prompt.Parent=core
     local claimed=false
+    local claiming=false
     prompt.Triggered:Connect(function(player)
-        if claimed then return end
+        if claimed or claiming then return end
+        claiming=true
         local inventory=_G.EclipseProfileService
-        if not inventory or not inventory.GetItemAmount or not inventory.RemoveItem then return end
+        if not inventory or not inventory.GetItemAmount or not inventory.RemoveItem then claiming=false;return end
         for id,amount in pairs(requirements) do
             if inventory.GetItemAmount(player,id)<amount then
+                claiming=false
                 notice:FireClient(player,"O filhote ainda está assustado. Ele precisa de "..amount.."x "..id..".")
                 return
             end
         end
-        for id,amount in pairs(requirements) do if not inventory.RemoveItem(player,id,amount) then return end end
-        claimed=true
+        local removed={}
+        for id,amount in pairs(requirements) do
+            if not inventory.RemoveItem(player,id,amount) then
+                for priorId,priorAmount in pairs(removed) do inventory.AddItem(player,priorId,priorAmount) end
+                claiming=false;return
+            end
+            removed[id]=amount
+        end
+        claimed=true;claiming=false
         local dynastyAPI=_G.EclipseDynastyService
         if dynastyAPI and dynastyAPI.OwnMount then dynastyAPI.OwnMount(player,"MeteorBaby") end
         notice:FireAllClients(player.Name.." encontrou e domou o raro Filhote Meteórico! Apenas uma pessoa poderia conquistá-lo.")
@@ -473,14 +483,21 @@ local function spawnUnicorn()
         if unicornClaimed or claiming then return end
         claiming=true
         local api=_G.EclipseProfileService
-        if not api or not api.GetItemAmount or not api.RemoveItem then return end
+        if not api or not api.GetItemAmount or not api.RemoveItem then claiming=false;return end
         for id,amount in pairs(requirements) do
             if api.GetItemAmount(player,id)<amount then
                 claiming=false
                 notice:FireClient(player,"O unicórnio exige: "..amount.."x "..id..". Os requisitos são únicos nesta aparição.");return
             end
         end
-        for id,amount in pairs(requirements) do if not api.RemoveItem(player,id,amount) then claiming=false;return end end
+        local removed={}
+        for id,amount in pairs(requirements) do
+            if not api.RemoveItem(player,id,amount) then
+                for priorId,priorAmount in pairs(removed) do api.AddItem(player,priorId,priorAmount) end
+                claiming=false;return
+            end
+            removed[id]=amount
+        end
         unicornClaimed=true;claiming=false
         local dynastyAPI=_G.EclipseDynastyService
         if dynastyAPI and dynastyAPI.OwnMount then dynastyAPI.OwnMount(player,"AncientUnicorn") end
