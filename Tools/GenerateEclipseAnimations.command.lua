@@ -496,14 +496,14 @@ local function generateSet(setName)
             local t=frame/(SAMPLE_COUNT-1)
             local keyframe=buildKeyframe(slot,t*duration,profile,t)
             keyframe.Parent=seq
-            frame+=KEY_STEP
+            frame = frame + KEY_STEP
         end
         if (SAMPLE_COUNT-1)%KEY_STEP~=0 then
             local keyframe=buildKeyframe(slot,duration,profile,1)
             keyframe.Parent=seq
         end
         seq.Parent=setFolder
-        made+=1
+        made = made + 1
     end
     local actual=#setFolder:GetChildren()
     assert(actual==#SLOTS,"Falha em "..setName..": "..actual.." de "..#SLOTS)
@@ -523,7 +523,7 @@ end
 local total=0
 for _,setName in ipairs(SETS) do
     local f=rootFolder:FindFirstChild(setName)
-    if f then total+=#f:GetChildren() end
+    if f then total = total + #f:GetChildren() end
 end
 assert(total==#SETS*#SLOTS,"Pacote incompleto: "..total.." animações")
 print("ECLIPSE FINALIZADO: "..total.." animações")
