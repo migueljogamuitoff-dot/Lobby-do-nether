@@ -124,6 +124,14 @@ RunService:BindToRenderStep("EclipseRemoteAnimationEngine",Enum.RenderPriority.C
             end
             hipR=CFrame.Angles(math.rad(-68),0,0);hipL=CFrame.Angles(math.rad(-68),0,0)
             waist=CFrame.Angles(math.rad(-4),0,0)
+        elseif character:GetAttribute("EclipsePlanting")==true then
+            local plantWave=math.sin(t*5.2)
+            waist=CFrame.Angles(math.rad(24+plantWave*3),0,0)
+            neck=CFrame.Angles(math.rad(-12),0,0)
+            right=CFrame.Angles(math.rad(-72+plantWave*8),0,math.rad(18))
+            left=CFrame.Angles(math.rad(-68-plantWave*8),0,math.rad(-18))
+            hipR=CFrame.Angles(math.rad(-24),0,0);hipL=CFrame.Angles(math.rad(-24),0,0)
+            kneeR=CFrame.Angles(math.rad(28),0,0);kneeL=CFrame.Angles(math.rad(28),0,0)
         elseif climbing then
             local climbWave=math.sin(t*5.5)
             local heavy=drawn and (weaponType=="Heavy" or weaponType=="Axe" or weaponType=="Hammer")
