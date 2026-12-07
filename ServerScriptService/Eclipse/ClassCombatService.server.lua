@@ -116,7 +116,7 @@ local function makeMinion(p:Player,index:number):Model?
  local list=summons[p.UserId] or {};summons[p.UserId]=list;table.insert(list,m)
  hum.Died:Connect(function() for i,v in ipairs(list) do if v==m then table.remove(list,i);break end end;Debris:AddItem(m,2) end)
  task.spawn(function()
-  local last=0
+  local last=0;local lastPvP=0
   while m.Parent and hum.Health>0 and p.Parent do
    task.wait(0.35)
    local ownerChar=p.Character;local ownerRoot=ownerChar and ownerChar:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -130,7 +130,30 @@ local function makeMinion(p:Player,index:number):Model?
      if tr and th and th.Health>0 then local d=(tr.Position-hrp.Position).Magnitude;if d<best then best=d;target=candidate end end
     end
    end
-   if target then
+   local pvpTarget:Player?;local pvpDistance=math.huge
+   if p:GetAttribute("EclipsePvPEnabled")==true then
+    for _,other in ipairs(Players:GetPlayers()) do
+     if other~=p and other:GetAttribute("EclipsePvPEnabled")==true and (other:GetAttribute("EclipsePvPCombatUntil") or 0)>os.clock() then
+      local otherChar=other.Character;local otherRoot=otherChar and otherChar:FindFirstChild("HumanoidRootPart") :: BasePart?
+      local otherHum=otherChar and otherChar:FindFirstChildOfClass("Humanoid")
+      if otherRoot and otherHum and otherHum.Health>0 then local d=(otherRoot.Position-hrp.Position).Magnitude;if d<pvpDistance and d<42 then pvpDistance=d;pvpTarget=other end end
+     end
+    end
+   end
+   if pvpTarget then
+    local otherChar=pvpTarget.Character;local otherRoot=otherChar and otherChar:FindFirstChild("HumanoidRootPart") :: BasePart?
+    local otherHum=otherChar and otherChar:FindFirstChildOfClass("Humanoid")
+    if otherRoot and otherHum then
+     hum:MoveTo(otherRoot.Position)
+     if pvpDistance<5 and os.clock()-lastPvP>=3.5 then
+      lastPvP=os.clock();local damage=shadowStats.PvP
+      if otherChar:GetAttribute("EclipseBlocking")==true then damage*=0.48 end
+      damage*=math.clamp(pvpTarget:GetAttribute("EclipseClassDefenseMultiplier") or 1,0.35,1.5)
+      damage*=1-math.clamp((otherChar:GetAttribute("EclipseDefense") or 0)/120,0,0.55)
+      otherHum:TakeDamage(damage);pvpTarget:SetAttribute("EclipsePvPCombatUntil",os.clock()+12)
+     end
+    end
+   elseif target then
     local tr=target:FindFirstChild("HumanoidRootPart") :: BasePart?
     if tr then hum:MoveTo(tr.Position);if best<5 and os.clock()-last>1.8 then last=os.clock();hit(p,target,shadowStats.PvE,"Shadow") end end
    else hum:MoveTo(ownerRoot.Position+ownerRoot.CFrame.RightVector*(index==1 and -3 or 3)-ownerRoot.CFrame.LookVector*3) end
