@@ -121,6 +121,8 @@ feedback.OnClientEvent:Connect(function(kind,a,b,c,d,e,f)
     elseif kind=="StyleSkill" and typeof(e)=="string" and typeof(d)=="number" then
         updateStyleCooldown(e,d)
         if styleFrame then styleFrame.Visible=true end
+    elseif kind=="ClassSkill" then
+        ensureGui();local toast=Instance.new("TextLabel");toast.Size=UDim2.new(0.5,0,0,34);toast.Position=UDim2.new(0.25,0,0.16,0);toast.BackgroundColor3=Color3.fromRGB(53,112,104);toast.Text="PULSO MÉDICO • "..tostring(a).." aliados";toast.TextColor3=Color3.new(1,1,1);toast.Font=Enum.Font.GothamBold;toast.TextSize=11;toast.Parent=gui;task.delay(2.2,function() if toast.Parent then toast:Destroy() end end)
     elseif kind=="Cooldown" and typeof(a)=="string" then
         local remaining=tonumber(b) or 0
         for slot,id in pairs(baseSkillIds) do if id==a then updateBaseCooldown(slot,id,remaining) end end
@@ -139,6 +141,7 @@ if UserInputService.TouchEnabled then
     addButton("HeavyAttack","FORTE",UDim2.new(1,-78,1,-245),function() send("Heavy") end)
     addButton("Dodge","ESQ",UDim2.new(1,-220,1,-105),function() send("Dodge") end)
     addButton("Dash","DASH",UDim2.new(1,-292,1,-105),function() send("Dash") end)
+    if player:GetAttribute("EclipseClass")=="Medic" then addButton("MedicSkill","PULSO",UDim2.new(1,-292,1,-178),function() send("ClassSkill") end) end
     baseSkillButtons[1]=addButton("Skill1","H1",UDim2.new(1,-220,1,-178),function() send("Skill",1) end)
     baseSkillButtons[2]=addButton("Skill2","H2",UDim2.new(1,-148,1,-248),function() send("Skill",2) end)
     baseSkillButtons[3]=addButton("Skill3","H3",UDim2.new(1,-78,1,-315),function() send("Skill",3) end)
