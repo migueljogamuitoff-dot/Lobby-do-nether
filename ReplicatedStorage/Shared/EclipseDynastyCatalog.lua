@@ -61,6 +61,7 @@ C.UniqueTraits = {
 C.Races = {
     Common={
         entry("Human","Humano","Common","Human",{Health=0,Strength=0,Agility=0,Spirit=0}),
+        entry("Frostborn","Nascido da Geada","Common","Vesper",{Spirit=4,Stamina=6,Endurance=3}),
         entry("SylvanElf","Elfo Silvestre","Common","Sylvan",{Agility=3,Stamina=5,Spirit=2}),
         entry("Stonekin","Povo da Pedra","Common","Drakon",{Health=5,Endurance=3,Strength=2}),
         entry("Duskborn","Nascido do Crepúsculo","Common","Vesper",{Spirit=4,Agility=1}),
@@ -78,6 +79,7 @@ C.Races = {
         entry("Kitsune","Kitsune","Rare","Vesper",{Agility=12,Spirit=10}),
         entry("Oni","Oni","Rare","Drakon",{Strength=13,Health=12}),
         entry("Frostkin","Filho do Gelo","Rare","Human",{Endurance=14,Stamina=8}),
+        entry("NorthStarBlood","Sangue da Estrela do Norte","Rare","Vesper",{Spirit=17,Health=13,Agility=8}),
         entry("Wildwood","Coração Selvagem","Rare","Sylvan",{Agility=11,Health=10}),
         entry("Stormborn","Nascido da Tempestade","Rare","Vesper",{Spirit=14,Agility=8}),
     },
@@ -114,6 +116,7 @@ C.Races = {
 C.Clans = {
     Common={
         entry("AshenGuard","Guarda das Cinzas","Common","Ashen",{Strength=2,Endurance=3}),
+        entry("HollyWatch","Vigias do Azevinho","Common","Noelheim",{Health=3,Healing=3}),
         entry("MoonTrail","Trilha Lunar","Common","Moon",{Agility=3,Stamina=3}),
         entry("RiftScholars","Eruditos da Fenda","Common","Rift",{Spirit=4}),
         entry("Wayfarers","Peregrinos","Common","None",{Gold=2,Stamina=2}),
@@ -126,6 +129,7 @@ C.Clans = {
     },
     Rare={
         entry("StormCrest","Brasão da Tempestade","Rare","Moon",{Agility=15,Spirit=8}),
+        entry("ReindeerRiders","Cavaleiros das Renas","Rare","Noelheim",{Agility=22,Stamina=20}),
         entry("GraveWardens","Sentinelas do Túmulo","Rare","Ashen",{Health=18,Endurance=16}),
         entry("AstralOrder","Ordem Astral","Rare","Rift",{Spirit=20,Energy=14}),
         entry("ThornCovenant","Aliança dos Espinhos","Rare","Moon",{Stamina=18,Agility=12}),
@@ -207,6 +211,7 @@ C.Families = {
 C.Religions = {
     Common={
         entry("DawnPilgrims","Peregrinos da Aurora","Common",nil,{Spirit=2,Healing=2}),
+        entry("GuidingStarChurch","Igreja da Estrela Guia","Common",nil,{Spirit=4,Healing=4,Stamina=3}),
         entry("RiverFaith","Fé do Rio","Common",nil,{Stamina=3,Fishing=2}),
         entry("OldRoots","Raízes Antigas","Common",nil,{Health=3,Gathering=2}),
         entry("HearthKeepers","Guardadores da Chama","Common",nil,{Endurance=3,Healing=2}),
@@ -225,6 +230,7 @@ C.Religions = {
     },
     Epic={
         entry("PhoenixChurch","Igreja da Fênix","Epic",nil,{Health=30,Spirit=30,Healing=25}),
+        entry("ChurchOfWinterStar","Igreja da Estrela de Inverno","Epic",nil,{Spirit=48,Healing=42,Endurance=25}),
         entry("DragonDoctrine","Doutrina Dracônica","Epic",nil,{Strength=36,Endurance=28}),
         entry("AstralChoir","Coro Astral","Epic",nil,{Spirit=42,Energy=35}),
     },
@@ -296,6 +302,7 @@ C.Mounts = {
 
 C.EventMounts = {
     DeathKnightHorse=entry("DeathKnightHorse","Corcel do Cavaleiro Sem Cabeça","Mythic",nil,{}, {Speed=108,Flying=false,Kind="HeadlessHorse",ObtainableByRoll=false}),
+    ChristmasSleigh=entry("ChristmasSleigh","Trenó do Papai Noel","Mythic",nil,{}, {Speed=132,Flying=true,Kind="Sleigh",Rollable=false}),
 }
 
 C.Kingdoms = {
@@ -303,6 +310,7 @@ C.Kingdoms = {
     Luminara={Name="Reino de Luminara",Capital="Aurora Dourada",Color=Color3.fromRGB(215,190,117),Position=Vector3.new(520,8,-480)},
     Noxvale={Name="Reino de Noxvale",Capital="Fortaleza Sombria",Color=Color3.fromRGB(105,88,166),Position=Vector3.new(-520,8,480)},
     Sylvaris={Name="Reino de Sylvaris",Capital="Bosque-Coroa",Color=Color3.fromRGB(75,145,102),Position=Vector3.new(520,8,480)},
+    Noelheim={Name="Reino de Noelheim",Capital="Vila da Estrela do Norte",Color=Color3.fromRGB(154,207,232),Position=Vector3.new(0,8,-1050)},
 }
 C.OwnerOnly = {
     Race={Id="FirstCreator",Name="O Primeiro Criador",Rarity="Archangel",Base="Human",Bonus={Strength=999999,Health=999999,Endurance=999999,Agility=999999,Spirit=999999,Stamina=999999,Energy=999999,Healing=999999}},
