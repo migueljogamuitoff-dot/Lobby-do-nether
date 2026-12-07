@@ -201,13 +201,19 @@ end
 local function grantClassStarter(player:Player)
     local p=profiles[player.UserId]
     local class=player:GetAttribute("EclipseClass")
-    if not p or not loaded[player.UserId] or typeof(class)~="string" or class=="" or class=="Owner" or p.ClassStarterGranted then return end
+    if not p or not loaded[player.UserId] or typeof(class)~="string" or class=="" or p.ClassStarterGranted then return end
     local starter={Warrior="TrainingBlade",Assassin="TrainingDaggers",Mage="ApprenticeStaff",Necromancer="SoulGrimoire"}
+    if class=="Owner" then
+        for _,id in ipairs({"TrainingBlade","TrainingDaggers","ApprenticeStaff","SoulGrimoire","TrainingBow","TrainingShield"}) do if not findItem(p,id) then table.insert(p.Inventory,{Id=id,Amount=1,Equipped=false}) end end
+        if not p.Equipment.Weapon or p.Equipment.Weapon=="" then p.Equipment.Weapon="TrainingBlade" end
+    end
     local itemId=starter[class]
     if itemId and Catalog.Weapons[itemId] then
         if not findItem(p,itemId) then table.insert(p.Inventory,{Id=itemId,Amount=1,Equipped=true}) end
         p.Equipment.Weapon=itemId
         for _,entry in ipairs(p.Inventory) do if Catalog.Weapons[entry.Id] then entry.Equipped=entry.Id==itemId end end
+    elseif class=="Owner" then
+        -- The owner receives the full starter armory; their class skills remain unrestricted.
     elseif class=="Archer" then
         if not findItem(p,"TrainingBow") then table.insert(p.Inventory,{Id="TrainingBow",Amount=1,Equipped=true}) end
         if not p.Equipment.Weapon or p.Equipment.Weapon=="" then
