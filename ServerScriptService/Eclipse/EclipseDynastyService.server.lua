@@ -172,6 +172,7 @@ local function grantOwner(player:Player)
     d.Blessed=true;d.PrayerStreak=999999
     d.OwnedRollMounts={}
     for _,tier in pairs(Catalog.Mounts) do for _,m in ipairs(tier) do d.OwnedRollMounts[m.Id]=true end end
+    d.OwnedRollMounts[Catalog.OwnerMount.Id]=true
     local _,adventure=waitForCore(player)
     local adventureData=adventure and adventure.GetData(player)
     if adventureData then
@@ -342,7 +343,17 @@ game:BindToClose(function() for _,player in ipairs(Players:GetPlayers()) do save
 
 local API={}
 function API.GetData(player:Player) return profiles[player.UserId] end
-function API.GetMount(player:Player,id:string) local d=profiles[player.UserId];return d and d.OwnedRollMounts[id]==true end
+function API.GetMount(player:Player,id:string)
+    local d=profiles[player.UserId]
+    if not d then return false end
+    if id==Catalog.OwnerMount.Id then return player.Name:lower()==Catalog.Owner.Username:lower() end
+    return d.OwnedRollMounts[id]==true
+end
+function API.OwnMount(player:Player,id:string)
+    local d=profiles[player.UserId]
+    if not d or not findEntry("Mounts",id) then return false end
+    d.OwnedRollMounts[id]=true;applyBuffs(player);publishFull(player);task.spawn(save,player);return true
+end
 function API.Refresh(player:Player) applyBuffs(player);publishFull(player) end
 function API.IsOwner(player:Player) return player.Name:lower()==Catalog.Owner.Username:lower() end
 _G.EclipseDynastyService=API
