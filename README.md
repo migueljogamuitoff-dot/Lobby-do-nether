@@ -316,3 +316,47 @@ O **Dono** (conta Roblox `miguelff7_83738`) recebe a classe especial Owner: aces
 - No celular, os mesmos comandos aparecem em botões de habilidade na tela. Parry está disponível para todas as classes.
 
 As habilidades e seus alvos são validados no servidor; os tempos de recarga também são controlados no servidor. O parry foi integrado aos ataques da IA comum, chefes e chefe da Lua de Sangue. O escudo e o bônus defensivo da classe são aplicados aos ataques dessas fontes.
+
+
+## Classes, equipamentos iniciais, atributos e colecionáveis
+
+### Seis classes permanentes
+A tela de primeira entrada oferece **Arqueiro, Guerreiro, Tanque, Mago, Necromante e Assassino**. A escolha fica salva no perfil e o servidor não aceita uma segunda escolha. O Dono `miguelff7_83738` tem acesso a todas as habilidades e ao arsenal inicial completo.
+
+Cada classe começa com equipamento básico, não uma arma final:
+- Arqueiro: Arco de Treino.
+- Guerreiro: Lâmina de Treino.
+- Tanque: Escudo de Treino e lâmina básica.
+- Mago: Cajado de Aprendiz.
+- Necromante: Grimório de Almas.
+- Assassino: Adagas de Treino.
+
+Armas melhores continuam sendo obtidas e equipadas pelo inventário. A especialização dá bônus quando o jogador usa o tipo de arma da classe; não transforma o equipamento inicial em item obrigatório.
+
+### Especialidades e habilidades
+- **Arqueiro:** disparo de flecha, alcance ampliado e bônus de dano com arco.
+- **Guerreiro:** dano corpo a corpo especializado, parry e arremesso de espada.
+- **Tanque:** escudo físico enquanto bloqueia e redução de dano.
+- **Mago:** Bola de Fogo, Nova Glacial e Raio Arcano.
+- **Necromante:** coleta almas, extrai sombras de inimigos derrotados e invoca até dois súditos.
+- **Assassino:** Passo Sombrio, Véu das Sombras (8 segundos) e Execução Sombria. A furtividade natural e o Véu reduzem o alcance de detecção dos monstros.
+
+### Atributos e painel flutuante
+Os atributos distribuíveis agora incluem **Força, Vigor, Agilidade, Espírito, Sorte, Furtividade, Inteligência, Defesa, Vida e Stamina**. A Sorte melhora as probabilidades de drops; Furtividade reduz a detecção dos monstros; Inteligência fortalece habilidades mágicas; Defesa reduz dano; Vida e Stamina aumentam os respectivos recursos.
+
+O botão **STATUS** abre um painel 3D no mundo, preso ao personagem em forma de BillboardGui, não um painel que cobre a tela. O personagem fica parado enquanto consulta os atributos; outros jogadores próximos também conseguem ver o painel. Fechar o painel restaura a movimentação.
+
+### Almas e súditos do Necromante
+Derrotar monstros concede almas ao Necromante. Os corpos derrotados podem receber um prompt temporário de extração: a chance é maior para criaturas comuns e menor para inimigos poderosos e chefes. Sombras extraídas ficam desbloqueadas; outras podem ser compradas com almas no menu **ALMAS**. Súditos mais fortes têm mais vida e dano PvE, mas continuam abaixo da força original do monstro.
+
+No PvP opcional, os dois jogadores precisam ativar PvP. Súditos só entram na luta contra jogadores que também ativaram PvP e já estão em combate. Eles atacam a cada 3,5 segundos; o dano PvP é escalonado por tipo de sombra (100 a 500) e há limite de dois súditos por Necromante.
+
+### Cosméticos e mascotes
+O catálogo possui **100 cosméticos equipáveis: 95 comuns do mundo e 5 exclusivos de Natal**. Eles podem cair de monstros; chefes têm uma chance maior de conceder cosméticos lendários e os chefes natalinos podem conceder os cinco visuais sazonais.
+
+Mascotes raríssimos podem cair de monstros e chefes. Eles flutuam ao lado do dono, seguem o personagem, têm interação de carinho e **não atacam**. Os pets de chefe têm chance de 0,001% por derrota; os pets de monstros comuns também são raros.
+
+### Preferências visuais e PvP
+O menu **VISUAL** tem duas opções locais: esconder somente a própria armadura ou esconder as armaduras de todos os outros jogadores. Essas opções mudam apenas a aparência na sua tela, sem remover armaduras para os demais.
+
+O botão **PVP** ativa ou desativa o PvP voluntário. O combate entre jogadores só acontece quando ambos ativaram a opção; defesa, bloqueio e bônus de classe são aplicados também nesse modo.
