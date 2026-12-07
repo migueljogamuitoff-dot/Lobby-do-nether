@@ -30,6 +30,7 @@ if not player then
     if connection then connection:Disconnect() end
 end
 if not player or not data or Workspace:FindFirstChild("EclipseBloodMoonArena") then return end
+Workspace:SetAttribute("EclipsePrivateInstance",true)
 local arena=Instance.new("Folder");arena.Name="EclipseBloodMoonArena";arena.Parent=Workspace
 arena:SetAttribute("StoryId","KaelTheLastPromise");arena:SetAttribute("ArenaReady",false)
 Lighting.ClockTime=0;Lighting.Brightness=1.2;Lighting.Ambient=Color3.fromRGB(48,29,55)
