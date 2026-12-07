@@ -22,7 +22,7 @@ local Action=remote("ProfileAction","RemoteEvent") :: RemoteEvent
 local function defaultProfile()
     return {Version=2,Level=1,XP=0,SkillPoints=0,Gold=0,
         Inventory={{Id="EmberPotion",Amount=3,Equipped=false}},
-        UnlockedSkills={},EquippedSkills={},Equipment={Weapon=""},ClassStarterGranted=false}
+        UnlockedSkills={},EquippedSkills={},Equipment={Weapon="",Cosmetic="",Pet=""},ClassStarterGranted=false}
 end
 local function sanitize(data:any)
     local p=defaultProfile()
@@ -225,6 +225,25 @@ local function grantClassStarter(player:Player)
     publish(player);task.spawn(save,player)
     if p.Equipment.Weapon and Catalog.Weapons[p.Equipment.Weapon] then task.defer(makeWeaponTool,player,p.Equipment.Weapon) end
 end
+local function equipCosmetic(player:Player,id:string)
+    local char=player.Character;local hum=char and char:FindFirstChildOfClass("Humanoid")
+    local def=Catalog.Cosmetics and Catalog.Cosmetics[id]
+    if not char or not hum or not def then return end
+    local old=char:FindFirstChild("EclipseEquippedCosmetic")
+    if old then old:Destroy() end
+    local accessory=Instance.new("Accessory");accessory.Name="EclipseEquippedCosmetic"
+    local handle=Instance.new("Part");handle.Name="Handle";handle.Size=def.Family=="Halo" or def.Family=="Circlet" or def.Family=="CircletMoon" and Vector3.new(1.8,0.18,1.8) or Vector3.new(1.1,0.55,1.1)
+    handle.Size=Vector3.new(1.1,0.55,1.1)
+    if def.Family=="Halo" or def.Family=="Circlet" or def.Family=="CircletMoon" then handle.Size=Vector3.new(1.8,0.18,1.8) end
+    handle.Shape=def.Shape=="Cylinder" and Enum.PartType.Cylinder or def.Shape=="Ball" and Enum.PartType.Ball or Enum.PartType.Block
+    handle.Color=def.Color;handle.Material=def.Rarity=="Legendary" or def.Rarity=="Mythic" and Enum.Material.Neon or Enum.Material.Metal
+    handle.CanCollide=false;handle.CanTouch=false;handle.CanQuery=false;handle.Massless=true;handle.Parent=accessory
+    local attachment=Instance.new("Attachment");attachment.Name="HatAttachment";attachment.Position=Vector3.new(0,0.25,0);attachment.Parent=handle
+    local accent=Instance.new("Part");accent.Name="CosmeticAccent";accent.Size=Vector3.new(0.28,0.28,0.28);accent.Shape=Enum.PartType.Ball;accent.Color=Color3.fromRGB(245,225,170);accent.Material=Enum.Material.Neon;accent.CanCollide=false;accent.Massless=true;accent.Parent=accessory
+    accent.CFrame=handle.CFrame*CFrame.new(0,0.42,-0.36)
+    local weld=Instance.new("WeldConstraint");weld.Part0=handle;weld.Part1=accent;weld.Parent=accent
+    hum:AddAccessory(accessory)
+end
 local API={}
 function API.AddItem(player:Player,id:string,amount:number) return addItem(player,id,amount) end
 function API.GetItemAmount(player:Player,id:string)
@@ -286,6 +305,7 @@ Players.PlayerAdded:Connect(function(player)
     if weaponId and Catalog.Weapons[weaponId] then
         player.CharacterAdded:Connect(function()
             task.wait(0.5);makeWeaponTool(player,weaponId)
+            local current=profiles[player.UserId];if current and current.Equipment.Cosmetic and current.Equipment.Cosmetic~="" then equipCosmetic(player,current.Equipment.Cosmetic) end
         end)
         if player.Character then task.defer(makeWeaponTool,player,weaponId) end
     end
@@ -313,6 +333,9 @@ Action.OnServerEvent:Connect(function(player,action,value)
             adventure.AdvanceQuest(player,"EquipWeapon",value,1)
             adventure.RefreshStats(player)
         end
+    elseif action=="EquipCosmetic" and typeof(value)=="string" then
+        local entry=findItem(p,value);if not entry or entry.Amount<1 or not (Catalog.Cosmetics and Catalog.Cosmetics[value]) then return end
+        p.Equipment.Cosmetic=value;equipCosmetic(player,value)
     elseif action=="UnlockSkill" and typeof(value)=="string" then
         local treeId,nodeId=value:match("^(%w+):([%w_]+)$")
         local tree=treeId and Catalog.SkillTrees[treeId]
