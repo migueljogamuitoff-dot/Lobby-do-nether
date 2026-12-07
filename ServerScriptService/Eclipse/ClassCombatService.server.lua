@@ -275,7 +275,6 @@ action.OnServerEvent:Connect(function(p:Player,move:any,spell:any)
    task.delay(0.28,function() if char.Parent then char:SetAttribute("EclipseInvulnerable",false) end end)
    feedback:FireClient(p,"Ability","Passo Sombrio")
   elseif skill=="Execution" then
-   if not ready(p,"Assassin_Execution",18) then return end
    local target:Model?;local nearest=14
    local candidates=CollectionService:GetTagged("EclipseMonster")
    for _,boss in ipairs(CollectionService:GetTagged("EclipseBoss")) do table.insert(candidates,boss) end
@@ -294,6 +293,7 @@ action.OnServerEvent:Connect(function(p:Player,move:any,spell:any)
     end
    end
    if not target then feedback:FireClient(p,"NeedTarget");return end
+   if not ready(p,"Assassin_Execution",18) then return end
    local tr=target:FindFirstChild("HumanoidRootPart") :: BasePart?
    if tr then
     local behind=tr.Position-tr.CFrame.LookVector*3
