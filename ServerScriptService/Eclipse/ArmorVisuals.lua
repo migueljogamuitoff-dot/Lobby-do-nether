@@ -60,7 +60,7 @@ function ArmorVisuals.Apply(character:Model,armorId:string)
     elseif armorId=="SantaArmor" then
         attach(model,torso,"SantaRedCoat",Vector3.new(2.45,2.1,0.46),CFrame.new(0,0,-0.6),Color3.fromRGB(173,38,53),Enum.Material.Fabric)
         attach(model,torso,"SantaWhiteFurCollar",Vector3.new(2.5,0.38,0.56),CFrame.new(0,0.82,-0.7),Color3.fromRGB(244,239,224),Enum.Material.Fabric)
-        attach(model,lower,"SantaBlackBelt",Vector3.new(2.2,0.32,0.38),CFrame.new(0,0.2,-0.58),Color3.fromRGB(40,34,35),Enum.Material.Leather)
+        attach(model,lower,"SantaBlackBelt",Vector3.new(2.2,0.32,0.38),CFrame.new(0,0.2,-0.58),Color3.fromRGB(40,34,35),Enum.Material.Fabric)
         attach(model,lower,"SantaGoldBuckle",Vector3.new(0.55,0.55,0.15),CFrame.new(0,0.2,-0.8),Color3.fromRGB(255,211,95),Enum.Material.Neon,Enum.PartType.Ball)
         attach(model,torso,"SantaBackCape",Vector3.new(2.55,2.5,0.22),CFrame.new(0,-0.05,0.43),Color3.fromRGB(116,25,40),Enum.Material.Fabric)
         if head then
@@ -79,7 +79,7 @@ function ArmorVisuals.Apply(character:Model,armorId:string)
     elseif armorId=="ToymakerArmor" then
         attach(model,torso,"ToymakerRedJacket",Vector3.new(2.4,2.0,0.44),CFrame.new(0,0,-0.6),Color3.fromRGB(154,43,50),Enum.Material.Fabric)
         attach(model,torso,"ToymakerGoldTrim",Vector3.new(2.45,0.18,0.5),CFrame.new(0,0.65,-0.84),Color3.fromRGB(246,197,90),Enum.Material.Metal)
-        attach(model,lower,"ToymakerBelt",Vector3.new(2.15,0.34,0.38),CFrame.new(0,0.12,-0.56),Color3.fromRGB(57,43,34),Enum.Material.Leather)
+        attach(model,lower,"ToymakerBelt",Vector3.new(2.15,0.34,0.38),CFrame.new(0,0.12,-0.56),Color3.fromRGB(57,43,34),Enum.Material.Fabric)
         for i=1,3 do
             local gear=attach(model,torso,"ToymakerGear",Vector3.new(0.38,0.38,0.12),CFrame.new(-0.55+(i-1)*0.55,0.05,-0.86),Color3.fromRGB(255,207,92),Enum.Material.Metal,Enum.PartType.Cylinder)
             gear.CFrame*=CFrame.Angles(0,0,math.rad(90))
