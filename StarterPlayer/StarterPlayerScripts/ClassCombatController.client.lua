@@ -76,7 +76,7 @@ feedback.OnClientEvent:Connect(function(kind:any,value:any,remaining:any)
   local map={ThrowSword={"Throw"},Arrow={"Arrow"},Spell={"Fire","Frost","Arcane"},Summon={"Summon"},Parry={"Parry"},Assassin_SmokeVeil={"SmokeVeil"},Assassin_ShadowStep={"ShadowStep"},Assassin_Execution={"Execution"}}
   local ids=map[tostring(value)]
   if ids then
-   local originals={Throw="ARREMESSAR ESPADA  •  T",Arrow="ARCO  •  B",Fire="FOGO  •  4",Frost="GELO  •  5",Arcane="ARCANO  •  6",Summon="INVOCAR  •  V",Parry="PARRY  •  E"}
+   local originals={Throw="ARREMESSAR ESPADA  •  T",Arrow="ARCO  •  B",Fire="FOGO  •  4",Frost="GELO  •  5",Arcane="ARCANO  •  6",Summon="INVOCAR  •  V",Parry="PARRY  •  E",SmokeVeil="VÉU  •  8",ShadowStep="PASSO SOMBRIO  •  7",Execution="EXECUÇÃO  •  9"}
    local seconds=math.max(0,tonumber(remaining) or 0);local untilAt=os.clock()+seconds
    for _,id in ipairs(ids) do
     local b=buttons[id]
