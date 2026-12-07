@@ -128,7 +128,10 @@ local function createMount(player:Player,mountId:string)
                 end
             end
             for legSide=-1,1,2 do for front=-1,1,2 do
-                local leg=makePart(model,"ReindeerLeg",Vector3.new(0.2,1.4,0.24),deerRoot.CFrame*CFrame.new(legSide*0.36,-0.95,front*0.55),Color3.fromRGB(75,49,38),Enum.Material.SmoothPlastic);weld(mountRoot,leg)
+                local leg=makePart(model,"ReindeerLeg",Vector3.new(0.2,1.4,0.24),deerRoot.CFrame*CFrame.new(legSide*0.36,-0.95,front*0.55),Color3.fromRGB(75,49,38),Enum.Material.SmoothPlastic)
+                local gait=Instance.new("Motor6D");gait.Name="LegJoint";gait.Part0=mountRoot;gait.Part1=leg
+                gait.C0=CFrame.new(side*1.25+legSide*0.36,0.65,-6.2+front*0.55)
+                gait.C1=CFrame.new(0,0.7,0);gait.Parent=mountRoot
             end end
         end
         local magic=Instance.new("ParticleEmitter");magic.Name="SleighStardust"
