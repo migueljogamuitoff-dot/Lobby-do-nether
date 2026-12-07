@@ -24,6 +24,7 @@ Catalog.Items = {
 }
 
     -- ECLIPSE professions and gathering materials
+    Carrot={Name="Cenoura",Type="Material",Stack=99,Rarity="Common",Description="Cenouras frescas para atrair coelhos."},
     WoodLog={Name="Madeira",Type="Material",Stack=99,Rarity="Common",Description="Madeira retirada de árvores."},
     CopperOre={Name="Minério de Cobre",Type="Material",Stack=99,Rarity="Common",Description="Minério básico para fundição."},
     IronOre={Name="Minério de Ferro",Type="Material",Stack=99,Rarity="Uncommon",Description="Ferro bruto para ferramentas e armas."},
