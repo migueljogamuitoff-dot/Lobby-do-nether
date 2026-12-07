@@ -40,6 +40,7 @@ Catalog.Items = {
     BlessedSigil={Name="Selo da Bênção",Type="Material",Stack=10,Rarity="Mythic",Description="Prova de que a Igreja reconheceu sua fé."},
     DungeonKey={Name="Chave de Masmorra",Type="Material",Stack=10,Rarity="Rare",Description="Permite acessar portais de masmorra."},
     VoidEssence={Name="Essência do Vazio",Type="Material",Stack=99,Rarity="Epic",Description="Essência concentrada de fendas."},
+    LastPromiseRelic={Name="Medalhão da Última Promessa",Type="Material",Stack=1,Rarity="Legendary",Description="A lembrança que uniu Mira e Kael até o fim."},
     RoyalSeal={Name="Selo Real",Type="Material",Stack=20,Rarity="Legendary",Description="Selo que representa lealdade a um reino."},
 }
 
