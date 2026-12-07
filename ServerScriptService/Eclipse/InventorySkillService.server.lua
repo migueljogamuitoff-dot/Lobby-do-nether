@@ -176,6 +176,13 @@ local function makeWeaponTool(player:Player,id:string)
     tool.Grip=definition.Archetype=="Spear" and CFrame.new(0,-2.1,0)*CFrame.Angles(math.rad(90),0,0)
         or CFrame.new(0,-0.75,0)*CFrame.Angles(math.rad(90),0,0)
     tool.Parent=backpack
+    task.defer(function()
+        local character=player.Character
+        local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+        if humanoid and tool.Parent==backpack then
+            pcall(function() humanoid:EquipTool(tool) end)
+        end
+    end)
     local adventure=_G.EclipseAdventureService
     if adventure and adventure.RefreshStats then adventure.RefreshStats(player) end
 end
