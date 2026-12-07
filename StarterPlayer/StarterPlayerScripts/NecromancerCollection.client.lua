@@ -29,7 +29,7 @@ local function row(id:string)
  local frame=Instance.new("Frame");frame.Size=UDim2.new(1,-8,0,62);frame.BackgroundColor3=Color3.fromRGB(37,30,50);frame.Parent=scroll
  local rc=Instance.new("UICorner");rc.CornerRadius=UDim.new(0,9);rc.Parent=frame
  local label=Instance.new("TextLabel");label.Size=UDim2.new(0.62,0,1,-8);label.Position=UDim2.fromOffset(9,4);label.BackgroundTransparency=1;label.TextXAlignment=Enum.TextXAlignment.Left;label.TextWrapped=true;label.TextColor3=Color3.fromRGB(238,232,247);label.Font=Enum.Font.GothamSemibold;label.TextSize=12
- label.Text=names[id].."\n"..(owned and "DESBLOQUEADO" or ("Custo: "..prices[id].." almas"));label.Parent=frame
+ label.Text=names[id].."\n"..(owned and ("Nível "..level.." • DESBLOQUEADO") or ("Custo: "..prices[id].." almas"));label.Parent=frame
  local b=Instance.new("TextButton");b.Size=UDim2.new(0.31,0,0,38);b.Position=UDim2.new(0.67,0,0.5,-19);b.BackgroundColor3=Color3.fromRGB(87,58,118);b.TextColor3=Color3.new(1,1,1);b.Font=Enum.Font.GothamBold;b.TextSize=10;b.Parent=frame
  b.Text=current and "EQUIPADO" or owned and "EQUIPAR" or "DESBLOQUEAR"
  local bc=Instance.new("UICorner");bc.CornerRadius=UDim.new(0,8);bc.Parent=b
