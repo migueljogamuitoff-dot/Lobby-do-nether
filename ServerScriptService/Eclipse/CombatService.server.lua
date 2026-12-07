@@ -226,7 +226,7 @@ actionRemote.OnServerEvent:Connect(function(player,action,skillSlot)
             task.delay(0.3,function() if char.Parent then char:SetAttribute("EclipseAttackWindup",false) end end)
             damageInFront(player,skill.Range,skill.Damage,nil,1)
         end
-        feedback:FireClient(player,"Skill",skillSlot,s.Energy,skill.Name,skill.Kind)
+        feedback:FireClient(player,"Skill",skillSlot,s.Energy,skill.Name,skill.Kind,skill.Cooldown,skillId)
     end
 end)
 task.spawn(function()
