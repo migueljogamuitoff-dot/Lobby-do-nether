@@ -507,3 +507,16 @@ O HUD de combate mobile foi reorganizado para reduzir a obstrução da tela: ata
 ## Motor de animação próprio R15
 
 O controlador local foi substituído por `EclipseAnimationEngine.client.lua`, com poses procedurais próprias para locomoção, postura de arma, ataques, combos, dash, salto, queda, aterrissagem, escalada e planagem. `EclipseRemoteAnimationEngine.client.lua` renderiza a linguagem de movimento dos outros jogadores no cliente. O `WeaponAnimationLoader.client.lua` permanece como camada opcional: com IDs vazios, o motor procedural continua responsável; quando IDs de locomoção válidos forem publicados e configurados, a camada de clipes pode assumir a locomoção. O antigo `CustomCharacterAnimator.client.lua` e `RemoteCharacterAnimator.client.lua` foram removidos para evitar dois controladores locais concorrentes. O gerador procedural não substitui a publicação de clipes autorais; esses IDs continuam sendo adicionados posteriormente em `AnimationManifest.lua`.
+
+
+## Animações contextuais de traversal e recuperação de queda
+
+O AnimationManifest.lua agora reserva slots autorais para armas e contextos: combate, idle/caminhada/corrida, salto/queda, escalada, montaria e profissões de coleta/plantio. Os IDs ficam vazios até o criador publicar os próprios clipes R15. O motor procedural continua como fallback.
+
+- EclipseAnimationEngine.client.lua: reconhece os atributos EclipseWeaponSet, EclipseWeaponType e WeaponType; adapta a postura de montaria e escalada ao tipo/peso da arma e exibe a pose de recuperação.
+- EclipseTraversalRecovery.server.lua: valida no servidor uma sequência direcional de quatro entradas durante quedas perigosas; aplica impulso de recuperação somente após sequência correta e calcula dano de queda no pouso.
+- EclipseFallRecovery.client.lua: minigame compatível com toque e teclado; sequência curta e janela de tempo apertada. O efeito visual de flash-step é local, enquanto a validação e o impulso são do servidor.
+
+**Instalação:** Script em ServerScriptService/Eclipse/EclipseTraversalRecovery.server.lua; LocalScript em StarterPlayer/StarterPlayerScripts/EclipseFallRecovery.client.lua; substituir o ModuleScript ReplicatedStorage/Shared/AnimationManifest.lua pela versão atualizada. O Place publicado não recebe alterações automaticamente pelo GitHub.
+
+**Limites desta etapa:** os slots de animação ainda precisam receber IDs publicados. O minigame de queda já tem validação e dano no servidor, mas a sequência visual final de agarrar a parede/flash-step ainda depende dos clipes autorais e de teste real no Roblox. A stamina de escalada e a animação específica de plantio precisam ser conectadas aos sistemas de escalada/profissão correspondentes antes de serem consideradas concluídas.
