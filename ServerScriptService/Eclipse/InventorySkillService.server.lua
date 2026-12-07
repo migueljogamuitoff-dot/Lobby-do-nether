@@ -21,8 +21,8 @@ local Action=remote("ProfileAction","RemoteEvent") :: RemoteEvent
 
 local function defaultProfile()
     return {Version=2,Level=1,XP=0,SkillPoints=0,Gold=0,
-        Inventory={{Id="TrainingBlade",Amount=1,Equipped=true},{Id="EmberPotion",Amount=3,Equipped=false}},
-        UnlockedSkills={},EquippedSkills={},Equipment={Weapon="TrainingBlade"}}
+        Inventory={{Id="EmberPotion",Amount=3,Equipped=false}},
+        UnlockedSkills={},EquippedSkills={},Equipment={Weapon=""},ClassStarterGranted=false}
 end
 local function sanitize(data:any)
     local p=defaultProfile()
@@ -42,6 +42,7 @@ local function sanitize(data:any)
     if typeof(data.UnlockedSkills)=="table" then p.UnlockedSkills=data.UnlockedSkills end
     if typeof(data.EquippedSkills)=="table" then p.EquippedSkills=data.EquippedSkills end
     if typeof(data.Equipment)=="table" then p.Equipment=data.Equipment end
+    p.ClassStarterGranted=data.ClassStarterGranted==true
     return p
 end
 local function publish(player:Player)
@@ -146,7 +147,11 @@ local function makeWeaponTool(player:Player,id:string)
         or Color3.fromRGB(109,176,255)
 
     local bladeLength=definition.Archetype=="HeavySword" and 6.2 or definition.Archetype=="Spear" and 1.8 or 4.4
-    if definition.Archetype=="Spear" then
+    if definition.Archetype=="Staff" then
+        detail("StaffShaft",Vector3.new(0.3,6.4,0.3),CFrame.new(0,3,0),Color3.fromRGB(92,63,46),Enum.Material.Wood)
+        detail("StaffCrystal",Vector3.new(1.05,1.05,1.05),CFrame.new(0,6.35,0),glow,Enum.Material.Neon,Enum.PartType.Ball)
+        detail("StaffRing",Vector3.new(0.72,0.18,0.72),CFrame.new(0,5.7,0),metal,Enum.Material.Metal)
+    elseif definition.Archetype=="Spear" then
         detail("SpearShaft",Vector3.new(0.24,6.7,0.24),CFrame.new(0,3.2,0),Color3.fromRGB(71,49,43),Enum.Material.Wood)
         detail("SpearHead",Vector3.new(0.72,1.65,0.25),CFrame.new(0,7.05,0),metal,Enum.Material.Metal)
         detail("SpearEdgeL",Vector3.new(0.28,1.2,0.12),CFrame.new(-0.25,7.1,-0.02)*CFrame.Angles(0,0,math.rad(-18)),glow,Enum.Material.Neon)
@@ -188,6 +193,29 @@ local function makeWeaponTool(player:Player,id:string)
     end)
     local adventure=_G.EclipseAdventureService
     if adventure and adventure.RefreshStats then adventure.RefreshStats(player) end
+end
+local function grantClassStarter(player:Player)
+    local p=profiles[player.UserId]
+    local class=player:GetAttribute("EclipseClass")
+    if not p or not loaded[player.UserId] or typeof(class)~="string" or class=="" or class=="Owner" or p.ClassStarterGranted then return end
+    local starter={Warrior="TrainingBlade",Assassin="TrainingDaggers",Mage="ApprenticeStaff",Necromancer="SoulGrimoire"}
+    local itemId=starter[class]
+    if itemId and Catalog.Weapons[itemId] then
+        if not findItem(p,itemId) then table.insert(p.Inventory,{Id=itemId,Amount=1,Equipped=true}) end
+        p.Equipment.Weapon=itemId
+        for _,entry in ipairs(p.Inventory) do if Catalog.Weapons[entry.Id] then entry.Equipped=entry.Id==itemId end end
+    elseif class=="Archer" then
+        if not findItem(p,"TrainingBow") then table.insert(p.Inventory,{Id="TrainingBow",Amount=1,Equipped=true}) end
+        if not p.Equipment.Weapon or p.Equipment.Weapon=="" then p.Equipment.Weapon="TrainingBlade" end
+    elseif class=="Tank" then
+        if not findItem(p,"TrainingShield") then table.insert(p.Inventory,{Id="TrainingShield",Amount=1,Equipped=true}) end
+        if not p.Equipment.Weapon or p.Equipment.Weapon=="" then
+            table.insert(p.Inventory,{Id="TrainingBlade",Amount=1,Equipped=true});p.Equipment.Weapon="TrainingBlade"
+        end
+    else return end
+    p.ClassStarterGranted=true
+    publish(player);task.spawn(save,player)
+    if p.Equipment.Weapon and Catalog.Weapons[p.Equipment.Weapon] then task.defer(makeWeaponTool,player,p.Equipment.Weapon) end
 end
 local API={}
 function API.AddItem(player:Player,id:string,amount:number) return addItem(player,id,amount) end
@@ -254,6 +282,8 @@ Players.PlayerAdded:Connect(function(player)
         if player.Character then task.defer(makeWeaponTool,player,weaponId) end
     end
     publish(player)
+    player:GetAttributeChangedSignal("EclipseClass"):Connect(function() task.defer(grantClassStarter,player) end)
+    task.delay(1.5,function() grantClassStarter(player) end)
 end)
 GetProfile.OnServerInvoke=function(player)
     while player.Parent and not loaded[player.UserId] do task.wait() end
