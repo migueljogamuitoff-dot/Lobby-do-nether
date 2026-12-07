@@ -422,7 +422,13 @@ local function spawnMeteor()
         for _,player in ipairs(Players:GetPlayers()) do
             local char=player.Character;local root=char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
             local hum=char and char:FindFirstChildOfClass("Humanoid")
-            if root and hum and (root.Position-center).Magnitude<22 then hum:TakeDamage(220) end
+            if root and hum and (root.Position-center).Magnitude<22 then
+                local damage=220
+                if char:GetAttribute("EclipseBlocking")==true then damage*=char:GetAttribute("EclipseShieldRaised")==true and 0.12 or 0.32 end
+                damage*=math.clamp(player:GetAttribute("EclipseClassDefenseMultiplier") or 1,0.35,1.5)
+                damage*=1-math.clamp((char:GetAttribute("EclipseDefense") or 0)/85,0,0.48)
+                hum:TakeDamage(damage)
+            end
         end
         local blast=Instance.new("Explosion");blast.Position=center;blast.BlastRadius=0;blast.BlastPressure=0;blast.Parent=Workspace
         meteor:Destroy()
