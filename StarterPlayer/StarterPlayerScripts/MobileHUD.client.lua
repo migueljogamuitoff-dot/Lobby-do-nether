@@ -9,6 +9,8 @@ local settingsRemotes=ReplicatedStorage:WaitForChild("EclipseRemotes")
 local getSettings=settingsRemotes:WaitForChild("GetSettings") :: RemoteFunction
 local updateSettings=settingsRemotes:WaitForChild("UpdateSettings") :: RemoteEvent
 local saveHUD=settingsRemotes:WaitForChild("SaveHUDSettings") :: RemoteEvent
+local codeFolder=ReplicatedStorage:WaitForChild("EclipseCodes")
+local redeemCode=codeFolder:WaitForChild("Redeem") :: RemoteFunction
 local settings={SkipChestCutscene=false,CameraFOV=75,AimSensitivity=1,CameraSensitivity=1,MobileHUDScale=1}
 pcall(function() settings=getSettings:InvokeServer() end)
 local savedHUDScale=settings.MobileHUDScale
@@ -173,6 +175,27 @@ promptButton("NÃO SALVAR",0.53,Color3.fromRGB(85,49,59),function()
     settings.MobileHUDScale=savedHUDScale;applyHudScale(savedHUDScale);hudDirty=false;prompt.Visible=false
     if pendingClose then panel.Visible=false end;pendingClose=false
 end)
+section("CÓDIGOS • RESGATE DE RECOMPENSAS")
+local codeBox=Instance.new("TextBox");codeBox.Size=UDim2.new(1,0,0,42);codeBox.BackgroundColor3=Color3.fromRGB(37,33,49)
+codeBox.PlaceholderText="Digite seu código aqui";codeBox.Text="";codeBox.ClearTextOnFocus=false
+codeBox.TextColor3=Color3.new(1,1,1);codeBox.PlaceholderColor3=Color3.fromRGB(158,151,175)
+codeBox.Font=Enum.Font.GothamBold;codeBox.TextSize=14;codeBox.TextXAlignment=Enum.TextXAlignment.Center
+codeBox.Parent=panel;corner(codeBox,9)
+local codeStatus=label(panel,"Códigos de lançamento e Natal. Cada código pode ser usado uma vez por conta.",UDim2.new(1,0,0,34),UDim2.new(),10)
+codeStatus.TextWrapped=true;codeStatus.TextColor3=Color3.fromRGB(193,183,211)
+local redeemButton:TextButton
+redeemButton=actionButton("RESGATAR CÓDIGO",function()
+    local value=string.upper(codeBox.Text:gsub("%s+",""))
+    if value=="" then codeStatus.Text="Digite um código primeiro.";return end
+    redeemButton.Active=false;redeemButton.Text="VALIDANDO..."
+    task.spawn(function()
+        local ok,success,message=pcall(function() return redeemCode:InvokeServer(value) end)
+        if ok then codeStatus.Text=tostring(message or (success and "Código resgatado!" or "Código inválido."))
+        else codeStatus.Text="Falha de conexão. Tente novamente." end
+        redeemButton.Active=true;redeemButton.Text="RESGATAR CÓDIGO"
+    end)
+end)
+
 actionButton("FECHAR CONFIGURAÇÕES",attemptClose)
 saveHUD.OnClientEvent:Connect(function(value)
     savedHUDScale=value;settings.MobileHUDScale=value;hudDirty=false;prompt.Visible=false
