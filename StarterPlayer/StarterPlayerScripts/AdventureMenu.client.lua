@@ -74,10 +74,10 @@ local function renderCharacter()
     row(armor and armor.Name or data.Armor,"Peso: "..(armor and armor.Weight or 0).."  •  Defesa: "..(armor and armor.Defense or 0),"TROCAR",function() activeTab="ARMADURAS";render() end)
     row("Peso carregado",tostring(player:GetAttribute("EclipseCarryWeight") or 0).." kg estimados • afeta corrida, escalada e fôlego","",function() end)
     heading("ATRIBUTOS  •  1 PONTO POR MELHORIA")
-    for _,key in ipairs({"Strength","Endurance","Agility","Spirit"}) do
+    local statNames={Strength="FORÇA",Endurance="VIGOR",Agility="AGILIDADE",Spirit="ESPÍRITO",Luck="SORTE",Stealth="FURTIVIDADE",Intelligence="INTELIGÊNCIA",Defense="DEFESA",Vitality="VIDA",Stamina="STAMINA"}
+    for _,key in ipairs({"Strength","Endurance","Agility","Spirit","Luck","Stealth","Intelligence","Defense","Vitality","Stamina"}) do
         local current=data.Stats[key] or 0
-        local pt=key=="Strength" and "FORÇA" or key=="Endurance" and "VIGOR" or key=="Agility" and "AGILIDADE" or "ESPÍRITO"
-        row(pt,"Nível "..current,profile.SkillPoints>0 and "+1" or "SEM PONTOS",function() action:FireServer("AllocateStat",key) end)
+        row(statNames[key],"Nível "..current,profile.SkillPoints>0 and "+1" or "SEM PONTOS",function() action:FireServer("AllocateStat",key) end)
     end
 end
 render=function()
