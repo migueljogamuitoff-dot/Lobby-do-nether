@@ -63,6 +63,7 @@ Crie como **ModuleScript**:
 - `ClimbController.client.lua` — escalada com botões touch, terreno rochoso e penalidade de peso.
 - `EclipseEffects.client.lua` — VFX locais de ataques e habilidades.
 - `EnemyAnimationController.client.lua` — animação procedural de monstros e chefes.
+- `RemoteCharacterAnimator.client.lua` — reprodução das poses procedurais dos outros jogadores em cada cliente, usando estados replicados.
 - `DualWeaponVisual.client.lua` — lâmina visual da mão secundária.
 - `TutorialGuide.client.lua` — orientação inicial mobile.
 
