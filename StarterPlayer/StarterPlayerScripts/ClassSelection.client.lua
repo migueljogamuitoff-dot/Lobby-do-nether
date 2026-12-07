@@ -25,7 +25,8 @@ local classes={
  {Id="Warrior",Name="⚔️ GUERREIRO",Desc="Espadas: +16% de dano corpo a corpo e no arremesso. Parry para interromper inimigos.",Color=Color3.fromRGB(112,57,58)},
  {Id="Tank",Name="🛡️ TANQUE",Desc="Escudo: recebe 28% menos dano, protege-se com bloqueio reforçado; causa 8% menos dano.",Color=Color3.fromRGB(54,79,119)},
  {Id="Mage",Name="🔮 MAGO",Desc="Magia: +20% de alcance e +8% de dano mágico. Fogo, gelo e raio arcano.",Color=Color3.fromRGB(91,65,139)},
- {Id="Necromancer",Name="💀 NECROMANTE",Desc="Necromancia: invoca até 2 servos, +4% de dano nas habilidades e alcance ampliado.",Color=Color3.fromRGB(69,65,91)}
+ {Id="Necromancer",Name="💀 NECROMANTE",Desc="Conquista almas e invoca súditos; pode tentar extrair a sombra de monstros derrotados.",Color=Color3.fromRGB(69,65,91)},
+ {Id="Assassin",Name="🗡️ ASSASSINO",Desc="Adagas: +10% de dano com adagas, furtividade natural e menor detecção por monstros.",Color=Color3.fromRGB(80,53,67)}
 }
 local locked=false
 for _,class in ipairs(classes) do
