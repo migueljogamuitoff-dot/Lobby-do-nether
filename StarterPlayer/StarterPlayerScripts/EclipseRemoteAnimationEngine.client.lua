@@ -77,7 +77,8 @@ RunService:BindToRenderStep("EclipseRemoteAnimationEngine",Enum.RenderPriority.C
         if distance>260 then continue end
         local t=os.clock()
         local tool=character:FindFirstChildOfClass("Tool")
-        local weaponType=tool and tool:GetAttribute("WeaponType") or "Fists"
+        local weaponType=tool and (tool:GetAttribute("EclipseWeaponSet") or tool:GetAttribute("EclipseWeaponType") or tool:GetAttribute("WeaponType")) or "Fists"
+        local aliases={Light="Sword",Daggers="Dual"};weaponType=aliases[weaponType] or weaponType
         local drawn=tool~=nil
         local toolIdentity=tool and (tool:GetAttribute("WeaponId") or tool.Name) or nil
         if toolIdentity~=state.LastTool then
@@ -102,7 +103,7 @@ RunService:BindToRenderStep("EclipseRemoteAnimationEngine",Enum.RenderPriority.C
         elseif drawn and weaponType=="Spear" then
             right=CFrame.Angles(math.rad(-48),math.rad(15),math.rad(16))
             left=CFrame.Angles(math.rad(-68),math.rad(-15),math.rad(-14))
-        elseif drawn and weaponType=="Light" then
+        elseif drawn and (weaponType=="Sword" or weaponType=="Light") then
             right=CFrame.Angles(math.rad(-30),math.rad(5),math.rad(20))
             left=CFrame.Angles(math.rad(-8),math.rad(-8),math.rad(-8))
             waist=CFrame.Angles(0,math.rad(-5),0)
@@ -110,11 +111,34 @@ RunService:BindToRenderStep("EclipseRemoteAnimationEngine",Enum.RenderPriority.C
             right=CFrame.Angles(math.rad(-7),0,math.rad(8))
             left=CFrame.Angles(math.rad(-7),0,math.rad(-8))
         end
-        if climbing then
+        if humanoid.SeatPart then
+            right=CFrame.Angles(math.rad(-58),0,math.rad(8))
+            left=CFrame.Angles(math.rad(-58),0,math.rad(-8))
+            if drawn then
+                right=CFrame.Angles(math.rad(-42),math.rad(8),math.rad(38))
+                left=CFrame.Angles(math.rad(-62),0,math.rad(-8))
+                if weaponType=="Heavy" or weaponType=="Axe" or weaponType=="Hammer" then
+                    right=CFrame.Angles(math.rad(-34),math.rad(12),math.rad(48))
+                    left=CFrame.Angles(math.rad(-60),0,math.rad(-8))
+                end
+            end
+            hipR=CFrame.Angles(math.rad(-68),0,0);hipL=CFrame.Angles(math.rad(-68),0,0)
+            waist=CFrame.Angles(math.rad(-4),0,0)
+        elseif climbing then
             local climbWave=math.sin(t*5.5)
+            local heavy=drawn and (weaponType=="Heavy" or weaponType=="Axe" or weaponType=="Hammer")
             right=CFrame.Angles(math.rad(-105+climbWave*24),0,math.rad(12))
             left=CFrame.Angles(math.rad(-105-climbWave*24),0,math.rad(-12))
-            waist=CFrame.Angles(math.rad(-15),0,0)
+            if drawn and (weaponType=="Sword" or weaponType=="Dagger" or weaponType=="Dual") then
+                right=CFrame.Angles(math.rad(-76+climbWave*15),math.rad(8),math.rad(34))
+                left=CFrame.Angles(math.rad(-112-climbWave*20),0,math.rad(-10))
+            elseif heavy then
+                right=CFrame.Angles(math.rad(-54+climbWave*10),math.rad(12),math.rad(46))
+                left=CFrame.Angles(math.rad(-92-climbWave*12),0,math.rad(-18))
+                waist=CFrame.Angles(math.rad(-34),math.rad(-5),0)
+            else
+                waist=CFrame.Angles(math.rad(-15),0,0)
+            end
             hipR=CFrame.Angles(math.rad(climbWave*17),0,0)
             hipL=CFrame.Angles(math.rad(-climbWave*17),0,0)
         elseif gliding then
