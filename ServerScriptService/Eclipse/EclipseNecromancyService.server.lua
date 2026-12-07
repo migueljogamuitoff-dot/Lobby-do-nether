@@ -28,6 +28,8 @@ local function publish(p:Player)
  local d=dataByUser[p.UserId];if not d then return end
  p:SetAttribute("EclipseSouls",d.Souls)
  p:SetAttribute("EclipseEquippedShadow",d.Equipped)
+ d.ShadowLevels=d.ShadowLevels or {}
+ p:SetAttribute("EclipseShadowLevel",math.clamp(tonumber(d.ShadowLevels[d.Equipped]) or 0,0,20))
  local tier=((d.Equipped=="AshenWarden" or d.Equipped=="SnowGolem" or d.Equipped=="DeathKnight" or d.Equipped=="Santa" or d.Equipped=="Krampus" or d.Equipped=="Nutcracker" or d.Equipped=="Dragon") and 5) or (d.Equipped=="RuinKnight" and 3) or (d.Equipped=="HollowStalker" and 2) or 1
  p:SetAttribute("EclipseShadowTier",tier)
  Feedback:FireClient(p,"Data",d)
@@ -47,7 +49,7 @@ function API.OnMonsterDefeated(killer:Player,model:Model,profile:any,isBoss:bool
  if not killer.Parent or not validClass(killer) then return end
  local d=ensure(killer)
  local monsterId=tostring(model:GetAttribute("EclipseChristmasBossId") or model:GetAttribute("BossId") or model:GetAttribute("MonsterId") or model.Name)
- if monsterId=="AshenWarden" or monsterId=="DeathKnight" or monsterId=="Krampus" or monsterId=="Santa" then
+ if monsterId=="AshenWarden" or monsterId=="DeathKnight" or monsterId=="Krampus" or monsterId=="Santa" or monsterId=="Dragon" then
   addSouls(killer,5)
  else
   local health=tonumber(profile and profile.Health) or 200
@@ -73,10 +75,11 @@ end
 _G.EclipseNecromancyService=API
 Players.PlayerAdded:Connect(function(p)
  local ok,saved=pcall(function() return store:GetAsync("u_"..p.UserId) end)
- local d={Souls=0,Unlocked={AshWolf=true},Equipped="AshWolf"}
+ local d={Souls=0,Unlocked={AshWolf=true},Equipped="AshWolf",ShadowLevels={}}
  if ok and typeof(saved)=="table" then
   d.Souls=math.clamp(math.floor(tonumber(saved.Souls) or 0),0,1000000000)
   if typeof(saved.Unlocked)=="table" then for id,v in pairs(saved.Unlocked) do if v==true and names[id] then d.Unlocked[id]=true end end end
+  if typeof(saved.ShadowLevels)=="table" then for id,level in pairs(saved.ShadowLevels) do if names[id] then d.ShadowLevels[id]=math.clamp(math.floor(tonumber(level) or 0),0,20) end end end
   if typeof(saved.Equipped)=="string" and d.Unlocked[saved.Equipped] then d.Equipped=saved.Equipped end
  end
  dataByUser[p.UserId]=d;loaded[p.UserId]=true;publish(p)
@@ -94,6 +97,13 @@ Action.OnServerEvent:Connect(function(p,action,id)
   d.Souls-=cost;d.Unlocked[id]=true;Feedback:FireClient(p,"Unlocked",names[id] or id)
  elseif action=="EquipShadow" and typeof(id)=="string" and d.Unlocked[id] then
   d.Equipped=id
+ elseif action=="UpgradeShadow" then
+  local current=math.clamp(math.floor(tonumber(d.ShadowLevels[d.Equipped]) or 0),0,20)
+  if current>=20 then Feedback:FireClient(p,"MaxShadow");return end
+  local cost=30*(current+1)
+  if d.Souls<cost then Feedback:FireClient(p,"NeedSouls",cost-d.Souls);return end
+  d.Souls-=cost;d.ShadowLevels[d.Equipped]=current+1
+  Feedback:FireClient(p,"ShadowUpgrade",d.Equipped,current+1)
  else return end
  publish(p);task.spawn(save,p)
 end)
