@@ -72,7 +72,7 @@ desc.LeftLegColor=Color3.fromRGB(35,30,43);desc.RightLegColor=Color3.fromRGB(35,
 desc.BodyTypeScale=0.45;desc.ProportionScale=0.35
 local ok,boss=pcall(function() return Players:CreateHumanoidModelFromDescriptionAsync(desc,Enum.HumanoidRigType.R15) end)
 if not ok or not boss or not boss:IsA("Model") then warn("[ECLIPSE] Could not build Blood Moon boss.");return end
-boss.Name="Kael • O Último Juramento";boss.Parent=Workspace;boss:PivotTo(CFrame.new(0,6,5))
+boss.Name="Kael • O Último Juramento";boss.Parent=arena;boss:PivotTo(CFrame.new(0,6,5))
 boss:SetAttribute("MonsterId","RuinKnight");boss:SetAttribute("MaxHealth",1850000)
 boss:SetAttribute("Damage",950);boss:SetAttribute("Speed",19);boss:SetAttribute("XPReward",75000)
 boss:SetAttribute("AttackDelay",1.35);boss:SetAttribute("EclipseBloodMoonBoss",true)
@@ -85,17 +85,21 @@ humanoid.MaxHealth=1850000;humanoid.Health=humanoid.MaxHealth
 for _,descendant in ipairs(boss:GetDescendants()) do
     if descendant:IsA("BasePart") then descendant.Color=Color3.fromRGB(71,44,62);descendant.Material=Enum.Material.Slate end
 end
-local armor=part("SpectralChestplate",Vector3.new(3.1,3.5,1.0),root.CFrame*CFrame.new(0,0.2,-0.9),Color3.fromRGB(79,45,66),Enum.Material.Metal)
-local mantle=part("OathMantle",Vector3.new(4.2,3.5,0.25),root.CFrame*CFrame.new(0,-0.25,1.0),Color3.fromRGB(38,30,45),Enum.Material.Fabric)
+local function makeBossPart(name:string,size:Vector3,cf:CFrame,color:Color3,material:Enum.Material)
+    local p=Instance.new("Part");p.Name=name;p.Size=size;p.CFrame=cf;p.Color=color;p.Material=material
+    p.Anchored=false;p.CanCollide=false;p.CanTouch=false;p.Massless=true;p.Parent=boss;return p
+end
+local armor=makeBossPart("SpectralChestplate",Vector3.new(3.1,3.5,1.0),root.CFrame*CFrame.new(0,0.2,-0.9),Color3.fromRGB(79,45,66),Enum.Material.Metal)
+local mantle=makeBossPart("OathMantle",Vector3.new(4.2,3.5,0.25),root.CFrame*CFrame.new(0,-0.25,1.0),Color3.fromRGB(38,30,45),Enum.Material.Fabric)
 local function weld(a:BasePart,b:BasePart)
     local w=Instance.new("WeldConstraint");w.Part0=a;w.Part1=b;w.Parent=b
 end
 weld(root,armor);weld(root,mantle)
 for side=-1,1,2 do
-    local eye=part("SoulEye",Vector3.new(0.16,0.16,0.12),head.CFrame*CFrame.new(side*0.24,0.05,-0.52),Color3.fromRGB(255,72,93),Enum.Material.Neon)
+    local eye=makeBossPart("SoulEye",Vector3.new(0.16,0.16,0.12),head.CFrame*CFrame.new(side*0.24,0.05,-0.52),Color3.fromRGB(255,72,93),Enum.Material.Neon)
     weld(head,eye)
 end
-local blade=part("OathBlade",Vector3.new(0.28,6.8,0.35),root.CFrame*CFrame.new(1.9,-0.2,-0.2)*CFrame.Angles(0,0,math.rad(16)),Color3.fromRGB(160,49,78),Enum.Material.Neon)
+local blade=makeBossPart("OathBlade",Vector3.new(0.28,6.8,0.35),root.CFrame*CFrame.new(1.9,-0.2,-0.2)*CFrame.Angles(0,0,math.rad(16)),Color3.fromRGB(160,49,78),Enum.Material.Neon)
 weld(root,blade)
 local aura=Instance.new("PointLight");aura.Name="KaelSoulLight";aura.Color=Color3.fromRGB(255,65,93);aura.Range=30;aura.Brightness=2.4;aura.Parent=head
 local fire=Instance.new("Fire");fire.Name="OathFlame";fire.Color=Color3.fromRGB(191,47,82);fire.SecondaryColor=Color3.fromRGB(91,142,186)
