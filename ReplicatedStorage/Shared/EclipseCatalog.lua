@@ -49,6 +49,7 @@ Catalog.Weapons = {
     Kingsbane={Name="Kingsbane",Archetype="HeavySword",Rarity="Legendary",Damage=38,Reach=11,AttackSpeed=0.72,AnimationSet="Heavy"},
     HollowSpear={Name="Lança do Oco",Archetype="Spear",Rarity="Mythic",Damage=46,Reach=13,AttackSpeed=0.88,AnimationSet="Spear"},
     BloodMoonEdge={Name="Lâmina da Lua Sangrenta",Archetype="LightSword",Rarity="Mythic",Damage=112,Reach=12,AttackSpeed=1.08,AnimationSet="Light",Description="Uma lâmina que carrega a última promessa de Kael."},
+    DeathKnightBlade={Name="Ceifadora do Cavaleiro",Archetype="HeavySword",Rarity="Mythic",Damage=138,Reach=15,AttackSpeed=0.82,AnimationSet="Heavy",Description="A antiga lâmina do cavaleiro que perdeu o próprio nome."},
 }
 
 Catalog.SkillTrees = {
