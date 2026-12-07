@@ -118,6 +118,66 @@ local function createMount(player:Player,mountId:string)
             shard.Shape=Enum.PartType.Ball;weld(body,shard)
         end
     end
+    -- Species-specific silhouettes make the stable feel like a real bestiary.
+    if def.Kind=="Boar" then
+        local snout=makePart(model,"BoarSnout",Vector3.new(1.15,0.9,1.2),head.CFrame*CFrame.new(0,-0.28,-0.9),Color3.fromRGB(91,59,48),Enum.Material.SmoothPlastic);weld(head,snout)
+        for side=-1,1,2 do
+            local tusk=makePart(model,"BoarTusk",Vector3.new(0.22,0.8,0.22),head.CFrame*CFrame.new(side*0.55,-0.45,-0.72)*CFrame.Angles(math.rad(-20),0,math.rad(side*22)),Color3.fromRGB(239,221,181),Enum.Material.Bone);weld(head,tusk)
+        end
+        local mane=makePart(model,"BoarMane",Vector3.new(2.5,1.05,2.7),body.CFrame*CFrame.new(0,1.15,0.4),Color3.fromRGB(52,38,35),Enum.Material.Fabric);weld(body,mane)
+    elseif def.Kind=="Wolf" then
+        local muzzlePart=makePart(model,"WolfMuzzle",Vector3.new(0.72,0.6,1.55),head.CFrame*CFrame.new(0,-0.24,-1.0),Color3.fromRGB(73,68,77),Enum.Material.SmoothPlastic);weld(head,muzzlePart)
+        for side=-1,1,2 do
+            local earPart=makePart(model,"WolfEar",Vector3.new(0.28,1.0,0.3),head.CFrame*CFrame.new(side*0.48,1.0,0.1)*CFrame.Angles(0,0,math.rad(side*12)),trimColor,Enum.Material.SmoothPlastic);weld(head,earPart)
+        end
+        local tailPart=makePart(model,"WolfTail",Vector3.new(0.55,0.7,2.6),body.CFrame*CFrame.new(0,0.25,2.5)*CFrame.Angles(math.rad(-30),0,0),trimColor,Enum.Material.SmoothPlastic);weld(body,tailPart)
+    elseif def.Kind=="Turtle" then
+        local shell=makePart(model,"TurtleShell",Vector3.new(3.8,2.0,4.0),body.CFrame*CFrame.new(0,1.25,0.2),Color3.fromRGB(47,88,78),Enum.Material.Slate);shell.Shape=Enum.PartType.Ball;weld(body,shell)
+        local shellPlate=makePart(model,"ShellPlate",Vector3.new(3.1,0.22,3.2),shell.CFrame*CFrame.new(0,0.65,0),Color3.fromRGB(115,145,99),Enum.Material.Slate);weld(shell,shellPlate)
+        for side=-1,1,2 do for front=-1,1,2 do
+            local foot=makePart(model,"TurtleFoot",Vector3.new(0.8,0.8,1.05),body.CFrame*CFrame.new(side*1.2,-0.7,front*1.35),Color3.fromRGB(92,120,93),Enum.Material.SmoothPlastic);weld(body,foot)
+        end end
+    elseif def.Kind=="Goat" then
+        for side=-1,1,2 do
+            local horn=makePart(model,"GoatHorn",Vector3.new(0.28,1.55,0.28),head.CFrame*CFrame.new(side*0.5,0.9,0.25)*CFrame.Angles(0,0,math.rad(side*26)),Color3.fromRGB(225,210,179),Enum.Material.Slate);weld(head,horn)
+        end
+        local beard=makePart(model,"GoatBeard",Vector3.new(0.25,0.85,0.25),head.CFrame*CFrame.new(0,-0.8,-0.45),trimColor,Enum.Material.Fabric);weld(head,beard)
+    elseif def.Kind=="Stag" or def.Kind=="Unicorn" then
+        if def.Kind=="Unicorn" then
+            local horn=makePart(model,"UnicornHorn",Vector3.new(0.22,2.4,0.22),head.CFrame*CFrame.new(0,1.1,-0.3)*CFrame.Angles(math.rad(-15),0,0),Color3.fromRGB(255,218,138),Enum.Material.Neon);weld(head,horn)
+            local manePart=makePart(model,"UnicornMane",Vector3.new(0.45,2.8,0.45),neck.CFrame*CFrame.new(0,0.3,0.65),Color3.fromRGB(247,160,213),Enum.Material.Neon);weld(neck,manePart)
+        end
+        for side=-1,1,2 do
+            local antler=makePart(model,"AntlerMain",Vector3.new(0.18,2.8,0.18),head.CFrame*CFrame.new(side*0.5,1.1,0.1)*CFrame.Angles(0,0,math.rad(side*16)),def.Kind=="Unicorn" and Color3.fromRGB(255,216,132) or Color3.fromRGB(177,209,229),Enum.Material.Metal);weld(head,antler)
+            for tine=1,2 do
+                local branch=makePart(model,"AntlerTine",Vector3.new(0.13,1.0,0.13),antler.CFrame*CFrame.new(side*0.35,0.45+tine*0.35,0),antler.Color,Enum.Material.Metal);weld(antler,branch)
+            end
+        end
+    elseif def.Kind=="Ray" then
+        for side=-1,1,2 do
+            local fin=makePart(model,"RayFin",Vector3.new(0.3,0.45,6.8),body.CFrame*CFrame.new(side*2.0,0.4,0.15)*CFrame.Angles(0,0,math.rad(side*20)),trimColor,Enum.Material.Fabric);weld(body,fin)
+            local finTip=makePart(model,"RayFinTip",Vector3.new(0.22,2.1,0.35),body.CFrame*CFrame.new(side*4.7,0.1,-1.5)*CFrame.Angles(0,0,math.rad(side*35)),bodyColor,Enum.Material.SmoothPlastic);weld(body,finTip)
+        end
+    elseif def.Kind=="Griffin" or def.Kind=="Bird" or def.Kind=="Pegasus" then
+        local beak=makePart(model,"Beak",Vector3.new(0.55,0.55,0.95),head.CFrame*CFrame.new(0,-0.18,-0.85),Color3.fromRGB(226,183,89),Enum.Material.SmoothPlastic);weld(head,beak)
+        for side=-1,1,2 do
+            local plume=makePart(model,"CrestFeather",Vector3.new(0.18,1.5,0.25),head.CFrame*CFrame.new(side*0.28,1.0,0.3)*CFrame.Angles(0,0,math.rad(side*18)),trimColor,Enum.Material.Neon);weld(head,plume)
+            local wing=makePart(model,"FeatherWing",Vector3.new(0.28,2.4,4.2),body.CFrame*CFrame.new(side*1.8,1.25,0.3)*CFrame.Angles(0,0,math.rad(side*18)),bodyColor,Enum.Material.SmoothPlastic);weld(body,wing)
+        end
+    elseif def.Kind=="Serpent" then
+        for segment=1,4 do
+            local scale=1-(segment*0.12)
+            local coil=makePart(model,"SerpentCoil",Vector3.new(1.7*scale,1.55*scale,2.15),body.CFrame*CFrame.new(0,0.35,segment*1.35),bodyColor,Enum.Material.SmoothPlastic);coil.Shape=Enum.PartType.Ball;weld(body,coil)
+        end
+        local crest=makePart(model,"SerpentCrest",Vector3.new(0.4,1.2,1.1),head.CFrame*CFrame.new(0,0.9,0.35),trimColor,Enum.Material.Neon);weld(head,crest)
+    end
+    if def.Kind=="HeadlessHorse" then
+        local nightmareFire=Instance.new("Fire");nightmareFire.Name="HeadlessSteedFlame"
+        nightmareFire.Color=Color3.fromRGB(255,72,48);nightmareFire.SecondaryColor=Color3.fromRGB(159,31,55)
+        nightmareFire.Size=6;nightmareFire.Heat=8;nightmareFire.Parent=body
+        local eyes=Instance.new("PointLight");eyes.Color=Color3.fromRGB(255,52,46);eyes.Range=18;eyes.Brightness=1.5;eyes.Parent=head
+    end
+
     if mountId=="MoonStag" then
         for side=-1,1,2 do
             local antler=makePart(model,"MoonAntler",Vector3.new(0.18,1.75,0.18),head.CFrame*CFrame.new(side*0.46,1.0,0.05)*CFrame.Angles(0,0,math.rad(side*18)),Color3.fromRGB(155,193,220),Enum.Material.Metal)
@@ -125,7 +185,7 @@ local function createMount(player:Player,mountId:string)
             local tine=makePart(model,"AntlerTine",Vector3.new(0.13,0.9,0.13),antler.CFrame*CFrame.new(side*0.36,0.35,0),Color3.fromRGB(172,209,233),Enum.Material.Metal)
             weld(antler,tine)
         end
-    elseif mountId=="RiftDrake" then
+    elseif mountId=="RiftDrake" or def.Kind=="Drake" then
         for side=-1,1,2 do
             local wing=makePart(model,"DrakeWing",Vector3.new(0.25,3.4,4.8),body.CFrame*CFrame.new(side*1.65,1.15,0.15)*CFrame.Angles(math.rad(side*8),0,math.rad(side*20)),Color3.fromRGB(83,48,129),Enum.Material.Fabric)
             weld(body,wing)
