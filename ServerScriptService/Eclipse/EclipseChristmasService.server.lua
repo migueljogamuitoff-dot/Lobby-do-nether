@@ -12,6 +12,29 @@ local Catalog=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Ecl
 local Dynasty=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseDynastyCatalog"))
 local Christmas=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseChristmasCatalog"))
 local rng=Random.new()
+local function bossDamagePlayer(attacker:Model,target:Player,amount:number)
+    local character=target.Character
+    local hum=character and character:FindFirstChildOfClass("Humanoid")
+    local playerRoot=character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+    local attackerRoot=attacker:FindFirstChild("HumanoidRootPart") :: BasePart?
+    if not character or not hum or not playerRoot or hum.Health<=0 or character:GetAttribute("EclipseInvulnerable")==true then return end
+    local parryUntil=character:GetAttribute("EclipseParryUntil") or 0
+    local toward=attackerRoot and (attackerRoot.Position-playerRoot.Position)
+    if parryUntil>os.clock() and toward and toward.Magnitude>0 and playerRoot.CFrame.LookVector:Dot(toward.Unit)>0.05 then
+        character:SetAttribute("EclipseParryUntil",0)
+        attacker:SetAttribute("EclipseStunnedUntil",os.clock()+1.25)
+        local bossHum=attacker:FindFirstChildOfClass("Humanoid")
+        if bossHum then bossHum:TakeDamage(amount*1.35);attacker:SetAttribute("LastDamagerUserId",target.UserId) end
+        local classCombat=ReplicatedStorage:FindFirstChild("EclipseClassCombat")
+        local classFeedback=classCombat and classCombat:FindFirstChild("Feedback")
+        if classFeedback and classFeedback:IsA("RemoteEvent") then classFeedback:FireClient(target,"ParrySuccess") end
+        return
+    end
+    if character:GetAttribute("EclipseBlocking")==true then amount*=character:GetAttribute("EclipseShieldRaised")==true and 0.12 or 0.32 end
+    amount*=math.clamp(target:GetAttribute("EclipseClassDefenseMultiplier") or 1,0.35,1.5)
+    amount*=1-math.clamp((character:GetAttribute("EclipseDefense") or 0)/85,0,0.48)
+    hum:TakeDamage(amount)
+end
 local profileStore=DataStoreService:GetDataStore("EclipseChristmasDaily_v1")
 local folder=ReplicatedStorage:FindFirstChild("EclipseChristmas") or Instance.new("Folder")
 folder.Name="EclipseChristmas";folder.Parent=ReplicatedStorage
@@ -755,7 +778,7 @@ local function spawnSantaWave(token:number)
                     local character=target.Character;local targetRoot=character and character:FindFirstChild("HumanoidRootPart")
                     local targetHum=character and character:FindFirstChildOfClass("Humanoid")
                     if targetRoot and targetHum and targetHum.Health>0 and (targetRoot.Position-center).Magnitude<22 then
-                        targetHum:TakeDamage(260)
+                        bossDamagePlayer(santa,target,260)
                     end
                 end
                 -- Skill 3: falling star candies rain down on random adventurers.
@@ -773,7 +796,8 @@ local function spawnSantaWave(token:number)
                             meteor.Touched:Connect(function(hit)
                                 local model=hit:FindFirstAncestorOfClass("Model")
                                 local h=model and model:FindFirstChildOfClass("Humanoid")
-                                if h and model~=santa and h.Health>0 then h:TakeDamage(180);meteor:Destroy() end
+                                local victimPlayer=model and Players:GetPlayerFromCharacter(model)
+                                if h and victimPlayer and model~=santa and h.Health>0 then bossDamagePlayer(santa,victimPlayer,180);meteor:Destroy() end
                             end)
                             game:GetService("Debris"):AddItem(meteor,4)
                         end
