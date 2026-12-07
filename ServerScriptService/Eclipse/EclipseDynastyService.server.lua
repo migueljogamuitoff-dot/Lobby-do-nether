@@ -8,6 +8,7 @@ local CollectionService=game:GetService("CollectionService")
 local HttpService=game:GetService("HttpService")
 local Catalog=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseDynastyCatalog"))
 local DynastyVisuals=require(script.Parent:WaitForChild("DynastyVisuals"))
+local DynastyCombat=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DynastyCombatConfig"))
 local store=DataStoreService:GetDataStore("EclipseDynastyProfiles_v1")
 local faithStore=DataStoreService:GetDataStore("EclipseFaithRegistry_v1")
 local profiles:{[number]:any}={}
@@ -77,6 +78,10 @@ local function waitForCore(player:Player)
     end
     return getProfileAPI(),_G.EclipseAdventureService
 end
+local function DynastyCombatStyleId(id:string)
+    local available={Aurelia=true,Elyon=true,DemonKingBlood=true,Hellflame=true,AbyssDevourer=true,NightmareBorn=true,DreadSeraph=true}
+    return available[id] and id or ""
+end
 local function applyBuffs(player:Player)
     local d=profiles[player.UserId];if not d then return end
     local total={Health=0,Strength=0,Endurance=0,Agility=0,Spirit=0,Stamina=0,Energy=0,Gold=0,Healing=0,Damage=0,Defense=0,Gathering=0,Mining=0,Fishing=0,Hunting=0,Trade=0}
@@ -138,6 +143,8 @@ local function applyBuffs(player:Player)
     local family=findEntry("Families",d.Family)
     local religion=findEntry("Religions",d.Religion)
     player:SetAttribute("EclipseRaceVariant",d.RaceVariant)
+    player:SetAttribute("EclipseCombatStyle",findEntry("Races",d.RaceVariant) and DynastyCombatStyleId(d.RaceVariant) or "")
+    if player.Character then player.Character:SetAttribute("EclipseCombatStyle",player:GetAttribute("EclipseCombatStyle")) end
     player:SetAttribute("EclipseClanVariant",d.ClanVariant)
     player:SetAttribute("EclipseFamily",d.Family)
     player:SetAttribute("EclipseReligion",d.PlayerReligionName or (religion and religion.Name) or "Sem religião")
