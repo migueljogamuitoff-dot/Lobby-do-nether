@@ -3,8 +3,8 @@
 1. Abra o projeto no Rustudio em modo de edição.
 2. Abra `Tools/GenerateEclipseAnimations.command.lua` no GitHub e copie o conteúdo inteiro.
 3. Abra a Command Bar do Rustudio e cole o script completo.
-4. O script está configurado com `GENERATE_ALL = true`: ele cria as 26 famílias em uma execução.
-5. O pacote será criado em `ServerStorage/PacoteEclipse`, com uma pasta para cada família.
+4. Confira as opções no início do script. Atualmente `GENERATE_ALL = true`, mas `BATCH_MODE = true`, `BATCH_SIZE = 1` e `BATCH_INDEX = 2`: isso gera somente a família de arma selecionada pelo lote (atualmente Sword), não todas as 26.
+5. O pacote é criado em `ServerStorage/PacoteEclipse`, com uma pasta para a família selecionada.
 6. Abra cada `KeyframeSequence` no Animation Editor, confira o rig R15 e publique para obter o ID.
 7. Coloque os IDs publicados nos slots correspondentes de `ReplicatedStorage/Shared/AnimationManifest.lua`.
 
@@ -12,10 +12,10 @@
 
 `Fists`, `Sword`, `Light`, `Heavy`, `Dual`, `Bow`, `Staff`, `Shield`, `Dagger`, `Spear`, `Grimoire`, `Pickaxe`, `Axe`, `Hammer`, `Whip`, `Tool`, `Katana`, `Greatsword`, `Scythe`, `Crossbow`, `Mace`, `Claws`, `Lance`, `FishingRod`, `Hoe`, `Sickle`.
 
-## Estrutura gerada
+## Montarias
 
-São 26 famílias e 43 slots por família, totalizando 1.118 clipes. Cada clipe recebe uma duração escolhida conforme a ação: por exemplo, ataques leves são curtos, enquanto idle e locomoção têm ciclos mais longos. O gerador grava keyframes espaçados ao longo da duração para reduzir o número de instâncias no Rustudio mobile.
+O gerador de famílias de armas não gera a criatura. O cavaleiro usa postura procedural enquanto está sentado; a criatura usa `EclipseMountAnimationController.client.lua` e suas próprias Animation objects dentro de `Model/EclipseAnimations`. Veja `Animations/04_Montaria/README.md`.
 
-As posturas e sequências de combate são diferentes conforme a categoria da arma: lâminas, armas duplas, armas pesadas, armas de haste, armas de longo alcance, escudos, grimórios e chicotes têm tratamentos separados. Ações como equipar, desequipar, escalar, montar, esquivar e atacar também têm blocos próprios.
+## Limites e validação
 
-O gerador cria poses R15 proceduralmente. Isso é uma base autoral editável, não substitui revisão artística e teste de cada clipe no Animation Editor. Confira especialmente ombros, cotovelos, joelhos, mãos e pés antes de publicar. A geração local e a publicação ainda precisam ser testadas no seu Rustudio/Roblox.
+O gerador cria KeyframeSequences editáveis, não IDs publicados automaticamente. A revisão visual de ombros, cotovelos, joelhos, mãos e pés no Animation Editor continua obrigatória. O controlador R15 converte os ângulos anatômicos pela orientação real de cada Motor6D.C0 para evitar membros espelhados. Ainda é necessário testar em um rig R15 real no Rustudio/Roblox, inclusive em celular.
