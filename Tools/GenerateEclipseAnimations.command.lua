@@ -76,7 +76,21 @@ local function clipPose(slot, t, profile, phase)
     local lk,rk = cf(),cf()
     local la,ra = cf(),cf()
 
-    if slot=="Idle" or slot=="MountIdle" or slot=="PlantIdle" then
+    if slot=="MountIdle" then
+        -- Rider: left hand keeps reins; right hand controls the weapon.
+        root=cf(0,0.015*s,-0.035,4+1.2*s,0.5*s,0)
+        waist=cf(0,0,0,5+1.5*s,0,0)
+        neck=cf(0,0,0,-3,0,0)
+        ls=cf(0,0,0,-58,0,-18); le=cf(0,0,0,-42,0,0)
+        rs=cf(0,0,0,-32,0,24); re=cf(0,0,0,-38,0,0)
+        if profile.twoHand then
+            ls=cf(0,0,0,-48,0,-24); rs=cf(0,0,0,-48,0,24)
+            le=cf(0,0,0,-32,0,0); re=cf(0,0,0,-32,0,0)
+        elseif profile.ranged then
+            rs=cf(0,0,0,-42,0,30); re=cf(0,0,0,-50,0,0)
+        end
+        lh=cf(0,0,0,18,0,0); rh=cf(0,0,0,18,0,0)
+    elseif slot=="Idle" or slot=="PlantIdle" then
         root=cf(0,0.025* s,0,1.2*s,0.8*s,0)
         waist=cf(0,0,0,2*s,1.5*s,1.2*s)
         neck=cf(0,0,0,-1.5*s,0.8*s,0)
@@ -88,7 +102,19 @@ local function clipPose(slot, t, profile, phase)
         elseif profile.ranged then
             rs=cf(0,0,0,-12,0,25); ls=cf(0,0,0,-8,0,-12)
         end
-    elseif slot=="Walk" or slot=="MountWalk" or slot=="ClimbUp" then
+    elseif slot=="MountWalk" or slot=="MountRun" then
+        local a=PI2*t
+        local stride=slot=="MountRun" and 16 or 9
+        root=cf(0,0.025*math.abs(SIN(a)),-0.025,3*SIN(a),0,0)
+        waist=cf(0,0,0,5+2*SIN(a),0,0)
+        ls=cf(0,0,0,-58+2*SIN(a),0,-18); le=cf(0,0,0,-42,0,0)
+        rs=cf(0,0,0,-32+2*SIN(a),0,24); re=cf(0,0,0,-38,0,0)
+        if profile.twoHand then
+            ls=cf(0,0,0,-48,0,-24); rs=cf(0,0,0,-48,0,24)
+            le=cf(0,0,0,-32,0,0); re=cf(0,0,0,-32,0,0)
+        end
+        lh=cf(0,0,0,stride*SIN(a),0,0); rh=cf(0,0,0,stride*SIN(a+math.pi),0,0)
+    elseif slot=="Walk" or slot=="ClimbUp" then
         local a=PI2*t
         root=cf(0,0.04*math.abs(SIN(a)),0,3*SIN(a),0,0)
         waist=cf(0,0,0,2*SIN(a),0,2*SIN(a))
@@ -100,7 +126,7 @@ local function clipPose(slot, t, profile, phase)
             root=cf(0,0,0,12,0,0); ls=cf(0,0,0,-105,0,-18); rs=cf(0,0,0,-105,0,18)
             lh=cf(0,0,0,35,0,0); rh=cf(0,0,0,35,0,0)
         end
-    elseif slot=="Run" or slot=="Sprint" or slot=="MountRun" or slot=="ClimbFast" then
+    elseif slot=="Run" or slot=="Sprint" or slot=="ClimbFast" then
         local a=PI2*t
         local amp=slot=="Sprint" and 38 or 31
         root=cf(0,0.08*math.abs(SIN(a)),0,8*SIN(a),0,0)
@@ -208,10 +234,11 @@ local function clipPose(slot, t, profile, phase)
     }
 end
 
-local function makePose(name, transform, parent)
+local function makePose(name, transform, parent, weight)
     local p=Instance.new("Pose")
     p.Name=name
     p.CFrame=transform
+    p.Weight=weight == nil and 1 or weight
     p.Parent=parent
     return p
 end
@@ -221,22 +248,23 @@ local function buildKeyframe(slot, time, profile, phase)
     k.Name=slot
     k.Time=time
     local data=clipPose(slot,phase,profile,phase)
-    local root=makePose("HumanoidRootPart",CFrame.new(),k)
-    local rootPose=makePose("Root",data.Root,root)
-    local waist=makePose("Waist",data.Waist,rootPose)
-    makePose("Neck",data.Neck,waist)
-    local lsh=makePose("LeftShoulder",data.LeftShoulder,waist)
-    local lel=makePose("LeftElbow",data.LeftElbow,lsh)
-    makePose("LeftWrist",data.LeftWrist,lel)
-    local rsh=makePose("RightShoulder",data.RightShoulder,waist)
-    local rel=makePose("RightElbow",data.RightElbow,rsh)
-    makePose("RightWrist",data.RightWrist,rel)
-    local lhip=makePose("LeftHip",data.LeftHip,rootPose)
-    local lknee=makePose("LeftKnee",data.LeftKnee,lhip)
-    makePose("LeftAnkle",data.LeftAnkle,lknee)
-    local rhip=makePose("RightHip",data.RightHip,rootPose)
-    local rknee=makePose("RightKnee",data.RightKnee,rhip)
-    makePose("RightAnkle",data.RightAnkle,rknee)
+    local root=makePose("HumanoidRootPart",CFrame.new(),k,0)
+    -- R15 Pose.Name must match BasePart names, following the Motor6D hierarchy.
+    local lower=makePose("LowerTorso",data.Root,root,1)
+    local upper=makePose("UpperTorso",data.Waist,lower,1)
+    makePose("Head",data.Neck,upper,1)
+    local lUpperArm=makePose("LeftUpperArm",data.LeftShoulder,upper,1)
+    local lLowerArm=makePose("LeftLowerArm",data.LeftElbow,lUpperArm,1)
+    makePose("LeftHand",data.LeftWrist,lLowerArm,1)
+    local rUpperArm=makePose("RightUpperArm",data.RightShoulder,upper,1)
+    local rLowerArm=makePose("RightLowerArm",data.RightElbow,rUpperArm,1)
+    makePose("RightHand",data.RightWrist,rLowerArm,1)
+    local lUpperLeg=makePose("LeftUpperLeg",data.LeftHip,lower,1)
+    local lLowerLeg=makePose("LeftLowerLeg",data.LeftKnee,lUpperLeg,1)
+    makePose("LeftFoot",data.LeftAnkle,lLowerLeg,1)
+    local rUpperLeg=makePose("RightUpperLeg",data.RightHip,lower,1)
+    local rLowerLeg=makePose("RightLowerLeg",data.RightKnee,rUpperLeg,1)
+    makePose("RightFoot",data.RightAnkle,rLowerLeg,1)
     return k
 end
 
@@ -268,6 +296,13 @@ for _,slot in ipairs(SLOTS) do
     made+=1
 end
 
-print("ECLIPSE: "..made.." animações geradas para "..SELECTED_SET.." em ServerStorage/PacoteEclipse/"..SELECTED_SET)
-print("Cada clipe usa timeline de "..SAMPLE_COUNT.." amostras / "..DURATION.."s com keyframes interpolados.")
+local verifyFolder=ServerStorage:FindFirstChild("PacoteEclipse")
+local verifySet=verifyFolder and verifyFolder:FindFirstChild(SELECTED_SET)
+local actual=verifySet and #verifySet:GetChildren() or 0
+assert(verifySet and actual==#SLOTS,
+    "GERAÇÃO INCOMPLETA: esperava "..#SLOTS.." clipes, encontrei "..actual)
+print("ECLIPSE OK: "..made.." animações criadas para "..SELECTED_SET)
+print("Local: "..verifySet:GetFullName())
+print("Keyframes por clipe: aproximadamente "..math.ceil(SAMPLE_COUNT/KEY_STEP).."; duração: "..DURATION.."s.")
+print("Poses organizadas com nomes e hierarquia oficiais das partes R15.")
 print("Repita alterando SELECTED_SET para gerar as outras "..(#SETS-1).." famílias.")
