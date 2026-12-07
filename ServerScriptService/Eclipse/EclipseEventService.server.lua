@@ -22,6 +22,7 @@ local liveFolder:Folder?
 local originalTreeColors:{[BasePart]:Color3}={}
 local unicornSpawned=false
 local unicornClaimed=false
+local unicornRollPassed=false
 
 local eventNames={
     NightOfDead="A Noite dos Mortos",
@@ -58,7 +59,7 @@ local function makeHumanoidModel(name:string,color:Color3,position:Vector3)
     desc.BodyTypeScale=0.3;desc.ProportionScale=0.2
     local ok,model=pcall(function() return Players:CreateHumanoidModelFromDescriptionAsync(desc,Enum.HumanoidRigType.R15) end)
     if not ok or not model or not model:IsA("Model") then return nil end
-    model.Name=name;model.Parent=Workspace;model:PivotTo(CFrame.new(position+Vector3.new(0,4,0)))
+    model.Name=name;model.Parent=liveFolder or Workspace;model:PivotTo(CFrame.new(position+Vector3.new(0,4,0)))
     local hum=model:FindFirstChildOfClass("Humanoid")
     local root=model:FindFirstChild("HumanoidRootPart") :: BasePart?
     if not hum or not root then model:Destroy();return nil end
@@ -110,12 +111,13 @@ local function spawnHeadlessRider()
     text.Text="☠ CAVALEIRO SEM CABEÇA • NÍVEL 2000";text.TextColor3=Color3.fromRGB(255,72,82)
     text.TextStrokeTransparency=0.2;text.Font=Enum.Font.GothamBlack;text.TextSize=15;text.Parent=label
     CollectionService:AddTag(model,"EclipseUndead");CollectionService:AddTag(model,"EclipseMonster");CollectionService:AddTag(model,"EclipseBoss")
+    return model
 end
 local function spawnMeteor()
     local pos=worldPositionNearPlayer(90)+Vector3.new(0,120,0)
     local meteor=Instance.new("Part");meteor.Name="EclipseMeteor";meteor.Shape=Enum.PartType.Ball
     meteor.Size=Vector3.new(7,7,7);meteor.Position=pos;meteor.Material=Enum.Material.Neon
-    meteor.Color=Color3.fromRGB(255,111,53);meteor.CanCollide=false;meteor.Parent=Workspace
+    meteor.Color=Color3.fromRGB(255,111,53);meteor.CanCollide=false;meteor.Parent=liveFolder or Workspace
     local fire=Instance.new("Fire");fire.Size=14;fire.Heat=16;fire.Parent=meteor
     local light=Instance.new("PointLight");light.Color=Color3.fromRGB(255,87,37);light.Range=32;light.Brightness=3;light.Parent=meteor
     local velocity=Instance.new("BodyVelocity");velocity.MaxForce=Vector3.new(1e7,1e7,1e7);velocity.Velocity=Vector3.new(rng:NextNumber(-8,8),-115,rng:NextNumber(-8,8));velocity.Parent=meteor
@@ -139,7 +141,7 @@ local function spawnGoldChest()
     local pos=worldPositionNearPlayer(65)
     local chest=Instance.new("Part");chest.Name="EventGoldChest";chest.Size=Vector3.new(4,2.8,3)
     chest.Position=pos+Vector3.new(0,1.5,0);chest.Anchored=true;chest.Color=Color3.fromRGB(210,157,52)
-    chest.Material=Enum.Material.Metal;chest.Parent=Workspace
+    chest.Material=Enum.Material.Metal;chest.Parent=liveFolder or Workspace
     local glow=Instance.new("PointLight");glow.Color=Color3.fromRGB(255,213,105);glow.Range=14;glow.Brightness=1.5;glow.Parent=chest
     local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Abrir";prompt.ObjectText="Baú da Corrida do Ouro"
     prompt.HoldDuration=1.3;prompt.MaxActivationDistance=12;prompt.Parent=chest
@@ -264,7 +266,7 @@ local function spawnUnicorn()
         notice:FireAllClients(player.Name.." domou o Unicórnio Ancestral! Apenas uma pessoa poderia conquistá-lo.")
         model:Destroy()
     end)
-    broadcast("O unicórnio spawnou. Encontre-o e tente domar.")
+    broadcast("O unicórnio spawnou. Encontre o e tente domar.")
 end
 local function startEvent(id:string,duration:number)
     if not eventNames[id] then return end
@@ -274,6 +276,7 @@ local function startEvent(id:string,duration:number)
     liveFolder=Instance.new("Folder");liveFolder.Name="EclipseLiveEvent";liveFolder.Parent=Workspace
     activeId=id;expiresAt=os.time()+math.clamp(math.floor(duration),60,7200)
     unicornSpawned=false;unicornClaimed=false
+    unicornRollPassed=id=="CherryFestival" and rng:NextInteger(1,1000000)==1
     stateRemote:FireAllClients(id,eventNames[id],expiresAt)
     broadcast("✦ EVENTO INICIADO: "..eventNames[id].."! Duração: "..math.floor(duration/60).." minutos.")
     if id=="CherryFestival" then
@@ -303,8 +306,8 @@ local function startEvent(id:string,duration:number)
                 lastSpawn=now;spawnMeteor()
             elseif id=="GoldRush" and now-lastSpawn>26 then
                 lastSpawn=now;spawnGoldChest()
-            elseif id=="CherryFestival" and not unicornSpawned then
-                if rng:NextInteger(1,1000000)==1 then spawnUnicorn() end
+            elseif id=="CherryFestival" and unicornRollPassed and not unicornSpawned then
+                unicornRollPassed=false;spawnUnicorn()
             elseif id=="DragonInvasion" and now-lastSpawn>24 then
                 lastSpawn=now
                 local dragon=spawnHeadlessRider()
