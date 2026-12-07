@@ -35,6 +35,10 @@ local function apply(player:Player,character:Model)
         if not player.Parent or not character.Parent then return end
         local clan=findName("Clans",player:GetAttribute("EclipseClanVariant"))
         local family=findName("Families",player:GetAttribute("EclipseFamily"))
+        if player==Players.LocalPlayer and player:GetAttribute("EclipseOwner")==true then
+            clan=Dynasty.OwnerOnly.Clan.Name
+            family=Dynasty.OwnerOnly.Family.Name
+        end
         local title=player:GetAttribute("EclipseTitle") or player:GetAttribute("EclipseAdminTag")
         local kingdomRole=player:GetAttribute("EclipseKingdomRole")
         local role=typeof(title)=="string" and title or (typeof(kingdomRole)=="string" and kingdomRole~="Cidadão" and kingdomRole or "")
