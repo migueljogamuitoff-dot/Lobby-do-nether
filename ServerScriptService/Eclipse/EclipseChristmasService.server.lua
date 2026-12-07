@@ -421,6 +421,15 @@ local function spawnBoss(parent:Instance,definition:any,position:Vector3)
             if rng:NextNumber()<0.035 then inventory.AddItem(killer,"CandyCane",1) end
         end
         local drops={}
+        local christmasPetIds={Santa="SantaPet",SnowGolem="SnowGolemPet",Krampus="KrampusPet",ToyGeneral="ToyGeneralPet"}
+        local petId=christmasPetIds[definition.Id]
+        local pet=petId and Catalog.Pets and Catalog.Pets[petId]
+        if pet and rng:NextNumber()<=pet.Chance and inventory and inventory.AddItem then inventory.AddItem(killer,petId,1);table.insert(drops,pet.Name) end
+        if rng:NextNumber()<0.02 and inventory and inventory.AddItem then
+            local seasonal={}
+            for cosmeticId,cosmetic in pairs(Catalog.Cosmetics or {}) do if cosmetic.Seasonal then table.insert(seasonal,cosmeticId) end end
+            if #seasonal>0 then local cosmeticId=seasonal[rng:NextInteger(1,#seasonal)];inventory.AddItem(killer,cosmeticId,1);table.insert(drops,Catalog.Items[cosmeticId].Name) end
+        end
         if definition.Id=="Santa" then
             if rng:NextNumber()<Christmas.SantaDrops.ArmorChance/100 then
                 local adventure=_G.EclipseAdventureService
