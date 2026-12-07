@@ -11,6 +11,8 @@ local adventureFolder=ReplicatedStorage:WaitForChild("EclipseAdventure")
 local MountAction=adventureFolder:FindFirstChild("MountAction") or Instance.new("RemoteEvent")
 MountAction.Name="MountAction";MountAction.Parent=adventureFolder
 local TraversalState=adventureFolder:WaitForChild("TraversalState") :: RemoteEvent
+local MountNotice=adventureFolder:FindFirstChild("MountNotice") or Instance.new("RemoteEvent")
+MountNotice.Name="MountNotice";MountNotice.Parent=adventureFolder
 local activeMounts:{[number]:Model}={}
 local gliding:{[number]:boolean}={}
 
@@ -89,9 +91,9 @@ local function createMount(player:Player,mountId:string)
         local wingColor=def.Kind=="Celestial" and Color3.fromRGB(255,244,217) or Color3.fromRGB(131,99,169)
         for side=-1,1,2 do
             local wing=makePart(mountWings,"FlightWing",Vector3.new(0.35,0.5,6.5),body.CFrame*CFrame.new(side*1.55,1.2,0)*CFrame.Angles(0,0,math.rad(side*16)),wingColor,Enum.Material.Fabric)
-            wing.Massless=true;weld(body,wing)
+            wing.Massless=true;wing.Transparency=mountId==DynastyCatalog.OwnerMount.Id and 1 or 0;weld(body,wing)
             local feather=makePart(mountWings,"FlightFeather",Vector3.new(0.22,3.4,0.6),body.CFrame*CFrame.new(side*2.0,1.0,-2)*CFrame.Angles(math.rad(-30),0,math.rad(side*18)),wingColor,Enum.Material.SmoothPlastic)
-            feather.Massless=true;weld(body,feather)
+            feather.Massless=true;feather.Transparency=mountId==DynastyCatalog.OwnerMount.Id and 1 or 0;weld(body,feather)
         end
         if mountId==DynastyCatalog.OwnerMount.Id then
             local halo=makePart(model,"SovereignCrown",Vector3.new(0.18,0.18,2.3),head.CFrame*CFrame.new(0,1.5,0)*CFrame.Angles(math.rad(90),0,0),Color3.fromRGB(255,220,115),Enum.Material.Neon)
@@ -211,7 +213,7 @@ MountAction.OnServerEvent:Connect(function(player,action,id)
             local folder=model:FindFirstChild("MountWings")
             if folder then for _,wing in ipairs(folder:GetChildren()) do if wing:IsA("BasePart") then wing.Transparency=on and 0 or 1 end end end
             model:SetAttribute("EclipseMountVertical",0)
-            Notice:FireClient(player,on and "Asas da montaria abertas." or "Asas da montaria recolhidas.")
+            MountNotice:FireClient(player,on and "Asas da montaria abertas." or "Asas da montaria recolhidas.")
         elseif typeof(id)=="number" then model:SetAttribute("EclipseMountVertical",math.clamp(id,-1,1)) end
     end
 end)
