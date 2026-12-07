@@ -549,12 +549,12 @@ task.spawn(function()
                 local daily=Random.new(dayIndex+game.PlaceId)
                 local ticket=daily:NextInteger(1,1000000)
                 local eventId=nil
-                if ticket<=150000 then eventId="GoldRush"
-                elseif ticket<=300000 then eventId="DoubleXP"
-                elseif ticket<=400000 then eventId="MeteorShower"
-                elseif ticket<=450000 then eventId="BloodMoon"
-                elseif ticket<=460000 then eventId="CherryFestival"
-                elseif ticket<=460010 then eventId="NightOfDead" end
+                if ticket<=300000 then eventId="GoldRush"
+                elseif ticket<=600000 then eventId="DoubleXP"
+                elseif ticket<=700000 then eventId="MeteorShower"
+                elseif ticket<=750000 then eventId="BloodMoon"
+                elseif ticket<=760000 then eventId="CherryFestival"
+                elseif ticket<=760010 then eventId="NightOfDead" end
                 if eventId then
                     broadcast("O novo dia do mundo começou. Um evento foi atraído pelo destino...")
                     startEvent(eventId,900)
