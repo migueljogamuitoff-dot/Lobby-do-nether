@@ -21,6 +21,7 @@ local function defaults()
     return out
 end
 local kingdoms=defaults()
+local kingdomDirty=false
 local function load()
     local ok,raw=pcall(function() return store:GetAsync("world") end)
     if ok and typeof(raw)=="table" then
@@ -34,7 +35,7 @@ end
 local function save()
     local snapshot=kingdoms
     local ok,err=pcall(function() store:SetAsync("world",snapshot) end)
-    if not ok then warn("[ECLIPSE] Kingdom save failed: "..tostring(err)) end
+    if not ok then warn("[ECLIPSE] Kingdom save failed: "..tostring(err)) else kingdomDirty=false end
 end
 -- Load the realm registry before processing the first joining player.
 load()
@@ -167,7 +168,7 @@ task.spawn(function()
                 state.War=nil;changed=true
             end
         end
-        if changed then save() end
+        if changed or kingdomDirty then save() end
     end
 end)
 local function getTax(player:Player)
@@ -178,6 +179,7 @@ local function collectTax(player:Player,amount:number)
     local id=getKingdom(player);amount=math.max(0,math.floor(amount))
     if not id or amount<=0 then return end
     kingdoms[id].Treasury=math.min(999999999,(kingdoms[id].Treasury or 0)+amount)
+    kingdomDirty=true
 end
 _G.EclipseKingdomAPI={GetRole=role,GetKingdom=getKingdom,GetTax=getTax,CollectTax=collectTax,AddWarScore=function(player:Player,kills:number)
     local id=getKingdom(player);if not id then return end
@@ -186,6 +188,7 @@ _G.EclipseKingdomAPI={GetRole=role,GetKingdom=getKingdom,GetTax=getTax,CollectTa
         if war and (id==war.Attacker or id==war.Target) then
             local key=id==war.Attacker and "AttackerScore" or "DefenderScore"
             war[key]=(war[key] or 0)+math.max(0,kills)
+            kingdomDirty=true
         end
     end
 end}
