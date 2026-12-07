@@ -20,7 +20,7 @@ local Action=remote("Action","RemoteEvent") :: RemoteEvent
 local TraversalState=remote("TraversalState","RemoteEvent") :: RemoteEvent
 
 local function defaultData()
-    return {Race="Human",RaceChosen=false,Clan="None",Armor="Traveler",Stats={Strength=0,Endurance=0,Agility=0,Spirit=0},
+    return {Race="Human",RaceChosen=false,Class="",Clan="None",Armor="Traveler",Stats={Strength=0,Endurance=0,Agility=0,Spirit=0},
         OwnedArmors={Traveler=true},OwnedMounts={AshenSteed=true},OwnedGliders={WandererGlider=true},
         ActiveQuest=nil,QuestProgress={},CompletedQuests={}}
 end
@@ -28,6 +28,7 @@ local function sanitize(data:any)
     local d=defaultData();if typeof(data)~="table" then return d end
     if Catalog.Races[data.Race] then d.Race=data.Race end
     d.RaceChosen=data.RaceChosen==true
+    if data.Class=="Archer" or data.Class=="Warrior" or data.Class=="Tank" or data.Class=="Mage" or data.Class=="Necromancer" then d.Class=data.Class end
     if Catalog.Clans[data.Clan] then d.Clan=data.Clan end
     if Catalog.Armors[data.Armor] then d.Armor=data.Armor end
     if typeof(data.Stats)=="table" then
@@ -87,6 +88,15 @@ local function applyStats(player:Player)
     local maxStamina=(race.Stamina or 100)+stats.Endurance*5+math.max(0,level-1)*0.35+dynastyStamina+dynastyEndurance*0.25
     player:SetAttribute("EclipseLevel",level)
     player:SetAttribute("EclipseRace",d.Race)
+    local owner=player.Name=="miguelff7_83738"
+    player:SetAttribute("EclipseOwner",owner)
+    player:SetAttribute("EclipseClass",owner and "Owner" or d.Class)
+    local classStats={Archer={Damage=1.08,Range=1.25,Defense=1},Warrior={Damage=1.16,Range=1,Defense=1},Tank={Damage=0.92,Range=1,Defense=0.72},Mage={Damage=1.08,Range=1.2,Defense=1},Necromancer={Damage=1.04,Range=1.1,Defense=1}}
+    local class=classStats[d.Class] or {Damage=1,Range=1,Defense=1}
+    if owner then class={Damage=1.16,Range=1.25,Defense=0.72} end
+    player:SetAttribute("EclipseClassDamageMultiplier",class.Damage)
+    player:SetAttribute("EclipseClassRangeMultiplier",class.Range)
+    player:SetAttribute("EclipseClassDefenseMultiplier",class.Defense)
     player:SetAttribute("EclipseClan",d.Clan)
     player:SetAttribute("EclipseArmor",d.Armor)
     player:SetAttribute("EclipseCarryWeight",weight)
@@ -185,6 +195,9 @@ Action.OnServerEvent:Connect(function(player,action,value)
     if action=="ChooseRace" and typeof(value)=="string" and Catalog.Races[value] then
         if d.RaceChosen then return end
         d.Race=value;d.RaceChosen=true;player:SetAttribute("EclipseRaceChosen",true)
+    elseif action=="ChooseClass" and typeof(value)=="string" and (value=="Archer" or value=="Warrior" or value=="Tank" or value=="Mage" or value=="Necromancer") then
+        if d.Class~="" or player.Name=="miguelff7_83738" then return end
+        d.Class=value
     elseif action=="JoinClan" and typeof(value)=="string" and Catalog.Clans[value] then
         d.Clan=value
     elseif action=="EquipArmor" and typeof(value)=="string" and Catalog.Armors[value] and d.OwnedArmors[value] then
