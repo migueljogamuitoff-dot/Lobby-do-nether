@@ -195,7 +195,12 @@ action.OnServerEvent:Connect(function(p:Player,move:any,spell:any)
   char:SetAttribute("EclipseShieldRaised",false);char:SetAttribute("EclipseBlocking",false);setShieldVisual(char,false);feedback:FireClient(p,"Shield",false);return
  elseif move=="ThrowSword" then
   if not allowed(p,{"Warrior"}) then return end
-  local tool;for _,v in ipairs(char:GetChildren()) do if v:IsA("Tool") and v:GetAttribute("EclipseWeapon")==true then tool=v;break end end
+  local tool;for _,v in ipairs(char:GetChildren()) do
+   if v:IsA("Tool") and v:GetAttribute("EclipseWeapon")==true then
+    local archetype=v:GetAttribute("WeaponArchetype")
+    if archetype=="LightSword" or archetype=="HeavySword" or archetype=="DualBlades" then tool=v;break end
+   end
+  end
   if not tool then feedback:FireClient(p,"NeedWeapon");return end
   if not ready(p,"ThrowSword",8) then return end
   projectile(p,"Sword",58,105,90,"Steel");feedback:FireClient(p,"Ability","Arremesso de Espada")
