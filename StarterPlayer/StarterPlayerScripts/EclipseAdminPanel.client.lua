@@ -78,7 +78,7 @@ heading("EVENTOS DO MUNDO")
 local eventDuration=input(scroll,"Duração em segundos","900")
 local list={
     {"Noite dos Mortos","NightOfDead"},{"Festival Cherry","CherryFestival"},{"Lua de Sangue","BloodMoon"},
-    {"Chuva de Meteoros","MeteorShower"},{"Corrida do Ouro","GoldRush"},{"XP em Dobro","DoubleXP"},{"Invasão Dracônica","DragonInvasion"},
+    {"Chuva de Meteoros","MeteorShower"},{"Corrida do Ouro","GoldRush"},{"XP em Dobro","DoubleXP"},{"Invasão Dracônica","DragonInvasion"},{"Festival de Natal","ChristmasFestival"},
 }
 for _,entry in ipairs(list) do
     button(scroll,"INICIAR • "..entry[1],function()
