@@ -63,11 +63,11 @@ C.Bosses={
     {Id="Santa",Name="Papai Noel, Guardião do Polo Norte",Title="O Guardião do Último Presente",Material="SantaStar",MaterialMin=2,MaterialMax=4,Health=1450000,Damage=680,Speed=19,XP=65000,Color=Color3.fromRGB(145,38,48),Kind="Santa"},
 }
 C.Tags={
-    SnowGuardian={Name="GUARDIÃO DA NEVASCA",Rarity="Raro",Description="Derrote o Guardião do Boneco de Neve."},
-    KrampusHunter={Name="CAÇADOR DE KRAMPUS",Rarity="Épico",Description="Derrote Krampus."},
-    Toymaster={Name="GENERAL DOS BRINQUEDOS",Rarity="Épico",Description="Derrote o General Quebra-Nozes."},
-    ChristmasSpirit={Name="ESPÍRITO NATALINO",Rarity="ULTRASSECRETO",Description="Título ultra raro do Papai Noel.",ChanceDenominator=100000000},
-    SantaBlessed={Name="PAPAI NOEL",Rarity="ULTRASSECRETO",Description="A bênção máxima do Guardião do Polo Norte.",ChanceDenominator=100000000},
+    SnowGuardian={Name="GUARDIÃO DA NEVASCA",Rarity="Raro",Description="Derrote o Guardião do Boneco de Neve.",Item="SnowGuardianTitle",Chance=0.18},
+    KrampusHunter={Name="CAÇADOR DE KRAMPUS",Rarity="Épico",Description="Derrote Krampus.",Item="KrampusHunterTitle",Chance=0.15},
+    Toymaster={Name="GENERAL DOS BRINQUEDOS",Rarity="Épico",Description="Derrote o General Quebra-Nozes.",Item="ToymasterTitle",Chance=0.15},
+    ChristmasSpirit={Name="ESPÍRITO NATALINO",Rarity="ARCONTE",Description="Título ultra raro do Papai Noel.",Item="ChristmasSpiritTitle",Chance=0.00000001,ChancePercent=0.000001},
+    SantaBlessed={Name="PAPAI NOEL",Rarity="ARCONTE",Description="A bênção máxima do Guardião do Polo Norte.",Item="SantaSupremeTitle",Chance=0.00000001,ChancePercent=0.000001},
 }
 
 C.SantaDrops={
