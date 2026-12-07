@@ -96,7 +96,7 @@ local function applyStats(player:Player)
     if owner then class={Damage=1.16,AbilityDamage=1.16,Range=1.25,Defense=0.72} end
     if d.Class=="Assassin" then class={Damage=1.10,AbilityDamage=1.05,Range=1,Defense=1.05} end
     player:SetAttribute("EclipseClassDamageMultiplier",class.Damage)
-    player:SetAttribute("EclipseClassAbilityDamageMultiplier",class.AbilityDamage)
+    player:SetAttribute("EclipseClassAbilityDamageMultiplier",class.AbilityDamage*(1+math.clamp(stats.Intelligence,0,100)*0.003))
     player:SetAttribute("EclipseClassRangeMultiplier",class.Range)
     player:SetAttribute("EclipseClassDefenseMultiplier",class.Defense)
     player:SetAttribute("EclipseLuck",stats.Luck)
@@ -138,7 +138,7 @@ local function applyStats(player:Player)
         char:SetAttribute("EclipseDefense",armor.Defense+stats.Endurance*0.5+dynastyEndurance*0.25)
         local hum=char:FindFirstChildOfClass("Humanoid")
         if hum then
-            hum.MaxHealth=(race.Health or 100)+stats.Endurance*8+math.max(0,level-1)*2+passive.MaxHealth+dynastyHealth+dynastyEndurance*2
+            hum.MaxHealth=(race.Health or 100)+stats.Endurance*8+stats.Vitality*9+math.max(0,level-1)*2+passive.MaxHealth+dynastyHealth+dynastyEndurance*2
             hum.Health=math.min(hum.Health,hum.MaxHealth)
         end
     end
@@ -242,7 +242,7 @@ task.spawn(function()
             local d=profiles[player.UserId];local t=traversal[player.UserId]
             if d then
                 local race=Catalog.Races[d.Race];local armor=Catalog.Armors[d.Armor]
-                local max=(race.Stamina or 100)+d.Stats.Endurance*5+math.max(0,(player:GetAttribute("EclipseLevel") or 1)-1)*0.35+(player:GetAttribute("EclipseClanStaminaBonus") or 0)*100
+                local max=(race.Stamina or 100)+d.Stats.Endurance*5+d.Stats.Stamina*7+math.max(0,(player:GetAttribute("EclipseLevel") or 1)-1)*0.35+(player:GetAttribute("EclipseClanStaminaBonus") or 0)*100
                 local stamina=player:GetAttribute("EclipseStamina") or max
                 local weight=player:GetAttribute("EclipseCarryWeight") or armor.Weight
                 local state=t or {Sprint=false,Climb=false,Glide=false}
