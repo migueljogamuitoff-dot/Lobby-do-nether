@@ -138,6 +138,9 @@ local function bossAreaAttack()
             local ph=char and char:FindFirstChildOfClass("Humanoid")
             if pr and ph and (pr.Position-center).Magnitude<24 then
                 local damage=phase==3 and 520 or phase==2 and 380 or 250
+                if char:GetAttribute("EclipseBlocking")==true then damage*=char:GetAttribute("EclipseShieldRaised")==true and 0.12 or 0.32 end
+                damage*=math.clamp(p:GetAttribute("EclipseClassDefenseMultiplier") or 1,0.35,1.5)
+                damage*=1-math.clamp((char:GetAttribute("EclipseDefense") or 0)/85,0,0.48)
                 ph:TakeDamage(damage)
             end
         end
