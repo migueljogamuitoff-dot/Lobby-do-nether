@@ -365,7 +365,6 @@ local function spawnBoss(parent:Instance,definition:any,position:Vector3)
         if not killer then return end
         local inventory=getInventory(killer)
         if inventory and inventory.AddItem then
-            inventory.AddItem(killer,definition.Material,rng:NextInteger(definition.MaterialMin,definition.MaterialMax))
             inventory.AddItem(killer,"Gingerbread",rng:NextInteger(12,35))
             if rng:NextNumber()<0.55 then inventory.AddItem(killer,"SnowflakeCoin",1) end
             if rng:NextNumber()<0.035 then inventory.AddItem(killer,"CandyCane",1) end
@@ -456,6 +455,16 @@ local function makeWinterTree(parent:Instance,position:Vector3,scale:number?)
 end
 local function applySeasonDecor()
     if seasonFolder and seasonFolder.Parent then return end
+    local generatedReady=Workspace:WaitForChild("EclipseGeneratedWorld",120)
+    if generatedReady then
+        local started=os.clock()
+        while generatedReady.Parent and generatedReady:GetAttribute("WorldReady")~=true and os.clock()-started<120 do task.wait(0.2) end
+    end
+    local citiesReady=Workspace:WaitForChild("EclipseCivilizations",120)
+    if citiesReady then
+        local started=os.clock()
+        while citiesReady.Parent and citiesReady:GetAttribute("CivilizationsReady")~=true and os.clock()-started<120 do task.wait(0.2) end
+    end
     seasonFolder=Instance.new("Folder");seasonFolder.Name="EclipseChristmasDecor";seasonFolder.Parent=Workspace
     local center=capitalPosition()
     makeWinterTree(seasonFolder,center+Vector3.new(0,0,4),1.5)
@@ -499,14 +508,15 @@ local function applySeasonDecor()
         gift.Color=Color3.fromRGB(176,39,52);gift.Parent=seasonFolder
     end
     local cities=Workspace:FindFirstChild("EclipseCivilizations")
-    if cities then
-        for _,descendant in ipairs(cities:GetDescendants()) do
-            if descendant:IsA("BasePart") and (descendant.Name:find("Roof") or descendant.Name:find("_Roof")) then
+    local function decorateCityParts(source:Instance?)
+        if not source then return end
+        for _,descendant in ipairs(source:GetDescendants()) do
+            if descendant:IsA("BasePart") and descendant.Name:find("Roof") then
                 local cap=Instance.new("Part");cap.Name="ChristmasSnowCap";cap.Size=Vector3.new(descendant.Size.X+0.5,0.45,descendant.Size.Z+0.5)
                 cap.CFrame=descendant.CFrame*CFrame.new(0,descendant.Size.Y/2+0.24,0)
                 cap.Anchored=true;cap.CanCollide=false;cap.Material=Enum.Material.Snow
                 cap.Color=Color3.fromRGB(228,241,249);cap.Transparency=0.22;cap.Parent=seasonFolder
-            elseif descendant:IsA("BasePart") and descendant.Name=="TreeCanopy" then
+            elseif descendant:IsA("BasePart") and (descendant.Name=="TreeCanopy" or descendant.Name=="Crown") then
                 local position=descendant.Position
                 for i=1,4 do
                     local ornament=Instance.new("Part");ornament.Name="TownTreeOrnament";ornament.Shape=Enum.PartType.Ball
@@ -516,6 +526,13 @@ local function applySeasonDecor()
                 end
             end
         end
+    end
+    decorateCityParts(cities)
+    decorateCityParts(generated)
+    -- Three decorated pines mark the small villages between the capital cities.
+    for i=1,3 do
+        local position=ground(Vector3.new((i-2)*48,8,40))
+        makeWinterTree(seasonFolder,position+Vector3.new(0,0,10),0.8)
     end
 end
 local function setChristmasAtmosphere(on:boolean)
@@ -581,10 +598,7 @@ local function stopEvent()
     State:FireAllClients({Active=false,Name="Festival de Natal",NextEventAt=(math.floor(os.time()/Christmas.EventInterval)+1)*Christmas.EventInterval})
 end
 EventControl.Event:Connect(function(action:string,id:string,duration:number)
-    if id~=Christmas.EventId then
-        if action=="Stop" and active then stopEvent() end
-        return
-    end
+    if id~=Christmas.EventId then return end
     if action=="Start" then startEvent(math.clamp(tonumber(duration) or Christmas.EventDuration,60,7200))
     elseif action=="Stop" then stopEvent() end
 end)
