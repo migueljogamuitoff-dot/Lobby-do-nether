@@ -7,7 +7,7 @@ local RunService=game:GetService("RunService")
 local Workspace=game:GetService("Workspace")
 local player=Players.LocalPlayer
 local gui=Instance.new("ScreenGui");gui.Name="EclipseChristmasSnow";gui.ResetOnSpawn=false
-gui.IgnoreGuiInset=true;gui.DisplayOrder=2;gui.Parent=player:WaitForChild("PlayerGui")
+gui.IgnoreGuiInset=true;gui.DisplayOrder=2;gui.Enabled=false;gui.Parent=player:WaitForChild("PlayerGui")
 local flakes={}
 local active=false
 local function randomize(flake:TextLabel,initial:boolean)
