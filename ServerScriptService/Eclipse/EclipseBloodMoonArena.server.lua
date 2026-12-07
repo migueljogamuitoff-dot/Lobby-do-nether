@@ -73,7 +73,7 @@ desc.LeftLegColor=Color3.fromRGB(35,30,43);desc.RightLegColor=Color3.fromRGB(35,
 desc.BodyTypeScale=0.45;desc.ProportionScale=0.35
 local ok,boss=pcall(function() return Players:CreateHumanoidModelFromDescriptionAsync(desc,Enum.HumanoidRigType.R15) end)
 if not ok or not boss or not boss:IsA("Model") then warn("[ECLIPSE] Could not build Blood Moon boss.");return end
-boss.Name="Kael • O Último Juramento";boss.Parent=arena;boss:PivotTo(CFrame.new(0,6,5))
+boss.Name="Kael • O Último Juramento";boss.Parent=arena;CollectionService:AddTag(boss,"EclipseVFX");boss:PivotTo(CFrame.new(0,6,5))
 boss:SetAttribute("MonsterId","RuinKnight");boss:SetAttribute("MaxHealth",1850000)
 boss:SetAttribute("Damage",950);boss:SetAttribute("Speed",19);boss:SetAttribute("XPReward",75000)
 boss:SetAttribute("AttackDelay",1.35);boss:SetAttribute("EclipseBloodMoonBoss",true)
