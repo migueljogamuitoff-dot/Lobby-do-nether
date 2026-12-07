@@ -102,14 +102,14 @@ cosmetics["CosNoelHalo"]={Id="CosNoelHalo",Name="Aurora Natalina",Family="Christ
 cosmetics["CosNoelCapuz"]={Id="CosNoelCapuz",Name="Capuz de Neve",Family="Christmas",Shape="Ball",Rarity="Mythic",Color=Color3.fromRGB(235,245,255),Seasonal=true}
 cosmetics["CosNoelEstrela"]={Id="CosNoelEstrela",Name="Estrela do Polo Norte",Family="Christmas",Shape="Ball",Rarity="Mythic",Color=Color3.fromRGB(255,215,95),Seasonal=true}
 local pets={
-    AshWolfPet={Id="AshWolfPet",Name="Mini Lobo das Cinzas",MonsterId="AshWolf",Chance=0.0008,Tier=1,Seasonal=false}
-    HollowStalkerPet={Id="HollowStalkerPet",Name="Mini Perseguidor Oco",MonsterId="HollowStalker",Chance=0.0005,Tier=2,Seasonal=false}
-    RuinKnightPet={Id="RuinKnightPet",Name="Mini Cavaleiro da Ruína",MonsterId="RuinKnight",Chance=0.00001,Tier=3,Seasonal=false}
-    AshenWardenPet={Id="AshenWardenPet",Name="Mini Sentinela das Cinzas",MonsterId="AshenWarden",Chance=0.00001,Tier=4,Seasonal=false}
-    DeathKnightPet={Id="DeathKnightPet",Name="Mini Cavaleiro Sem Cabeça",MonsterId="DeathKnight",Chance=0.00001,Tier=5,Seasonal=false}
-    SnowGolemPet={Id="SnowGolemPet",Name="Mini Guardião da Neve",MonsterId="SnowGolem",Chance=0.00001,Tier=4,Seasonal=true}
-    KrampusPet={Id="KrampusPet",Name="Mini Krampus",MonsterId="Krampus",Chance=0.00001,Tier=5,Seasonal=true}
-    ToyGeneralPet={Id="ToyGeneralPet",Name="Mini General dos Brinquedos",MonsterId="Nutcracker",Chance=0.00001,Tier=4,Seasonal=true}
+    AshWolfPet={Id="AshWolfPet",Name="Mini Lobo das Cinzas",MonsterId="AshWolf",Chance=0.0008,Tier=1,Seasonal=false},
+    HollowStalkerPet={Id="HollowStalkerPet",Name="Mini Perseguidor Oco",MonsterId="HollowStalker",Chance=0.0005,Tier=2,Seasonal=false},
+    RuinKnightPet={Id="RuinKnightPet",Name="Mini Cavaleiro da Ruína",MonsterId="RuinKnight",Chance=0.00001,Tier=3,Seasonal=false},
+    AshenWardenPet={Id="AshenWardenPet",Name="Mini Sentinela das Cinzas",MonsterId="AshenWarden",Chance=0.00001,Tier=4,Seasonal=false},
+    DeathKnightPet={Id="DeathKnightPet",Name="Mini Cavaleiro Sem Cabeça",MonsterId="DeathKnight",Chance=0.00001,Tier=5,Seasonal=false},
+    SnowGolemPet={Id="SnowGolemPet",Name="Mini Guardião da Neve",MonsterId="SnowGolem",Chance=0.00001,Tier=4,Seasonal=true},
+    KrampusPet={Id="KrampusPet",Name="Mini Krampus",MonsterId="Krampus",Chance=0.00001,Tier=5,Seasonal=true},
+    ToyGeneralPet={Id="ToyGeneralPet",Name="Mini General dos Brinquedos",MonsterId="Nutcracker",Chance=0.00001,Tier=4,Seasonal=true},
     SantaPet={Id="SantaPet",Name="Mini Papai Noel",MonsterId="Santa",Chance=0.00001,Tier=5,Seasonal=true}
 }
 return {Cosmetics=cosmetics,Pets=pets}
