@@ -28,6 +28,7 @@ local function publish(p:Player)
  local d=dataByUser[p.UserId];if not d then return end
  p:SetAttribute("EclipseSouls",d.Souls)
  p:SetAttribute("EclipseEquippedShadow",d.Equipped)
+ p:SetAttribute("EclipseShadowTier",d.Equipped=="AshenWarden" or d.Equipped=="DeathKnight" or d.Equipped=="Santa" and 5 or d.Equipped=="RuinKnight" and 3 or d.Equipped=="HollowStalker" and 2 or 1)
  Feedback:FireClient(p,"Data",d)
 end
 local function ensure(p:Player)
