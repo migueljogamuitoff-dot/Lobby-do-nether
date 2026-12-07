@@ -339,7 +339,7 @@ Cada classe começa com equipamento básico, não uma arma final:
 - Necromante: Grimório de Almas.
 - Assassino: Adagas de Treino.
 
-Armas melhores continuam sendo obtidas e equipadas pelo inventário. A especialização dá bônus quando o jogador usa o tipo de arma da classe; não transforma o equipamento inicial em item obrigatório.
+Armas melhores continuam sendo obtidas e equipadas pelo inventário. O Mercador Secreto vende melhorias de classe como Arco de Caçador, Arco Longo Real, Arco de Osso Dracônico, Adagas Presa Noturna, Adagas Abissais, Cajado Astral e Grimório do Vazio. A especialização dá bônus quando o jogador usa o tipo de arma da classe; não transforma o equipamento inicial em item obrigatório.
 
 ### Especialidades e habilidades
 - **Arqueiro:** disparo de flecha, alcance ampliado e bônus de dano com arco.
