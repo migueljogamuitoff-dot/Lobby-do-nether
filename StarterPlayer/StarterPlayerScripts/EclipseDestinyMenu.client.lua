@@ -95,6 +95,9 @@ local function findEntry(category:string,id:string)
         for _,entry in ipairs(entries) do if entry.Id==id then return entry,tier end end
     end
     if category=="Mounts" and Rarity.EventMounts and Rarity.EventMounts[id] then return Rarity.EventMounts[id],Rarity.EventMounts[id].Rarity end
+    local privateKey=category=="Clans" and "Clan" or category=="Families" and "Family" or category=="Religions" and "Religion"
+    local private=privateKey and Rarity.OwnerOnly and Rarity.OwnerOnly[privateKey]
+    if private and private.Id==id then return private,private.Rarity end
     return nil,nil
 end
 local function rarityText(tier:string?)
