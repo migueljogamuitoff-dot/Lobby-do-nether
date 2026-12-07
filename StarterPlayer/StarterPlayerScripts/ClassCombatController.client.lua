@@ -8,14 +8,14 @@ local folder=ReplicatedStorage:WaitForChild("EclipseClassCombat")
 local action=folder:WaitForChild("Action") :: RemoteEvent
 local feedback=folder:WaitForChild("Feedback") :: RemoteEvent
 local gui=Instance.new("ScreenGui");gui.Name="EclipseClassCombatHUD";gui.ResetOnSpawn=false;gui.DisplayOrder=36;gui.Parent=player:WaitForChild("PlayerGui")
-local frame=Instance.new("Frame");frame.Name="ClassAbilities";frame.Size=UDim2.fromOffset(154,250);frame.Position=UDim2.new(0,12,0.28,0);frame.BackgroundColor3=Color3.fromRGB(19,16,31);frame.BackgroundTransparency=0.12;frame.Parent=gui
+local frame=Instance.new("Frame");frame.Name="ClassAbilities";frame.Size=UDim2.fromOffset(154,250);frame.Position=UDim2.new(0,12,0.22,0);frame.BackgroundColor3=Color3.fromRGB(19,16,31);frame.BackgroundTransparency=0.12;frame.Parent=gui
 local round=Instance.new("UICorner");round.CornerRadius=UDim.new(0,13);round.Parent=frame
-local pad=Instance.new("UIPadding");pad.PaddingTop=UDim.new(0,8);pad.PaddingLeft=UDim.new(0,8);pad.PaddingRight=UDim.new(0,8);pad.Parent=frame
-local layout=Instance.new("UIListLayout");layout.Padding=UDim.new(0,6);layout.SortOrder=Enum.SortOrder.LayoutOrder;layout.Parent=frame
-local title=Instance.new("TextLabel");title.Size=UDim2.new(1,0,0,22);title.BackgroundTransparency=1;title.Text="HABILIDADES";title.TextColor3=Color3.fromRGB(222,194,255);title.Font=Enum.Font.GothamBlack;title.TextSize=11;title.LayoutOrder=0;title.Parent=frame
+local pad=Instance.new("UIPadding");pad.PaddingTop=UDim.new(0,6);pad.PaddingLeft=UDim.new(0,8);pad.PaddingRight=UDim.new(0,8);pad.Parent=frame
+local layout=Instance.new("UIListLayout");layout.Padding=UDim.new(0,4);layout.SortOrder=Enum.SortOrder.LayoutOrder;layout.Parent=frame
+local title=Instance.new("TextLabel");title.Size=UDim2.new(1,0,0,20);title.BackgroundTransparency=1;title.Text="HABILIDADES";title.TextColor3=Color3.fromRGB(222,194,255);title.Font=Enum.Font.GothamBlack;title.TextSize=11;title.LayoutOrder=0;title.Parent=frame
 local buttons:{[string]:TextButton}={}
 local function make(name:string,text:string,order:number,callback:()->(),hold:boolean?)
- local b=Instance.new("TextButton");b.Name=name;b.Size=UDim2.new(1,0,0,36);b.LayoutOrder=order;b.BackgroundColor3=Color3.fromRGB(62,45,86);b.Text=text;b.TextColor3=Color3.new(1,1,1);b.Font=Enum.Font.GothamBold;b.TextSize=11;b.Parent=frame
+ local b=Instance.new("TextButton");b.Name=name;b.Size=UDim2.new(1,0,0,31);b.LayoutOrder=order;b.BackgroundColor3=Color3.fromRGB(62,45,86);b.Text=text;b.TextColor3=Color3.new(1,1,1);b.Font=Enum.Font.GothamBold;b.TextSize=11;b.Parent=frame
  local c=Instance.new("UICorner");c.CornerRadius=UDim.new(0,8);c.Parent=b
  if hold then
   b.InputBegan:Connect(function(input) if input.UserInputType==Enum.UserInputType.Touch or input.UserInputType==Enum.UserInputType.MouseButton1 then callback() end end)
@@ -41,7 +41,7 @@ local function refresh()
  frame.Visible=class~=""
  local count=1
  for _,b in ipairs(frame:GetChildren()) do if b:IsA("TextButton") and b.Visible then count+=1 end end
- frame.Size=UDim2.fromOffset(154,38+count*42)
+ frame.Size=UDim2.fromOffset(154,30+count*36)
 end
 for _,attribute in ipairs({"EclipseClass","EclipseOwner"}) do player:GetAttributeChangedSignal(attribute):Connect(refresh) end
 refresh()
