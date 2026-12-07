@@ -8,8 +8,8 @@ local getData=folder:WaitForChild("GetData") :: RemoteFunction
 local action=folder:WaitForChild("Action") :: RemoteEvent
 local feedback=folder:WaitForChild("Feedback") :: RemoteEvent
 local data=getData:InvokeServer()
-local names={AshWolf="Lobo das Cinzas",HollowStalker="Perseguidor Oco",RuinKnight="Cavaleiro da Ruína",AshenWarden="Sentinela das Cinzas",DeathKnight="Cavaleiro Sem Cabeça",Krampus="Krampus",Santa="Papai Noel",Nutcracker="General Quebra-Nozes"}
-local prices={AshWolf=0,HollowStalker=45,RuinKnight=120,AshenWarden=350,DeathKnight=500,Krampus=600,Santa=800,Nutcracker=650}
+local names={AshWolf="Lobo das Cinzas",HollowStalker="Perseguidor Oco",RuinKnight="Cavaleiro da Ruína",AshenWarden="Sentinela das Cinzas",SnowGolem="Guardião do Boneco de Neve",DeathKnight="Cavaleiro Sem Cabeça",Krampus="Krampus",Santa="Papai Noel",Nutcracker="General Quebra-Nozes"}
+local prices={AshWolf=0,HollowStalker=45,RuinKnight=120,AshenWarden=350,SnowGolem=400,DeathKnight=500,Krampus=600,Santa=800,Nutcracker=650}
 local gui=Instance.new("ScreenGui");gui.Name="EclipseNecromancerMenu";gui.ResetOnSpawn=false;gui.DisplayOrder=27;gui.Parent=player:WaitForChild("PlayerGui")
 local open=Instance.new("TextButton");open.Size=UDim2.fromOffset(100,38);open.Position=UDim2.new(0,14,1,-204);open.Text="☠ ALMAS";open.Font=Enum.Font.GothamBold;open.TextSize=12;open.TextColor3=Color3.new(1,1,1);open.BackgroundColor3=Color3.fromRGB(48,37,65);open.Parent=gui
 local oc=Instance.new("UICorner");oc.CornerRadius=UDim.new(0,10);oc.Parent=open
@@ -38,7 +38,7 @@ end
 local function render()
  for _,child in ipairs(scroll:GetChildren()) do if child~=layout then child:Destroy() end end
  title.Text="COLEÇÃO DE SOMBRAS  •  "..tostring(data.Souls or 0).." ALMAS"
- local order={"AshWolf","HollowStalker","RuinKnight","AshenWarden","DeathKnight","Nutcracker","Krampus","Santa"}
+ local order={"AshWolf","HollowStalker","RuinKnight","AshenWarden","SnowGolem","DeathKnight","Nutcracker","Krampus","Santa"}
  for _,id in ipairs(order) do row(id) end
 end
 local function refreshVisibility()
