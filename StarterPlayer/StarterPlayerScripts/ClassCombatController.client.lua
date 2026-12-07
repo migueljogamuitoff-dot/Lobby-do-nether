@@ -47,7 +47,7 @@ for _,attribute in ipairs({"EclipseClass","EclipseOwner"}) do player:GetAttribut
 refresh()
 UserInputService.InputBegan:Connect(function(input,processed)
  if processed then return end
- if input.KeyCode==Enum.KeyCode.F then action:FireServer("ParryStart")
+ if input.KeyCode==Enum.KeyCode.E then action:FireServer("ParryStart")
  elseif input.KeyCode==Enum.KeyCode.G then action:FireServer("ShieldStart")
  elseif input.KeyCode==Enum.KeyCode.T then action:FireServer("ThrowSword")
  elseif input.KeyCode==Enum.KeyCode.B then action:FireServer("ShootArrow")
