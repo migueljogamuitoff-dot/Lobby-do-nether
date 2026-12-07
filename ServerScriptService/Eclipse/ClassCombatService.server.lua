@@ -33,11 +33,22 @@ local function hit(p:Player,m:Model,damage:number,element:string?)
  local hum=m:FindFirstChildOfClass("Humanoid");local root=m:FindFirstChild("HumanoidRootPart")
  if not enemy(m) or not hum or not root or hum.Health<=0 then return end
  m:SetAttribute("LastDamagerUserId",p.UserId)
- hum:TakeDamage(damage*(p:GetAttribute("EclipseClassDamageMultiplier") or 1))
- if element then m:SetAttribute("EclipseElement",element) end
+ local final=damage*(p:GetAttribute("EclipseClassDamageMultiplier") or 1)
+ hum:TakeDamage(final)
+ if element then
+  m:SetAttribute("EclipseElement",element)
+  if element=="Fire" and m:GetAttribute("EclipseClassBurning")~=true then
+   m:SetAttribute("EclipseClassBurning",true)
+   task.spawn(function()
+    for _=1,3 do task.wait(1);if not m.Parent or hum.Health<=0 then break end;m:SetAttribute("LastDamagerUserId",p.UserId);hum:TakeDamage(final*0.07) end
+    if m.Parent then m:SetAttribute("EclipseClassBurning",false) end
+   end)
+  end
+ end
 end
 local function rayDamage(p:Player,origin:Vector3,direction:Vector3,range:number,damage:number,element:string?)
  local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances={p.Character}
+ range*=p:GetAttribute("EclipseClassRangeMultiplier") or 1
  local result=workspace:Raycast(origin,direction.Unit*range,params)
  if result then
   local model=result.Instance:FindFirstAncestorOfClass("Model")
@@ -50,6 +61,7 @@ end
 local function projectile(p:Player,kind:string,damage:number,speed:number,range:number,element:string?)
  local char=p.Character;local root=char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
  if not root then return end
+ range*=p:GetAttribute("EclipseClassRangeMultiplier") or 1
  local start=root.Position+Vector3.new(0,1.4,0)+root.CFrame.LookVector*2
  local part=Instance.new("Part");part.Name="Eclipse"..kind;part.Shape=Enum.PartType.Ball
  part.Size=kind=="Arrow" and Vector3.new(0.25,0.25,2.2) or Vector3.new(1.1,1.1,1.1)
@@ -187,7 +199,9 @@ action.OnServerEvent:Connect(function(p:Player,move:any,spell:any)
   if spell=="Frost" then
    local center=root.Position+root.CFrame.LookVector*15
    local sphere=Instance.new("Part");sphere.Shape=Enum.PartType.Ball;sphere.Size=Vector3.new(18,18,18);sphere.CFrame=CFrame.new(center);sphere.Anchored=true;sphere.CanCollide=false;sphere.Transparency=0.55;sphere.Material=Enum.Material.Neon;sphere.Color=Color3.fromRGB(105,215,255);sphere.Parent=workspace;Debris:AddItem(sphere,0.35)
-   for _,part in ipairs(workspace:GetPartBoundsInRadius(center,9)) do local model=part:FindFirstAncestorOfClass("Model");if model and enemy(model) then hit(p,model,68,"Frost");model:SetAttribute("EclipseFrozenUntil",os.clock()+2) end end
+   local affected={}
+   local radius=9*(p:GetAttribute("EclipseClassRangeMultiplier") or 1)
+   for _,part in ipairs(workspace:GetPartBoundsInRadius(center,radius)) do local model=part:FindFirstAncestorOfClass("Model");if model and enemy(model) and not affected[model] then affected[model]=true;hit(p,model,68,"Frost");model:SetAttribute("EclipseFrozenUntil",os.clock()+2) end end
    feedback:FireClient(p,"Ability","Nova Glacial")
   elseif spell=="Arcane" then
    rayDamage(p,root.Position+Vector3.new(0,1,0),root.CFrame.LookVector,160,55,"Arcane");feedback:FireClient(p,"Ability","Raio Arcano")
