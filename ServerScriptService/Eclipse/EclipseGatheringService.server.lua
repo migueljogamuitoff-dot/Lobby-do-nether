@@ -24,7 +24,7 @@ end
 local rewardTables={
     Tree={{"WoodLog",2,5,100}},
     Ore={{"CopperOre",1,3,60},{"IronOre",1,2,30},{"AshenOre",1,2,10}},
-    Herb={{"HealingHerb",1,2,75},{"Moonpetal",1,2,25}},
+    Herb={{"HealingHerb",1,2,50},{"Moonpetal",1,2,15},{"Carrot",1,3,35}},
     Fishing={{"RiverFish",1,3,65},{"SilverCarp",1,2,25},{"MoonEel",1,1,10}},
     Hunt={{"RawMeat",1,3,55},{"Leather",1,2,35},{"BeastCore",1,1,10}},
 }
