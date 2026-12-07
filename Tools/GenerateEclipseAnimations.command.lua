@@ -32,6 +32,11 @@ local function cf(x,y,z,rx,ry,rz)
 return CFrame.new(x or 0,y or 0,z or 0) * CFrame.Angles(RAD(rx or 0),RAD(ry or 0),RAD(rz or 0))
 end
 local function clamp(v,a,b) return math.max(a,math.min(b,v)) end
+local function fixArmPitch(value)
+    local x,y,z=value:ToOrientation()
+    return CFrame.new(value.Position)*CFrame.Angles(-x,y,z)
+end
+
 local function weaponProfile(name)
 local index=table.find(SETS,name) or 1
 local p = {weight=1, reach=1, asym=0, guard=0, ranged=false, twoHand=false, familyIndex=index, style=((index-1)%7)+1, name=name}
