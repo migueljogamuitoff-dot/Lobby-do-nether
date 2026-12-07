@@ -19,7 +19,12 @@ local function stopDefaultTracks(character:Model,humanoid:Humanoid)
     local animator=humanoid:FindFirstChildOfClass("Animator")
     if animator then
         for _,track in ipairs(animator:GetPlayingAnimationTracks()) do
-            pcall(function() track:Stop(0) end)
+            local animation=track.Animation
+            local name=animation and animation.Name or ""
+            -- Preserve custom ECLIPSE clips that the owning client is replicating.
+            if string.sub(name,1,8)~="Eclipse_" then
+                pcall(function() track:Stop(0) end)
+            end
         end
     end
 end
