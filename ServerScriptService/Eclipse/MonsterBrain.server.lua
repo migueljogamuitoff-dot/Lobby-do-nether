@@ -52,7 +52,7 @@ local function engage(brain:any,target:Player,distance:number)
     local targetRoot=char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
     if not targetHum or not targetRoot then return end
     local now=os.clock();local direction=(targetRoot.Position-brain.Root.Position)
-    if (brain.Model:GetAttribute("EclipseStunnedUntil") or 0)>now then brain.State="Stunned";brain.Humanoid:MoveTo(brain.Root.Position);return end
+    if (brain.Model:GetAttribute("EclipseStunnedUntil") or 0)>now or (brain.Model:GetAttribute("EclipseFrozenUntil") or 0)>now then brain.State="Stunned";brain.Humanoid:MoveTo(brain.Root.Position);return end
     local flat=Vector3.new(direction.X,0,direction.Z)
     if flat.Magnitude>0 then brain.Root.CFrame=CFrame.lookAt(brain.Root.Position,brain.Root.Position+flat.Unit) end
 
