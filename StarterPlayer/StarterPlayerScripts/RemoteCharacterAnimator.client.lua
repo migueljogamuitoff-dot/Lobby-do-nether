@@ -44,7 +44,7 @@ local function bind(player:Player,character:Model)
             RightHip=findMotor(character,"RightHip"),LeftHip=findMotor(character,"LeftHip"),
             RightKnee=findMotor(character,"RightKnee"),LeftKnee=findMotor(character,"LeftKnee"),
         },
-        LastActionAt=0,
+        LastActionAt=0,LastTool=nil,EquipAt=0,EquipKind=nil,
     }
 end
 local function unbind(player:Player)
@@ -77,6 +77,12 @@ RunService.RenderStepped:Connect(function(dt)
         local tool=character:FindFirstChildOfClass("Tool")
         local weaponType=tool and tool:GetAttribute("WeaponType") or "Fists"
         local drawn=tool~=nil
+        local toolIdentity=tool and (tool:GetAttribute("WeaponId") or tool.Name) or nil
+        if toolIdentity~=state.LastTool then
+            state.LastTool=toolIdentity
+            state.EquipAt=t
+            state.EquipKind=toolIdentity and "Equip" or "Unequip"
+        end
         local moving=Vector3.new(root.AssemblyLinearVelocity.X,0,root.AssemblyLinearVelocity.Z).Magnitude>1.2
         local sprinting=player:GetAttribute("EclipseSprinting")==true
         local climbing=player:GetAttribute("EclipseClimbing")==true
@@ -148,6 +154,16 @@ RunService.RenderStepped:Connect(function(dt)
             end
         end
         if authoredPlaying then continue end
+
+        if state.EquipKind and t-state.EquipAt<0.52 then
+            local p=math.clamp((t-state.EquipAt)/0.52,0,1)
+            if state.EquipKind=="Equip" then
+                right*=CFrame.Angles(math.rad(-52*(1-p)),0,math.rad(25*(1-p)))
+                left*=CFrame.Angles(math.rad(-20*(1-p)),0,math.rad(-10*(1-p)))
+            else
+                right*=CFrame.Angles(math.rad(24*p),0,math.rad(-18*p))
+            end
+        end
 
         local action=character:GetAttribute("LastCombatAction")
         local actionAt=character:GetAttribute("LastCombatActionAt") or 0
