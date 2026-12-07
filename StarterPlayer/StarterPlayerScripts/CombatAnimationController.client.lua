@@ -4,6 +4,8 @@ local Players=game:GetService("Players")
 local UserInputService=game:GetService("UserInputService")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local player=Players.LocalPlayer
+local DynastyCombat=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DynastyCombatConfig"))
+local feedback=ReplicatedStorage:WaitForChild("EclipseCombat"):WaitForChild("Feedback") :: RemoteEvent
 local action=ReplicatedStorage:WaitForChild("EclipseCombat"):WaitForChild("Action") :: RemoteEvent
 local function send(name:string,slot:number?)
     action:FireServer(name,slot)
@@ -21,6 +23,88 @@ local function addButton(name:string,text:string,position:UDim2,callback:()->())
     button.Activated:Connect(callback)
     return button
 end
+local styleButtons={}
+local styleCooldowns:{[string]:number}={}
+local styleFrame:Frame?
+local styleToggle:TextButton?
+local styleLabel:TextLabel?
+local function currentStyle()
+    local id=player:GetAttribute("EclipseCombatStyle")
+    if typeof(id)=="string" and id~="" then return DynastyCombat.Get(id) end
+    return nil
+end
+local function buildStyleButtons()
+    local style=currentStyle()
+    if not style then
+        if styleToggle then styleToggle.Visible=false end
+        if styleFrame then styleFrame.Visible=false end
+        return
+    end
+    if not gui then
+        gui=Instance.new("ScreenGui");gui.Name="EclipseCombatTouch";gui.ResetOnSpawn=false;gui.DisplayOrder=35;gui.Parent=player:WaitForChild("PlayerGui")
+    end
+    if not styleToggle then
+        styleToggle=Instance.new("TextButton");styleToggle.Name="RareStyleToggle";styleToggle.Size=UDim2.fromOffset(76,44)
+        styleToggle.Position=UDim2.new(0,14,1,-116);styleToggle.BackgroundColor3=Color3.fromRGB(105,45,70)
+        styleToggle.Text="ESTILO ✦";styleToggle.TextColor3=Color3.new(1,1,1);styleToggle.TextSize=11
+        styleToggle.Font=Enum.Font.GothamBlack;styleToggle.Parent=gui
+        local round=Instance.new("UICorner");round.CornerRadius=UDim.new(0,12);round.Parent=styleToggle
+        styleToggle.Activated:Connect(function() if styleFrame then styleFrame.Visible=not styleFrame.Visible end end)
+    end
+    styleToggle.Visible=UserInputService.TouchEnabled
+    if not styleFrame then
+        styleFrame=Instance.new("Frame");styleFrame.Name="RareStyleSkills";styleFrame.Size=UDim2.fromOffset(176,170)
+        styleFrame.Position=UDim2.new(0,14,1,-294);styleFrame.BackgroundColor3=Color3.fromRGB(23,18,37)
+        styleFrame.Visible=false;styleFrame.Parent=gui
+        local round=Instance.new("UICorner");round.CornerRadius=UDim.new(0,13);round.Parent=styleFrame
+        local layout=Instance.new("UIListLayout");layout.Padding=UDim.new(0,5);layout.Parent=styleFrame
+        local pad=Instance.new("UIPadding");pad.PaddingTop=UDim.new(0,7);pad.PaddingLeft=UDim.new(0,7);pad.PaddingRight=UDim.new(0,7);pad.Parent=styleFrame
+        styleLabel=Instance.new("TextLabel");styleLabel.Size=UDim2.new(1,0,0,22);styleLabel.BackgroundTransparency=1
+        styleLabel.TextColor3=Color3.fromRGB(255,225,165);styleLabel.Font=Enum.Font.GothamBlack
+        styleLabel.TextSize=10;styleLabel.Parent=styleFrame
+        for slot=1,3 do
+            local button=Instance.new("TextButton");button.Name="StyleSkill"..slot;button.Size=UDim2.new(1,0,0,37)
+            button.BackgroundColor3=Color3.fromRGB(69,43,88);button.TextColor3=Color3.new(1,1,1)
+            button.TextSize=10;button.Font=Enum.Font.GothamBold;button.Parent=styleFrame
+            local corner=Instance.new("UICorner");corner.CornerRadius=UDim.new(0,8);corner.Parent=button
+            button.Activated:Connect(function() send("StyleSkill",slot) end)
+            styleButtons[slot]=button
+        end
+    end
+    if styleLabel then styleLabel.Text=style.Name end
+    for slot,skill in ipairs(style.Skills) do
+        local button=styleButtons[slot]
+        if button then
+            local remaining=(styleCooldowns[skill.Id] or 0)-os.clock()
+            button.Text=(slot..". "..skill.Name)..(remaining>0 and (" • "..math.ceil(remaining).."s") or (" • "..skill.Cooldown.."s"))
+            button.BackgroundColor3=remaining>0 and Color3.fromRGB(49,43,60) or Color3.fromRGB(86,51,111)
+            button.Active=remaining<=0
+        end
+    end
+end
+local function updateStyleCooldown(skillId:string,duration:number)
+    styleCooldowns[skillId]=os.clock()+duration
+    buildStyleButtons()
+    task.spawn(function()
+        local ending=styleCooldowns[skillId]
+        while os.clock()<ending do task.wait(0.2);buildStyleButtons() end
+        buildStyleButtons()
+    end)
+end
+player:GetAttributeChangedSignal("EclipseCombatStyle"):Connect(buildStyleButtons)
+feedback.OnClientEvent:Connect(function(kind,a,b,c,d,e,f)
+    if kind=="StyleSkill" and typeof(e)=="string" and typeof(d)=="number" then
+        updateStyleCooldown(e,d)
+        if styleFrame then styleFrame.Visible=true end
+    elseif kind=="Cooldown" and typeof(a)=="string" then
+        local toast=Instance.new("TextLabel");toast.Size=UDim2.new(0.4,0,0,30);toast.Position=UDim2.new(0.3,0,0.18,0)
+        toast.BackgroundColor3=Color3.fromRGB(35,28,48);toast.TextColor3=Color3.fromRGB(255,225,185)
+        toast.Text="Aguarde "..string.format("%.1f",tonumber(b) or 0).."s";toast.Font=Enum.Font.GothamBold
+        toast.TextSize=11;toast.Parent=gui;task.delay(1.1,function() if toast.Parent then toast:Destroy() end end)
+    end
+end)
+buildStyleButtons()
+
 if UserInputService.TouchEnabled then
     addButton("LightAttack","ATQ",UDim2.new(1,-148,1,-176),function() send("Light") end)
     addButton("HeavyAttack","FORTE",UDim2.new(1,-78,1,-245),function() send("Heavy") end)
@@ -44,7 +128,10 @@ UserInputService.InputBegan:Connect(function(input,processed)
     elseif input.KeyCode==Enum.KeyCode.F then send("BlockStart")
     elseif input.KeyCode==Enum.KeyCode.One then send("Skill",1)
     elseif input.KeyCode==Enum.KeyCode.Two then send("Skill",2)
-    elseif input.KeyCode==Enum.KeyCode.Three then send("Skill",3) end
+    elseif input.KeyCode==Enum.KeyCode.Three then send("Skill",3)
+    elseif input.KeyCode==Enum.KeyCode.Z then send("StyleSkill",1)
+    elseif input.KeyCode==Enum.KeyCode.X then send("StyleSkill",2)
+    elseif input.KeyCode==Enum.KeyCode.C then send("StyleSkill",3) end
 end)
 UserInputService.InputEnded:Connect(function(input)
     if input.KeyCode==Enum.KeyCode.F then send("BlockEnd") end
