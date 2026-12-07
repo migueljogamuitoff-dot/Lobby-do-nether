@@ -113,10 +113,33 @@ RunService:BindToRenderStep("EclipseRemoteAnimationEngine",Enum.RenderPriority.C
         elseif drawn and weaponType=="Spear" then
             right=CFrame.Angles(math.rad(-48),math.rad(15),math.rad(16))
             left=CFrame.Angles(math.rad(-68),math.rad(-15),math.rad(-14))
-        elseif drawn and (weaponType=="Sword" or weaponType=="Light") then
+        elseif drawn and (weaponType=="Sword" or weaponType=="Light" or weaponType=="Katana") then
             right=CFrame.Angles(math.rad(-30),math.rad(5),math.rad(20))
             left=CFrame.Angles(math.rad(-8),math.rad(-8),math.rad(-8))
             waist=CFrame.Angles(0,math.rad(-5),0)
+        elseif drawn and (weaponType=="Bow" or weaponType=="Crossbow") then
+            right=CFrame.Angles(math.rad(-22),math.rad(10),math.rad(30))
+            left=CFrame.Angles(math.rad(-58),math.rad(-8),math.rad(-28))
+        elseif drawn and (weaponType=="Staff" or weaponType=="FishingRod" or weaponType=="Spear" or weaponType=="Lance") then
+            right=CFrame.Angles(math.rad(-48),math.rad(12),math.rad(24))
+            left=CFrame.Angles(math.rad(-42),math.rad(-12),math.rad(-24))
+        elseif drawn and weaponType=="Shield" then
+            right=CFrame.Angles(math.rad(-22),math.rad(5),math.rad(18))
+            left=CFrame.Angles(math.rad(-54),math.rad(-8),math.rad(-34))
+        elseif drawn and weaponType=="Grimoire" then
+            right=CFrame.Angles(math.rad(-38),math.rad(8),math.rad(30))
+            left=CFrame.Angles(math.rad(-52),math.rad(-8),math.rad(-28))
+        elseif drawn and (weaponType=="Dagger" or weaponType=="Whip" or weaponType=="Sickle") then
+            right=CFrame.Angles(math.rad(-28),math.rad(8),math.rad(26))
+            left=CFrame.Angles(math.rad(-10),math.rad(-8),math.rad(-12))
+        elseif drawn and (weaponType=="Axe" or weaponType=="Hammer" or weaponType=="Pickaxe"
+            or weaponType=="Greatsword" or weaponType=="Scythe" or weaponType=="Mace") then
+            right=CFrame.Angles(math.rad(-48),math.rad(8),math.rad(34))
+            left=CFrame.Angles(math.rad(-38),math.rad(-12),math.rad(-25))
+            waist=CFrame.Angles(math.rad(5),math.rad(-7),0)
+        elseif drawn and (weaponType=="Dual" or weaponType=="Claws") then
+            right=CFrame.Angles(math.rad(-34),math.rad(8),math.rad(24))
+            left=CFrame.Angles(math.rad(-35),math.rad(-8),math.rad(-24))
         else
             right=CFrame.Angles(math.rad(-7),0,math.rad(8))
             left=CFrame.Angles(math.rad(-7),0,math.rad(-8))
