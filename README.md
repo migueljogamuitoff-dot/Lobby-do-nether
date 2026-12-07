@@ -169,6 +169,7 @@ Crie as pastas abaixo se ainda não existirem:
 - `EclipseConfig.lua`
 - `CombatConfig.lua`
 - `EclipseCatalog.lua`
+- `EclipseCosmeticCatalog.lua`
 - `EclipseDynastyCatalog.lua`
 - `DynastyCombatConfig.lua`
 - `AnimationManifest.lua`
@@ -272,10 +273,14 @@ O catálogo de rerrol inclui a raça **Frostborn**, o sangue raro **NorthStarBlo
 
 **Scripts — ServerScriptService/Eclipse**
 - `EclipseChristmasService.server.lua` — agenda de 3 horas, NPCs temporários, bosses, recompensas, diário, loja, forja, neve, iluminação, aurora e portais.
+- `EclipseNecromancyService.server.lua` — almas, extração e desbloqueio de sombras.
+- `EclipsePetCompanionService.server.lua` — pets flutuantes que seguem o jogador e aceitam carinho.
 - `EclipseBossMaterialService.server.lua` — entrega materiais exclusivos de todos os chefes.
 
 **LocalScripts — StarterPlayer/StarterPlayerScripts**
 - `EclipseChristmasMenu.client.lua` — interface mobile do Diário, Loja e Forja.
+- `WorldStatusPanel.client.lua`, `NecromancerCollection.client.lua` — painel 3D de status e coleção de almas.
+- `CosmeticVisibilitySettings.client.lua`, `PvPToggle.client.lua` — preferências visuais locais e PvP voluntário.
 - `EclipseChristmasSnow.client.lua` — neve caindo para cada jogador.
 
 DataStore adicional: `EclipseChristmasDaily_v1`.
