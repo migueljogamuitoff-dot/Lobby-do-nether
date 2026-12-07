@@ -167,6 +167,7 @@ C.Families = {
     Uncommon={
         entry("MerchantLine","Família Mercadora","Uncommon",nil,{Gold=10,Trade=5}),
         entry("RangerLine","Família dos Patrulheiros","Uncommon",nil,{Agility=8,Health=5}),
+        entry("WinterKin","Família do Inverno","Uncommon",nil,{Health=9,Stamina=10,Healing=6}),
         entry("SmithLine","Família dos Ferreiros","Uncommon",nil,{Endurance=8,Mining=6}),
         entry("HealerLine","Família dos Curandeiros","Uncommon",nil,{Spirit=8,Healing=8}),
     },
