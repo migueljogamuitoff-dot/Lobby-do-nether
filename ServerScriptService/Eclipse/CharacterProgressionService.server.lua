@@ -115,7 +115,7 @@ local function applyStats(player:Player)
             RaceVisuals.Apply(char,d.Race)
             char:SetAttribute("EclipseVisualRace",d.Race)
         end
-        char:SetAttribute("EclipseDefense",armor.Defense+stats.Endurance*0.5)
+        char:SetAttribute("EclipseDefense",armor.Defense+stats.Endurance*0.5+dynastyEndurance*0.25)
         local hum=char:FindFirstChildOfClass("Humanoid")
         if hum then
             hum.MaxHealth=(race.Health or 100)+stats.Endurance*8+math.max(0,level-1)*2+passive.MaxHealth+dynastyHealth+dynastyEndurance*2
