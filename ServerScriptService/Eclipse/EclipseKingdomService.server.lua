@@ -137,11 +137,14 @@ Action.OnServerEvent:Connect(function(player,action,value)
     elseif action=="SetTax" and typeof(value)=="number" then setTax(player,value)
     elseif action=="Donate" and typeof(value)=="number" then donate(player,value) end
 end)
-Players.PlayerAdded:Connect(function(player)
+local initialized:{[number]:boolean}={}
+local function setupPlayer(player:Player)
+    if initialized[player.UserId] then return end
+    initialized[player.UserId]=true
     task.spawn(function()
         local started=os.clock()
         while player.Parent and os.clock()-started<30 and not (_G.EclipseDynastyService and _G.EclipseDynastyService.GetData(player)) do task.wait(0.25) end
-        if not player.Parent then return end
+        if not player.Parent then initialized[player.UserId]=nil;return end
         if isOwner(player) then
             local state=kingdoms.Luminara;state.KingUserId=player.UserId;state.KingName=player.Name
             updateDynastyKingdom(player,"Luminara")
@@ -151,8 +154,10 @@ Players.PlayerAdded:Connect(function(player)
         end
         publish(player)
     end)
-end)
-Players.PlayerRemoving:Connect(function(player) save() end)
+end
+Players.PlayerAdded:Connect(setupPlayer)
+for _,player in ipairs(Players:GetPlayers()) do setupPlayer(player) end
+Players.PlayerRemoving:Connect(function(player) initialized[player.UserId]=nil;save() end)
 task.spawn(function()
     while true do
         task.wait(15)
