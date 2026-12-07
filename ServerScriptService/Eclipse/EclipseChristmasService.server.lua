@@ -421,7 +421,7 @@ local function spawnBoss(parent:Instance,definition:any,position:Vector3)
             if rng:NextNumber()<0.035 then inventory.AddItem(killer,"CandyCane",1) end
         end
         local necromancy=_G.EclipseNecromancyService
-        if necromancy and necromancy.OnMonsterDefeated then necromancy.OnMonsterDefeated(killer,santa,definition,true) end
+        if necromancy and necromancy.OnMonsterDefeated then necromancy.OnMonsterDefeated(killer,model,definition,true) end
         local drops={}
         local christmasPetIds={Santa="SantaPet",SnowGolem="SnowGolemPet",Krampus="KrampusPet",Nutcracker="ToyGeneralPet"}
         local petId=christmasPetIds[definition.Id]
