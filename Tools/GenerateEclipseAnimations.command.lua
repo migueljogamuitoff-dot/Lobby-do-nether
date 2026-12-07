@@ -1,3 +1,4 @@
+loadstring([=[
 
 local ServerStorage = game:GetService("ServerStorage")
 
@@ -529,3 +530,5 @@ assert(total==#SETS*#SLOTS,"Pacote incompleto: "..total.." animações")
 print("ECLIPSE FINALIZADO: "..total.." animações")
 print("Local: "..rootFolder:GetFullName())
 print("Duração e coreografia ajustadas por tipo de movimento e família.")
+
+]=])()
