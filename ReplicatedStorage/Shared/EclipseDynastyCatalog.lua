@@ -262,12 +262,12 @@ C.Mounts = {
     Legendary={
         entry("SolarPhoenix","Fênix Solar","Legendary",nil,{}, {Speed=62,Flying=true,Kind="Bird"}),
         entry("MoonSerpent","Serpente Lunar","Legendary",nil,{}, {Speed=59,Flying=true,Kind="Serpent"}),
-        entry("AncientUnicorn","Unicórnio Ancestral","Legendary",nil,{}, {Speed=58,Flying=false,Kind="Unicorn"}),
+        entry("AncientUnicorn","Unicórnio Ancestral","Legendary",nil,{}, {Speed=58,Flying=false,Kind="Unicorn",Rollable=false}),
     },
     Mythic={
         entry("WorldDrake","Draco do Mundo","Mythic",nil,{}, {Speed=70,Flying=true,Kind="Drake"}),
         entry("AstralManta","Manta Astral","Mythic",nil,{}, {Speed=68,Flying=true,Kind="Ray"}),
-        entry("MeteorBaby","Núcleo Meteórico","Mythic",nil,{}, {Speed=88,Flying=true,Kind="Meteor"}),
+        entry("MeteorBaby","Núcleo Meteórico","Mythic",nil,{}, {Speed=88,Flying=true,Kind="Meteor",Rollable=false}),
     },
     Demon={
         entry("Hellmare","Égua Infernal","Demon",nil,{}, {Speed=74,Flying=false,Kind="Horse"}),
