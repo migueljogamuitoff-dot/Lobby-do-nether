@@ -228,6 +228,10 @@ Players.PlayerAdded:Connect(function(p)
  p.CharacterAdded:Connect(function()
   task.wait(0.8);refreshClassGear(p)
  end)
+ p.CharacterRemoving:Connect(function()
+  for _,m in ipairs(summons[p.UserId] or {}) do if m.Parent then m:Destroy() end end
+  summons[p.UserId]={}
+ end)
  p:GetAttributeChangedSignal("EclipseClass"):Connect(function() task.defer(refreshClassGear,p) end)
  p:GetAttributeChangedSignal("EclipseOwner"):Connect(function() task.defer(refreshClassGear,p) end)
  task.delay(1,refreshClassGear,p)
