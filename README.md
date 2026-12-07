@@ -293,3 +293,26 @@ DataStore adicional: `EclipseChristmasDaily_v1`.
 - Padrões de combate: invocar três Elfos Bombados, pulso de Espírito Natalino em área e chuva de estrelas doces que perseguem posições de jogadores. As habilidades têm intervalo interno de 38 segundos entre sequências.
 - Cada aparição tem drops próprios: armadura (25%), espada Estrela do Inverno (5%) e trenó voador com renas (0,5%). Os dois títulos supremos são rolagens independentes de **0,000001% cada** por derrota do Papai Noel.
 - Cinco títulos sazonais: Guardião da Nevasca, Caçador de Krampus, General dos Brinquedos, Espírito Natalino e Papai Noel. Os três primeiros também podem cair dos chefes correspondentes; os dois últimos são exclusivos do Papai Noel.
+
+
+## Classes permanentes e combate por especialidade
+
+A primeira entrada apresenta cinco classes. A escolha é gravada no perfil de aventura e o servidor recusa uma segunda escolha:
+- **Arqueiro:** arco visual persistente, flechas de longo alcance, +8% de dano nas habilidades de arqueiro e +25% de alcance.
+- **Guerreiro:** +16% de dano corpo a corpo, combos e arremesso de espada (recarga de 8 s).
+- **Tanque:** recebe 28% menos dano, causa 8% menos dano e pode erguer um escudo físico; o escudo reduz fortemente o dano enquanto está levantado.
+- **Mago:** fogo, nova de gelo e raio arcano; +8% de dano mágico e +20% de alcance. Fogo aplica dano contínuo e gelo interrompe inimigos por 2 s.
+- **Necromante:** invoca até dois Servos Espectrais que seguem o jogador e atacam monstros e chefes; +4% de dano nas habilidades e +10% de alcance.
+
+O **Dono** (conta Roblox `miguelff7_83738`) recebe a classe especial Owner: acesso às habilidades das cinco classes e os melhores bônus combinados. A classe Owner não é selecionável por jogadores comuns.
+
+### Controles de combate
+- **E:** parry (janela de 0,34 s; acerto frontal devolve um contra-golpe e interrompe o inimigo).
+- **G pressionado:** erguer/abaixar escudo (Tanque e Dono).
+- **T:** arremessar a espada equipada (Guerreiro e Dono).
+- **B:** disparar flecha (Arqueiro e Dono).
+- **4 / 5 / 6:** Bola de Fogo / Nova Glacial / Raio Arcano (Mago e Dono).
+- **V:** invocar Servo Espectral (Necromante e Dono).
+- No celular, os mesmos comandos aparecem em botões de habilidade na tela. Parry está disponível para todas as classes.
+
+As habilidades e seus alvos são validados no servidor; os tempos de recarga também são controlados no servidor. O parry foi integrado aos ataques da IA comum, chefes e chefe da Lua de Sangue. O escudo e o bônus defensivo da classe são aplicados aos ataques dessas fontes.
