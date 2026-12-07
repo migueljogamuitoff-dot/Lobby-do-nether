@@ -48,6 +48,9 @@ local function publish(player:Player)
     local p=profiles[player.UserId]
     if p then
         player:SetAttribute("EclipseLevel",p.Level)
+        player:SetAttribute("EclipseGold",p.Gold)
+        local tier=p.Gold<500 and "Pobre" or p.Gold<5000 and "Trabalhador" or p.Gold<50000 and "Rico" or p.Gold<500000 and "Nobre" or "Magnata"
+        player:SetAttribute("EclipseWealthTier",tier)
         ProfileChanged:FireClient(player,p)
     end
 end
@@ -223,7 +226,13 @@ function API.SpendSkillPoint(player:Player)
 end
 function API.AddGold(player:Player,amount:number)
     local p=profiles[player.UserId];if not p then return false end
-    p.Gold=math.max(0,p.Gold+math.floor(amount));publish(player);task.spawn(save,player);return true
+    local gross=math.max(0,math.floor(amount))
+    local kingdomAPI=_G.EclipseKingdomAPI
+    local taxRate=kingdomAPI and kingdomAPI.GetTax and kingdomAPI.GetTax(player) or 0
+    local tax=math.floor(gross*math.clamp(tonumber(taxRate) or 0,0,15)/100)
+    p.Gold=math.max(0,p.Gold+gross-tax)
+    if kingdomAPI and kingdomAPI.CollectTax and tax>0 then kingdomAPI.CollectTax(player,tax) end
+    publish(player);task.spawn(save,player);return true
 end
 function API.SpendGold(player:Player,amount:number)
     local p=profiles[player.UserId];amount=math.max(0,math.floor(amount))
