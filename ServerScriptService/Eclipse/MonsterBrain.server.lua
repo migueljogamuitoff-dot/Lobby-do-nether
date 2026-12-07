@@ -111,6 +111,7 @@ local function engage(brain:any,target:Player,distance:number)
         if char:GetAttribute("EclipseBlocking")==true then damage*=0.32 end
         local defense=char:GetAttribute("EclipseDefense") or 0
         damage*=1-math.clamp(defense/85,0,0.48)
+        damage*=1-math.clamp(player:GetAttribute("EclipseRarityElementalGuard") or 0,0,0.6)
         targetHum:TakeDamage(damage)
         brain.Model:SetAttribute("LastAttackAt",now)
         brain.Model:SetAttribute("AttackStyle",brain.Profile.Behavior)
