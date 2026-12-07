@@ -166,7 +166,7 @@ local function spawnHeadlessRider(position:Vector3?)
     if not model or not hum or not root then return nil end
     activeHeadlessRider=model
     model:SetAttribute("EclipseHeadlessKnight",true);model:SetAttribute("BossId","DeathKnight");model:SetAttribute("EclipseBossMaterial","DeathKnightFragment")
-    model:SetAttribute("MonsterId","RuinKnight");model:SetAttribute("MaxHealth",2500000)
+    model:SetAttribute("MonsterId","DeathKnight");model:SetAttribute("MaxHealth",2500000)
     model:SetAttribute("Damage",2000);model:SetAttribute("Speed",26);model:SetAttribute("XPReward",30000)
     model:SetAttribute("AttackDelay",1.25);model:SetAttribute("EclipseBossLevel",2000);model:SetAttribute("EclipseUndeadBoss",true)
     hum.DisplayName="CAVALEIRO SEM CABEÇA • LV. 2000"
@@ -203,14 +203,6 @@ local function spawnHeadlessRider(position:Vector3?)
         local adventure=_G.EclipseAdventureService
         local dynastyAPI=_G.EclipseDynastyService
         local inventory=_G.EclipseProfileService
-        local necromancy=_G.EclipseNecromancyService
-        if necromancy and necromancy.OnMonsterDefeated then necromancy.OnMonsterDefeated(killer,model,{Health=2500000},true) end
-        local deathPet=Catalog.Pets and Catalog.Pets.DeathKnightPet
-        local luck=math.clamp(killer:GetAttribute("EclipseLuckDropBonus") or 0,0,0.4)
-        if deathPet and inventory and inventory.AddItem and dropRng:NextNumber()<=deathPet.Chance*(1+luck) then
-            inventory.AddItem(killer,deathPet.Id,1)
-            notice:FireClient(killer,"☠ Você encontrou o mascote Mini Cavaleiro Sem Cabeça! (0,001%)")
-        end
         if dropRng:NextInteger(1,100)<=5 and adventure and adventure.OwnArmor then
             adventure.OwnArmor(killer,"DeathKnightArmor")
             notice:FireClient(killer,"☠ A Armadura do Cavaleiro Sem Cabeça caiu! (5%)")
