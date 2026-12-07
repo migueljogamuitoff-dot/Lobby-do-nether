@@ -62,7 +62,17 @@ Players.PlayerAdded:Connect(onPlayer)
 Players.PlayerRemoving:Connect(unbind)
 
 local function blend(motor:Motor6D?,pose:CFrame,alpha:number)
-    if motor then motor.Transform=motor.Transform:Lerp(pose,alpha) end
+    if not motor then return end
+    -- Match the owner's anatomical-to-Motor6D basis conversion so remote limbs
+    -- keep the same shoulder/elbow/wrist/hip/knee orientation as the local rig.
+    local name=motor.Name
+    if name=="RightShoulder" or name=="LeftShoulder" or name=="RightElbow" or name=="LeftElbow"
+        or name=="RightWrist" or name=="LeftWrist" or name=="RightHip" or name=="LeftHip"
+        or name=="RightKnee" or name=="LeftKnee" then
+        local basis=motor.C0.Rotation
+        pose=basis:Inverse()*pose*basis
+    end
+    motor.Transform=motor.Transform:Lerp(pose,alpha)
 end
 RunService:BindToRenderStep("EclipseRemoteAnimationEngine",Enum.RenderPriority.Character.Value+1,function(dt)
     for player,state in pairs(states) do
