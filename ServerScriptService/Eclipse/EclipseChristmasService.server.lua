@@ -499,6 +499,22 @@ local function applySeasonDecor()
     for _,realm in pairs(Dynasty.Kingdoms) do
         local pos=ground(realm.Position)
         makeWinterTree(seasonFolder,pos+Vector3.new(0,0,6),1.0)
+        makeWinterTree(seasonFolder,ground(realm.Position+Vector3.new(-76,0,64))+Vector3.new(0,0,5),0.62)
+        makeWinterTree(seasonFolder,ground(realm.Position+Vector3.new(76,0,64))+Vector3.new(0,0,5),0.62)
+        local garland=Instance.new("Part");garland.Name="HolidayStreetGarland"
+        garland.Size=Vector3.new(32,0.22,0.22);garland.CFrame=CFrame.new(pos+Vector3.new(0,13,34))
+        garland.Anchored=true;garland.CanCollide=false;garland.Material=Enum.Material.Neon
+        garland.Color=Color3.fromRGB(65,169,119);garland.Parent=seasonFolder
+        for lightIndex=1,12 do
+            local bulb=Instance.new("Part");bulb.Name="HolidayStreetBulb";bulb.Shape=Enum.PartType.Ball
+            bulb.Size=Vector3.new(0.45,0.45,0.45);bulb.Position=garland.Position+Vector3.new(-15+(lightIndex-1)*2.7,-0.65,0)
+            bulb.Anchored=true;bulb.CanCollide=false;bulb.Material=Enum.Material.Neon
+            local colors={Color3.fromRGB(255,74,82),Color3.fromRGB(255,218,112),Color3.fromRGB(118,202,255),Color3.fromRGB(112,222,151)}
+            bulb.Color=colors[(lightIndex-1)%#colors+1];bulb.Parent=seasonFolder
+            if lightIndex%4==1 then
+                local lamp=Instance.new("PointLight");lamp.Color=bulb.Color;lamp.Range=9;lamp.Brightness=0.35;lamp.Parent=bulb
+            end
+        end
         local snowman=Instance.new("Model");snowman.Name="Snowman";snowman.Parent=seasonFolder
         for i=1,3 do
             local ball=Instance.new("Part");ball.Name="Snowball";ball.Shape=Enum.PartType.Ball
