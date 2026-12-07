@@ -9,6 +9,11 @@ local CollectionService=game:GetService("CollectionService")
 local Catalog=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseDynastyCatalog"))
 local civilizations=Workspace:WaitForChild("EclipseCivilizations",120)
 if not civilizations then warn("[ECLIPSE] Citizen routine: civilization map unavailable.");return end
+local generatedWorld=Workspace:WaitForChild("EclipseGeneratedWorld",120)
+if not generatedWorld then warn("[ECLIPSE] Citizen routine: generated world unavailable.");return end
+local waitStarted=os.clock()
+while generatedWorld.Parent and generatedWorld:GetAttribute("CivilizationsReady")~=true and os.clock()-waitStarted<120 do task.wait(0.2) end
+if generatedWorld:GetAttribute("CivilizationsReady")~=true then warn("[ECLIPSE] Citizen routine: capital markers were not completed.");return end
 local markers=civilizations:WaitForChild("RoutineMarkers")
 local folder=Workspace:FindFirstChild("EclipseCitizens") or Instance.new("Folder")
 folder.Name="EclipseCitizens";folder.Parent=Workspace
