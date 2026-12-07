@@ -83,7 +83,10 @@ render=function()
     if activeTab=="RAÇAS" then
         heading("ESCOLHA SUA ORIGEM")
         for id,race in pairs(Catalog.Races) do
-            row(race.Name,race.Description.."  •  Vida "..race.Health.."  •  Fôlego "..race.Stamina,data.Race==id and "ATUAL" or "ESCOLHER",function() action:FireServer("ChooseRace",id) end)
+            local raceButton=data.Race==id and "ATUAL" or (data.RaceChosen and "BLOQUEADO" or "ESCOLHER")
+            row(race.Name,race.Description.."  •  Vida "..race.Health.."  •  Fôlego "..race.Stamina,raceButton,function()
+                if not data.RaceChosen then action:FireServer("ChooseRace",id) end
+            end)
         end
     elseif activeTab=="CLÃS" then
         heading("JURAMENTOS DISPONÍVEIS")
