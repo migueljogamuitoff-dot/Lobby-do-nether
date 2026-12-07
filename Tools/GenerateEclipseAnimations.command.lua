@@ -3,8 +3,10 @@ local GENERATE_ALL = true
 local SELECTED_SET = "Sword"
 local REPLACE_EXISTING = true
 local DURATION = 9
-local SAMPLE_COUNT = 516
-local KEY_STEP = 12
+local FRAME_RATE = 20
+local BATCH_MODE = true
+local BATCH_SIZE = 1
+local BATCH_INDEX = 1
 local SETS = {
 "Fists","Sword","Light","Heavy","Dual","Bow","Staff","Shield","Dagger",
 "Spear","Grimoire","Pickaxe","Axe","Hammer","Whip","Tool","Katana",
@@ -32,11 +34,6 @@ local function cf(x,y,z,rx,ry,rz)
 return CFrame.new(x or 0,y or 0,z or 0) * CFrame.Angles(RAD(rx or 0),RAD(ry or 0),RAD(rz or 0))
 end
 local function clamp(v,a,b) return math.max(a,math.min(b,v)) end
-local function fixArmPitch(value)
-    local x,y,z=value:ToOrientation()
-    return CFrame.new(value.Position)*CFrame.Angles(-x,y,z)
-end
-
 local function weaponProfile(name)
 local index=table.find(SETS,name) or 1
 local p = {weight=1, reach=1, asym=0, guard=0, ranged=false, twoHand=false, familyIndex=index, style=((index-1)%7)+1, name=name}
@@ -309,9 +306,9 @@ le=cf(0,0,0,-28,0,0); re=cf(0,0,0,-28,0,0)
 end
 return {
 Root=root, Waist=waist, Neck=neck,
-LeftShoulder=fixArmPitch(ls), RightShoulder=fixArmPitch(rs),
-LeftElbow=fixArmPitch(le), RightElbow=fixArmPitch(re),
-LeftWrist=fixArmPitch(lw), RightWrist=fixArmPitch(rw),
+LeftShoulder=ls, RightShoulder=rs,
+LeftElbow=le, RightElbow=re,
+LeftWrist=lw, RightWrist=rw,
 LeftHip=lh, RightHip=rh, LeftKnee=lk, RightKnee=rk,
 LeftAnkle=la, RightAnkle=ra,
 }
@@ -387,15 +384,10 @@ local seq=Instance.new("KeyframeSequence")
 seq.Name=setName.."_"..slot
 seq.Loop=LOOPED[slot] or false
 local duration=clipDuration(slot)
-local frame=0
-while frame<SAMPLE_COUNT do
-local t=frame/(SAMPLE_COUNT-1)
+local frameCount=math.max(8,math.ceil(duration*FRAME_RATE))
+for frame=0,frameCount do
+local t=frame/frameCount
 local keyframe=buildKeyframe(slot,t*duration,profile,t)
-keyframe.Parent=seq
-frame=frame+KEY_STEP
-end
-if (SAMPLE_COUNT-1)%KEY_STEP~=0 then
-local keyframe=buildKeyframe(slot,duration,profile,1)
 keyframe.Parent=seq
 end
 seq.Parent=setFolder
@@ -407,20 +399,27 @@ print("ECLIPSE: "..setName.." - "..made.." animações")
 end
 print("ECLIPSE: iniciando geração")
 print("Famílias: "..#SETS.." | animações por família: "..#SLOTS)
-if GENERATE_ALL then
+local generatedCount=0
+if GENERATE_ALL and BATCH_MODE then
+local firstIndex=(BATCH_INDEX-1)*BATCH_SIZE+1
+local lastIndex=math.min(firstIndex+BATCH_SIZE-1,#SETS)
+assert(firstIndex<=#SETS,"Lote inválido: "..tostring(BATCH_INDEX))
+for index=firstIndex,lastIndex do
+generateSet(SETS[index])
+generatedCount=generatedCount+#SLOTS
+end
+print("ECLIPSE: lote "..BATCH_INDEX.." concluído. Famílias "..firstIndex.." até "..lastIndex.." de "..#SETS)
+if lastIndex<#SETS then print("Próximo lote: altere BATCH_INDEX para "..(BATCH_INDEX+1).." e execute novamente.") end
+elseif GENERATE_ALL then
 for _,setName in ipairs(SETS) do
 generateSet(setName)
+generatedCount=generatedCount+#SLOTS
 end
 else
 assert(table.find(SETS,SELECTED_SET),"Família inválida: "..tostring(SELECTED_SET))
 generateSet(SELECTED_SET)
+generatedCount=#SLOTS
 end
-local total=0
-for _,setName in ipairs(SETS) do
-local f=rootFolder:FindFirstChild(setName)
-if f then total=total+#f:GetChildren() end
-end
-assert(total==#SETS*#SLOTS,"Pacote incompleto: "..total.." animações")
-print("ECLIPSE FINALIZADO: "..total.." animações")
+print("ECLIPSE FINALIZADO: "..generatedCount.." animações nesta execução")
+print("Quadros adaptativos: "..FRAME_RATE.." FPS | Lote: "..(BATCH_MODE and BATCH_SIZE or #SETS).." família(s)")
 print("Local: "..rootFolder:GetFullName())
-print("Duração e coreografia ajustadas por tipo de movimento e família.")
