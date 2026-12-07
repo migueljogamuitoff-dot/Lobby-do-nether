@@ -199,24 +199,50 @@ RunService:BindToRenderStep(bindName,Enum.RenderPriority.Character.Value+1,funct
     end
 
     if humanoid.SeatPart then
-        -- Rider-only mount posing: the mount model keeps its own gait controller.
-        -- Unarmed riders hold both reins/saddle; armed riders keep one hand on the reins.
-        rArm=CFrame.Angles(math.rad(-58),0,math.rad(8))
-        lArm=CFrame.Angles(math.rad(-58),0,math.rad(-8))
-        rElbow=CFrame.Angles(math.rad(-34),0,0);lElbow=CFrame.Angles(math.rad(-34),0,0)
-        if weaponDrawn then
-            if weaponType=="Heavy" or weaponType=="Axe" or weaponType=="Hammer" then
-                rArm=CFrame.Angles(math.rad(-34),math.rad(12),math.rad(48))
-                rElbow=CFrame.Angles(math.rad(-62),0,0)
-                lArm=CFrame.Angles(math.rad(-60),0,math.rad(-8))
-            else
-                rArm=CFrame.Angles(math.rad(-42),math.rad(8),math.rad(38))
-                rElbow=CFrame.Angles(math.rad(-38),0,0)
-                lArm=CFrame.Angles(math.rad(-62),0,math.rad(-8))
-            end
+        -- Rider pose only. The mount's own Animator owns its gait and body motion.
+        -- Optional attributes on the mount Model or Seat adapt the rider to each creature.
+        local seat=humanoid.SeatPart
+        local mount=seat:FindFirstAncestorOfClass("Model")
+        local mountRoot=(mount and (mount.PrimaryPart or mount:FindFirstChild("HumanoidRootPart"))) or seat
+        local angularY=mountRoot.AssemblyAngularVelocity.Y
+        local turn=math.clamp(angularY*0.22,-1,1)
+        local verticalSpeed=mountRoot.AssemblyLinearVelocity.Y
+        local function mountNumber(attribute:string,default:number)
+            local value=seat:GetAttribute(attribute)
+            if typeof(value)~="number" and mount then value=mount:GetAttribute(attribute) end
+            return typeof(value)=="number" and value or default
         end
-        rHip=CFrame.Angles(math.rad(-68),0,0);lHip=CFrame.Angles(math.rad(-68),0,0)
-        waist=CFrame.Angles(math.rad(-4),0,0)
+        local legSpread=math.rad(math.clamp(mountNumber("EclipseRiderLegSpread",24),0,48))
+        local leanScale=math.clamp(mountNumber("EclipseRiderLeanScale",1),0,2)
+        local pitch=math.clamp(-verticalSpeed*0.45,-12,12)
+        -- The rider's pelvis stays seated; legs open around the actual mount width.
+        rHip=CFrame.Angles(math.rad(-68),0,legSpread)
+        lHip=CFrame.Angles(math.rad(-68),0,-legSpread)
+        rKnee=CFrame.Angles(math.rad(12),0,0);lKnee=CFrame.Angles(math.rad(12),0,0)
+        waist=CFrame.Angles(math.rad(-4+pitch*0.35),0,math.rad(-turn*13*leanScale))
+        neck=CFrame.Angles(math.rad(-pitch*0.2),math.rad(-turn*5),math.rad(turn*3))
+        if not weaponDrawn then
+            -- No weapon: hands reach naturally for reins, a handle, or the mount's grip points.
+            local hasReins=mountNumber("EclipseHasReins",1)>0
+            local armPitch=hasReins and -58 or -42
+            rArm=CFrame.Angles(math.rad(armPitch),0,math.rad(8))
+            lArm=CFrame.Angles(math.rad(armPitch),0,math.rad(-8))
+            rElbow=CFrame.Angles(math.rad(-34),0,0);lElbow=CFrame.Angles(math.rad(-34),0,0)
+        elseif weaponType=="Bow" or weaponType=="Crossbow" or weaponType=="Staff"
+            or weaponType=="Spear" or weaponType=="Lance" or weaponType=="Heavy"
+            or weaponType=="Axe" or weaponType=="Hammer" or weaponType=="Greatsword"
+            or weaponType=="Scythe" or weaponType=="Mace" then
+            -- Two-handed weapons retain their family-specific two-hand pose while mounted.
+            -- Do not replace either arm with a generic riding pose.
+        else
+            -- One-handed weapons remain in the weapon hand; the free hand stabilizes the rider.
+            lArm=CFrame.Angles(math.rad(-58),0,math.rad(-8))
+            lElbow=CFrame.Angles(math.rad(-34),0,0)
+        end
+        -- A sharp turn makes the rider brace and look into the turn without rotating
+        -- the arms out of their weapon-specific grip.
+        rArm*=CFrame.Angles(0,math.rad(turn*4),math.rad(turn*3))
+        lArm*=CFrame.Angles(0,math.rad(turn*4),math.rad(turn*3))
     elseif character:GetAttribute("EclipsePlanting")==true then
         -- Profession action: crouched, careful hand placement with a small digging rhythm.
         local plantWave=math.sin(t*5.2)
