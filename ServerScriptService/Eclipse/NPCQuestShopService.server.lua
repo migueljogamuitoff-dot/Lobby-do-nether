@@ -4,6 +4,19 @@ local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local Workspace=game:GetService("Workspace")
 local Catalog=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseCatalog"))
+local generatedWorld=Workspace:WaitForChild("EclipseGeneratedWorld",120)
+if not generatedWorld then
+    warn("[ECLIPSE] NPC service aborted: generated world folder was not created.")
+    return
+end
+local waitStarted=os.clock()
+while generatedWorld.Parent and generatedWorld:GetAttribute("WorldReady")~=true and os.clock()-waitStarted<120 do
+    task.wait(0.2)
+end
+if generatedWorld:GetAttribute("WorldReady")~=true then
+    warn("[ECLIPSE] NPC service aborted: world generation did not finish.")
+    return
+end
 local folder=ReplicatedStorage:FindFirstChild("EclipseAdventure") or Instance.new("Folder")
 folder.Name="EclipseAdventure";folder.Parent=ReplicatedStorage
 local function remote(name:string,className:string)
@@ -17,6 +30,7 @@ NPCFolder.Name="EclipseNPCs";NPCFolder.Parent=Workspace
 
 local questOrder={"Tutorial_01","Tutorial_02","Main_01","Main_02","Main_03"}
 local shopForNPC={ScholarIven="General",CaptainMira="Blacksmith",SecretMerchant="Secret"}
+local npcForShop={General="ScholarIven",Blacksmith="CaptainMira",Secret="SecretMerchant"}
 local function groundPosition(position:Vector3)
     local hit=Workspace:Raycast(position+Vector3.new(0,90,0),Vector3.new(0,-240,0))
     return hit and hit.Position or position
@@ -83,6 +97,12 @@ for id,definition in pairs(Catalog.NPCs) do createNPC(id,definition) end
 
 ShopBuy.OnServerEvent:Connect(function(player,shopId,itemId)
     if typeof(shopId)~="string" or typeof(itemId)~="string" then return end
+    local character=player.Character
+    local playerRoot=character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+    local npcId=npcForShop[shopId]
+    local npc=NPCFolder:FindFirstChild(npcId or "")
+    local npcRoot=npc and npc:FindFirstChild("HumanoidRootPart") :: BasePart?
+    if not playerRoot or not npcRoot or (playerRoot.Position-npcRoot.Position).Magnitude>18 then return end
     local shop=Catalog.Shops[shopId]
     local price=shop and shop.Items[itemId]
     if typeof(price)~="number" or price<0 then return end
