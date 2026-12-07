@@ -20,7 +20,7 @@ local Action=remote("Action","RemoteEvent") :: RemoteEvent
 local TraversalState=remote("TraversalState","RemoteEvent") :: RemoteEvent
 
 local function defaultData()
-    return {Race="Human",RaceChosen=false,Class="",Clan="None",Armor="Traveler",Stats={Strength=0,Endurance=0,Agility=0,Spirit=0},
+    return {Race="Human",RaceChosen=false,Class="",Clan="None",Armor="Traveler",Stats={Strength=0,Endurance=0,Agility=0,Spirit=0,Luck=0,Stealth=0,Intelligence=0,Defense=0,Vitality=0,Stamina=0},
         OwnedArmors={Traveler=true},OwnedMounts={AshenSteed=true},OwnedGliders={WandererGlider=true},
         ActiveQuest=nil,QuestProgress={},CompletedQuests={}}
 end
@@ -28,7 +28,7 @@ local function sanitize(data:any)
     local d=defaultData();if typeof(data)~="table" then return d end
     if Catalog.Races[data.Race] then d.Race=data.Race end
     d.RaceChosen=data.RaceChosen==true
-    if data.Class=="Archer" or data.Class=="Warrior" or data.Class=="Tank" or data.Class=="Mage" or data.Class=="Necromancer" then d.Class=data.Class end
+    if data.Class=="Archer" or data.Class=="Warrior" or data.Class=="Tank" or data.Class=="Mage" or data.Class=="Necromancer" or data.Class=="Assassin" then d.Class=data.Class end
     if Catalog.Clans[data.Clan] then d.Clan=data.Clan end
     if Catalog.Armors[data.Armor] then d.Armor=data.Armor end
     if typeof(data.Stats)=="table" then
@@ -85,19 +85,28 @@ local function applyStats(player:Player)
     local dynastyAgility=player:GetAttribute("EclipseDynastyAgility") or 0
     local dynastySpirit=player:GetAttribute("EclipseDynastySpirit") or 0
     local dynastyStamina=player:GetAttribute("EclipseDynastyStamina") or 0
-    local maxStamina=(race.Stamina or 100)+stats.Endurance*5+math.max(0,level-1)*0.35+dynastyStamina+dynastyEndurance*0.25
+    local maxStamina=(race.Stamina or 100)+stats.Endurance*5+stats.Stamina*7+math.max(0,level-1)*0.35+dynastyStamina+dynastyEndurance*0.25
     player:SetAttribute("EclipseLevel",level)
     player:SetAttribute("EclipseRace",d.Race)
     local owner=player.Name=="miguelff7_83738"
     player:SetAttribute("EclipseOwner",owner)
     player:SetAttribute("EclipseClass",owner and "Owner" or d.Class)
-    local classStats={Archer={Damage=1,AbilityDamage=1.08,Range=1.25,Defense=1},Warrior={Damage=1.16,AbilityDamage=1.16,Range=1,Defense=1},Tank={Damage=0.92,AbilityDamage=0.92,Range=1,Defense=0.72},Mage={Damage=1,AbilityDamage=1.08,Range=1.2,Defense=1},Necromancer={Damage=1,AbilityDamage=1.04,Range=1.1,Defense=1}}
+    local classStats={Archer={Damage=1,AbilityDamage=1.08,Range=1.25,Defense=1},Warrior={Damage=1.16,AbilityDamage=1.16,Range=1,Defense=1},Tank={Damage=0.92,AbilityDamage=0.92,Range=1,Defense=0.72},Mage={Damage=1,AbilityDamage=1.08,Range=1.2,Defense=1},Necromancer={Damage=1,AbilityDamage=1.04,Range=1.1,Defense=1},Assassin={Damage=1.10,AbilityDamage=1.05,Range=1,Defense=1.05}}
     local class=classStats[d.Class] or {Damage=1,AbilityDamage=1,Range=1,Defense=1}
     if owner then class={Damage=1.16,AbilityDamage=1.16,Range=1.25,Defense=0.72} end
+    if d.Class=="Assassin" then class={Damage=1.10,AbilityDamage=1.05,Range=1,Defense=1.05} end
     player:SetAttribute("EclipseClassDamageMultiplier",class.Damage)
     player:SetAttribute("EclipseClassAbilityDamageMultiplier",class.AbilityDamage)
     player:SetAttribute("EclipseClassRangeMultiplier",class.Range)
     player:SetAttribute("EclipseClassDefenseMultiplier",class.Defense)
+    player:SetAttribute("EclipseLuck",stats.Luck)
+    player:SetAttribute("EclipseLuckDropBonus",math.clamp(stats.Luck*0.004,0,0.40))
+    player:SetAttribute("EclipseStealth",stats.Stealth+(d.Class=="Assassin" and 25 or 0))
+    player:SetAttribute("EclipseIntelligence",stats.Intelligence)
+    player:SetAttribute("EclipseDefense",stats.Defense)
+    player:SetAttribute("EclipseVitality",stats.Vitality)
+    player:SetAttribute("EclipseStaminaStat",stats.Stamina)
+    player:SetAttribute("EclipseClassWeaponBonus",d.Class=="Warrior" and "Sword" or d.Class=="Archer" and "Bow" or d.Class=="Tank" and "Shield" or d.Class=="Mage" and "Staff" or d.Class=="Necromancer" and "Grimoire" or d.Class=="Assassin" and "Daggers" or "All")
     player:SetAttribute("EclipseClan",d.Clan)
     player:SetAttribute("EclipseArmor",d.Armor)
     player:SetAttribute("EclipseCarryWeight",weight)
@@ -196,7 +205,7 @@ Action.OnServerEvent:Connect(function(player,action,value)
     if action=="ChooseRace" and typeof(value)=="string" and Catalog.Races[value] then
         if d.RaceChosen then return end
         d.Race=value;d.RaceChosen=true;player:SetAttribute("EclipseRaceChosen",true)
-    elseif action=="ChooseClass" and typeof(value)=="string" and (value=="Archer" or value=="Warrior" or value=="Tank" or value=="Mage" or value=="Necromancer") then
+    elseif action=="ChooseClass" and typeof(value)=="string" and (value=="Archer" or value=="Warrior" or value=="Tank" or value=="Mage" or value=="Necromancer" or value=="Assassin") then
         if d.Class~="" or player.Name=="miguelff7_83738" then return end
         d.Class=value
     elseif action=="JoinClan" and typeof(value)=="string" and Catalog.Clans[value] then
