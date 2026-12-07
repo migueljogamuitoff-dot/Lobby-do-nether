@@ -425,11 +425,11 @@ local function makeWinterTree(parent:Instance,position:Vector3,scale:number?)
     trunk.Position=position+Vector3.new(0,3*s,0);trunk.Anchored=true;trunk.Material=Enum.Material.Wood
     trunk.Color=Color3.fromRGB(91,61,41);trunk.Parent=model
     for level=1,4 do
-        local crown=Instance.new("Part");crown.Name="SnowPineTier";crown.Shape=Enum.PartType.Cone
+        local crown=Instance.new("Part");crown.Name="SnowPineTier";crown.Shape=Enum.PartType.Ball
         crown.Size=Vector3.new((13-level*1.7)*s,7*s,(13-level*1.7)*s)
         crown.Position=position+Vector3.new(0,(6+level*2.45)*s,0);crown.Anchored=true
         crown.Material=Enum.Material.Grass;crown.Color=Color3.fromRGB(29,99,65);crown.Parent=model
-        local snow=Instance.new("Part");snow.Name="SnowOnPine";snow.Shape=Enum.PartType.Cone
+        local snow=Instance.new("Part");snow.Name="SnowOnPine";snow.Shape=Enum.PartType.Ball
         snow.Size=Vector3.new((13-level*1.7)*s,7*s,(13-level*1.7)*s)
         snow.Position=crown.Position+Vector3.new(0,0.35*s,0);snow.Anchored=true;snow.Material=Enum.Material.Snow
         snow.Color=Color3.fromRGB(221,239,249);snow.Transparency=0.32;snow.Parent=model
@@ -633,13 +633,16 @@ local function startEvent(duration:number)
     end)
 end
 local function stopEvent()
-    eventToken+=1;active=false;expiresAt=0
+    eventToken+=1;active=false;expiresAt=0;forceSeasonUntil=0
     Workspace:SetAttribute("EclipseChristmasEvent",false)
     if eventFolder then eventFolder:Destroy();eventFolder=nil end
     State:FireAllClients({Active=false,Name="Festival de Natal",NextEventAt=(math.floor(os.time()/Christmas.EventInterval)+1)*Christmas.EventInterval})
 end
 EventControl.Event:Connect(function(action:string,id:string,duration:number)
-    if id~=Christmas.EventId then return end
+    if id~=Christmas.EventId then
+        if action=="Stop" and (id=="" or id==nil) and active then stopEvent() end
+        return
+    end
     if action=="Start" then startEvent(math.clamp(tonumber(duration) or Christmas.EventDuration,60,7200))
     elseif action=="Stop" then stopEvent() end
 end)
