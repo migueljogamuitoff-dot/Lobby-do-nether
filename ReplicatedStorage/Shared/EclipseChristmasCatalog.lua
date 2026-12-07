@@ -46,6 +46,12 @@ C.Recipes={
     KrampusScythe={Name="Foice de Krampus",Description="Uma arma pesada feita com os chifres do demônio natalino.",Grant="Weapon",Output="KrampusScythe",Costs={KrampusHorn=6,SnowflakeCoin=14}},
     ToymakerArmor={Name="Armadura do Mestre Brinquedeiro",Description="Uma armadura construída com engrenagens do soldado de brinquedo.",Grant="Armor",Output="ToymakerArmor",Costs={ClockworkGear=7,ReindeerBell=4}},
     NorthStarMantle={Name="Manto da Estrela do Norte",Description="Manto raro tecido com a essência da estrela do Papai Noel.",Grant="Armor",Output="NorthStarMantle",Costs={SantaStar=3,CandyCane=2}},
+    DraconicHeartplate={Name="Couraça do Coração Dracônico",Description="Armadura feita com o coração e as escamas do Dragão Invasor.",Grant="Armor",Output="DraconicHeartplate",Costs={DragonHeart=3,DragonScale=8,BossEssence=4}},
+    DragonHeartblade={Name="Lâmina do Coração Dracônico",Description="Uma espada pesada forjada com o núcleo do dragão.",Grant="Weapon",Output="DragonHeartblade",Costs={DragonHeart=5,DragonScale=12}},
+    DeathKnightRegalia={Name="Regalia do Cavaleiro Sem Cabeça",Description="Armadura negra feita com fragmentos do cavaleiro.",Grant="Armor",Output="DeathKnightRegalia",Costs={DeathKnightFragment=8,BossEssence=5}},
+    OathbreakerBlade={Name="Lâmina Quebra-Juramento",Description="A última promessa de Kael se transforma em uma espada lendária.",Grant="Weapon",Output="OathbreakerBlade",Costs={BloodOathShard=8,VoidEssence=6,LastPromiseRelic=1}},
+    OathboundMantle={Name="Manto do Último Juramento",Description="Um manto criado com a memória de Mira e Kael.",Grant="Armor",Output="OathboundMantle",Costs={BloodOathShard=5,LastPromiseRelic=2}},
+    AshenCoreArmor={Name="Armadura do Núcleo das Cinzas",Description="Uma armadura forjada com os núcleos dos guardiões do Vale.",Grant="Armor",Output="AshenCoreArmor",Costs={AshenCore=6,AshenOre=12,BossEssence=2}},
 }
 C.Bosses={
     {Id="SnowGolem",Name="Guardião do Boneco de Neve",Title="O Coração da Nevasca",Material="SnowHeart",MaterialMin=2,MaterialMax=4,Health=260000,Damage=180,Speed=15,XP=9500,Color=Color3.fromRGB(177,218,239),Kind="SnowGolem"},
