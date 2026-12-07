@@ -285,6 +285,20 @@ local function equipCosmetic(player:Player,id:string)
         piece("BandanaKnot",Vector3.new(0.4,0.4,0.4),CFrame.new(0.58,-0.18,0.2),gold,Enum.PartType.Ball)
     elseif def.Family=="Mask" or def.Family=="MaskHalf" then
         piece("MaskPlate",Vector3.new(1.35,0.62,0.22),CFrame.new(0,-0.12,-0.3),def.Color,Enum.PartType.Block)
+    elseif def.Family=="Christmas" then
+        if id=="CosNoelChifres" then
+            piece("ReindeerHornL",Vector3.new(0.28,1.25,0.28),CFrame.new(-0.5,0.72,0),gold,Enum.PartType.Wedge)
+            piece("ReindeerHornR",Vector3.new(0.28,1.25,0.28),CFrame.new(0.5,0.72,0),gold,Enum.PartType.Wedge)
+        elseif id=="CosNoelEstrela" then
+            piece("NorthStar",Vector3.new(0.55,0.55,0.55),CFrame.new(0,0.7,0),gold,Enum.PartType.Ball,Enum.Material.Neon)
+            piece("StarRay",Vector3.new(0.16,1.25,0.16),CFrame.new(0,0.7,0),gold,Enum.PartType.Block,Enum.Material.Neon)
+        elseif id=="CosNoelCoroa" then
+            for n=1,5 do piece("HolidayCrown"..n,Vector3.new(0.16,0.52,0.16),CFrame.new((n-3)*0.28,0.42,0),gold,Enum.PartType.Wedge) end
+        elseif id=="CosNoelCapuz" then
+            piece("SnowHoodTrim",Vector3.new(1.5,0.22,1.25),CFrame.new(0,0.36,0),Color3.fromRGB(245,250,255),Enum.PartType.Cylinder)
+        else
+            piece("AuroraHalo",Vector3.new(1.9,0.12,1.9),CFrame.new(0,0.56,0),Color3.fromRGB(95,218,255),Enum.PartType.Cylinder,Enum.Material.Neon)
+        end
     end
     local accent=Instance.new("Part");accent.Name="CosmeticAccent";accent.Size=Vector3.new(0.28,0.28,0.28);accent.Shape=Enum.PartType.Ball;accent.Color=gold;accent.Material=Enum.Material.Neon;accent.CanCollide=false;accent.Massless=true;accent.Parent=accessory
     accent.CFrame=handle.CFrame*CFrame.new(0,0.42,-0.36)
