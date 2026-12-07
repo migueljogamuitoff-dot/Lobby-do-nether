@@ -33,7 +33,7 @@ local function hit(p:Player,m:Model,damage:number,element:string?)
  local hum=m:FindFirstChildOfClass("Humanoid");local root=m:FindFirstChild("HumanoidRootPart")
  if not enemy(m) or not hum or not root or hum.Health<=0 then return end
  m:SetAttribute("LastDamagerUserId",p.UserId)
- local final=damage*(p:GetAttribute("EclipseClassDamageMultiplier") or 1)
+ local final=damage*(p:GetAttribute("EclipseClassAbilityDamageMultiplier") or 1)
  hum:TakeDamage(final)
  if element then
   m:SetAttribute("EclipseElement",element)
