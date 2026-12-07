@@ -79,7 +79,7 @@ local function waitForCore(player:Player)
 end
 local function applyBuffs(player:Player)
     local d=profiles[player.UserId];if not d then return end
-    local total={Health=0,Strength=0,Endurance=0,Agility=0,Spirit=0,Stamina=0,Energy=0,Gold=0,Healing=0,Damage=0,Defense=0}
+    local total={Health=0,Strength=0,Endurance=0,Agility=0,Spirit=0,Stamina=0,Energy=0,Gold=0,Healing=0,Damage=0,Defense=0,Gathering=0,Mining=0,Fishing=0,Hunting=0,Trade=0}
     local dominantRarity="Common"
     local rarityRank={Common=1,Uncommon=2,Rare=3,Epic=4,Legendary=5,Mythic=6,Demon=7,Archangel=8}
     local sources={{"Races",d.RaceVariant},{"Clans",d.ClanVariant},{"Families",d.Family},{"Religions",d.Religion}}
@@ -104,6 +104,11 @@ local function applyBuffs(player:Player)
     player:SetAttribute("EclipseDynastyEnergy",total.Energy+total.Spirit)
     player:SetAttribute("EclipseDynastyGoldBonus",total.Gold)
     player:SetAttribute("EclipseDynastyHealing",total.Healing)
+    player:SetAttribute("EclipseDynastyGathering",total.Gathering+total.Mining+total.Fishing+total.Hunting)
+    player:SetAttribute("EclipseDynastyMining",total.Mining)
+    player:SetAttribute("EclipseDynastyFishing",total.Fishing)
+    player:SetAttribute("EclipseDynastyHunting",total.Hunting)
+    player:SetAttribute("EclipseDynastyTrade",total.Trade)
     local raceVisualId=d.RaceVariant
     local character=player.Character
     if character and character:GetAttribute("EclipseDynastyVisualId")~=raceVisualId then
@@ -140,6 +145,8 @@ local function applyBuffs(player:Player)
     player:SetAttribute("EclipseClanRarity",clan and clan.Rarity or "Common")
     player:SetAttribute("EclipseFamilyRarity",family and family.Rarity or "Common")
     player:SetAttribute("EclipseReligionRarity",religion and religion.Rarity or "Common")
+    local canFly=isOwner or d.RaceVariant=="Aurelia" or d.RaceVariant=="Elyon" or d.RaceVariant=="DreadSeraph"
+    player:SetAttribute("EclipseCanFly",canFly)
     player:SetAttribute("EclipseBlessed",d.Blessed or isOwner)
     player:SetAttribute("EclipsePrayerStreak",d.PrayerStreak)
 end
