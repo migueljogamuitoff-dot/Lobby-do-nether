@@ -15,7 +15,7 @@ local Redeem=remote("Redeem","RemoteFunction") :: RemoteFunction
 local Feedback=remote("Feedback","RemoteEvent") :: RemoteEvent
 
 -- Launch date: 06 Dec 2026. All codes expire exactly two calendar months later.
-local expiresAt=os.time({year=2027,month=2,day=6,hour=0,min=0,sec=0})
+local expiresAt=os.time({year=2027,month=2,day=7,hour=2,min=59,sec=59})
 local launchDay={year=2026,month=12,day=6}
 local codes={
     RELEASE={Gold=500,XP=250,Items={{Id="EmberPotion",Amount=5}},LaunchExclusive=true},
@@ -32,7 +32,7 @@ local function normalize(value:any):string
     return string.upper((value:gsub("%s+",""))):sub(1,32)
 end
 local function isLaunchDay():boolean
-    local now=os.date("!*t")
+    local now=os.date("!*t",os.time()-3*60*60)
     return now.year==launchDay.year and now.month==launchDay.month and now.day==launchDay.day
 end
 local function grant(player:Player,reward:any)
@@ -94,4 +94,4 @@ Redeem.OnServerInvoke=function(player:Player,rawCode:any)
     end
     return true,message
 end
-print("[ECLIPSE] Redeem codes online; expiry 2027-02-06 UTC.")
+print("[ECLIPSE] Redeem codes online; expiry 2027-02-06 23:59:59 America/Sao_Paulo.")
