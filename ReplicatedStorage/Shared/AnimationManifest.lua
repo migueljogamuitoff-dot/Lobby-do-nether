@@ -13,7 +13,8 @@ local slots = {
 }
 local sets = {
     "Fists","Sword","Light","Heavy","Dual","Bow","Staff","Shield","Dagger",
-    "Spear","Grimoire","Pickaxe","Axe","Hammer","Whip","Tool",
+    "Spear","Grimoire","Pickaxe","Axe","Hammer","Whip","Tool","Katana","Greatsword",
+    "Scythe","Crossbow","Mace","Claws","Lance","FishingRod","Hoe","Sickle",
 }
 local Manifest = {}
 for _, setName in ipairs(sets) do
