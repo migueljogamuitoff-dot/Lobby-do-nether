@@ -50,6 +50,10 @@ local function renderInventory()
                 row(item.Name,rarity.."  •  Quantidade: "..entry.Amount,actionText,function() action:FireServer("EquipWeapon",entry.Id) end)
             elseif item.Type=="Consumable" then
                 row(item.Name,item.Description or rarity.."  •  x"..entry.Amount,"USAR",function() action:FireServer("UsePotion",entry.Id) end)
+            elseif item.Type=="Cosmetic" then
+                row(item.Name,item.Description or rarity,"EQUIPAR",function() action:FireServer("EquipCosmetic",entry.Id) end)
+            elseif item.Type=="Pet" then
+                row(item.Name,item.Description or rarity,"EQUIPAR",function() action:FireServer("EquipPet",entry.Id) end)
             else
                 row(item.Name,rarity.."  •  x"..entry.Amount,"DETALHES",function() end)
             end
