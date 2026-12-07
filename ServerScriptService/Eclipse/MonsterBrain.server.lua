@@ -172,7 +172,7 @@ local function register(model:Instance)
                 if random:NextNumber()<=math.min(0.85,0.38*(1+luck)) then service.AddItem(killer,dropId,1) end
             end
             local necromancy=_G.EclipseNecromancyService
-            if necromancy and necromancy.OnMonsterDefeated then necromancy.OnMonsterDefeated(killer,model,profile,false) end
+            if necromancy and necromancy.OnMonsterDefeated then necromancy.OnMonsterDefeated(killer,model,profile,CollectionService:HasTag(model,"EclipseBoss")) end
             local monsterId=tostring(model:GetAttribute("MonsterId") or "AshWolf")
             local pet=Catalog.Pets and Catalog.Pets[monsterId.."Pet"]
             if pet and random:NextNumber()<=math.min(0.25,pet.Chance*(1+(killer:GetAttribute("EclipseLuckDropBonus") or 0))) then service.AddItem(killer,pet.Id,1) end
