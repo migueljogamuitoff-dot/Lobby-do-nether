@@ -24,7 +24,9 @@ local function hook(model:Instance)
         local api=_G.EclipseProfileService
         local material=materialFor(model)
         if api and api.AddItem then
-            local amount=Random.new():NextInteger(1,3)
+            local minimum=math.max(1,math.floor(tonumber(model:GetAttribute("EclipseBossMaterialMin")) or 1))
+            local maximum=math.max(minimum,math.floor(tonumber(model:GetAttribute("EclipseBossMaterialMax")) or 3))
+            local amount=Random.new():NextInteger(minimum,maximum)
             api.AddItem(player,material,amount)
             local remote=game:GetService("ReplicatedStorage"):FindFirstChild("EclipseEvents")
             local notice=remote and remote:FindFirstChild("Notice")
