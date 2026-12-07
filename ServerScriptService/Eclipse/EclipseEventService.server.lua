@@ -165,7 +165,7 @@ local function spawnHeadlessRider(position:Vector3?)
     local model,hum,root=makeHumanoidModel("CAVALEIRO SEM CABEÇA • NÍVEL 2000",Color3.fromRGB(24,22,30),spawnAt)
     if not model or not hum or not root then return nil end
     activeHeadlessRider=model
-    model:SetAttribute("EclipseHeadlessKnight",true)
+    model:SetAttribute("EclipseHeadlessKnight",true);model:SetAttribute("EclipseBossMaterial","DeathKnightFragment")
     model:SetAttribute("MonsterId","RuinKnight");model:SetAttribute("MaxHealth",2500000)
     model:SetAttribute("Damage",2000);model:SetAttribute("Speed",26);model:SetAttribute("XPReward",30000)
     model:SetAttribute("AttackDelay",1.25);model:SetAttribute("EclipseBossLevel",2000);model:SetAttribute("EclipseUndeadBoss",true)
@@ -224,7 +224,7 @@ local function spawnDragonBoss()
     if not model or not hum or not root then return nil end
     model:SetAttribute("MonsterId","RuinKnight");model:SetAttribute("MaxHealth",1800000)
     model:SetAttribute("Damage",950);model:SetAttribute("Speed",21);model:SetAttribute("XPReward",12000)
-    model:SetAttribute("AttackDelay",1.4);model:SetAttribute("EclipseDragonBoss",true)
+    model:SetAttribute("AttackDelay",1.4);model:SetAttribute("EclipseDragonBoss",true);model:SetAttribute("EclipseBossMaterial","DragonHeart")
     hum.DisplayName="DRAGÃO INVASOR • LV. 1200"
     local body=addWeld(model,root,"DragonChest",Vector3.new(3.8,3.2,7.2),CFrame.new(0,-0.3,0.4),Color3.fromRGB(71,32,38),Enum.Material.Slate)
     addWeld(model,root,"DragonNeck",Vector3.new(2.0,2.8,3.4),CFrame.new(0,0.9,-3.9)*CFrame.Angles(math.rad(-18),0,0),Color3.fromRGB(99,42,40),Enum.Material.Slate)
