@@ -355,7 +355,7 @@ Os atributos distribuíveis agora incluem **Força, Vigor, Agilidade, Espírito,
 O botão **STATUS** abre um painel 3D no mundo, preso ao personagem em forma de BillboardGui, não um painel que cobre a tela. O personagem fica parado enquanto consulta os atributos; outros jogadores próximos também conseguem ver o painel. Fechar o painel restaura a movimentação.
 
 ### Almas e súditos do Necromante
-Derrotar monstros concede almas ao Necromante. Os corpos derrotados podem receber um prompt temporário de extração: a chance é maior para criaturas comuns e menor para inimigos poderosos e chefes. Sombras extraídas ficam desbloqueadas; outras podem ser compradas com almas no menu **ALMAS**. Súditos mais fortes têm mais vida e dano PvE, mas continuam abaixo da força original do monstro.
+Derrotar monstros concede almas ao Necromante. Os corpos derrotados podem receber um prompt temporário de extração: a chance é maior para criaturas comuns e menor para inimigos poderosos e chefes. Sombras extraídas ficam desbloqueadas; outras podem ser compradas com almas no menu **ALMAS**. O súdito equipado pode ser melhorado até o nível 20 com almas: aumenta vida e dano PvE, e o dano PvP continua limitado a 500.
 
 No PvP opcional, os dois jogadores precisam ativar PvP. Súditos só entram na luta contra jogadores que também ativaram PvP e já estão em combate. Eles atacam a cada 3,5 segundos; o dano PvP é escalonado por tipo de sombra (100 a 500) e há limite de dois súditos por Necromante.
 
