@@ -8,7 +8,7 @@ local folder=ReplicatedStorage:WaitForChild("EclipseClassCombat")
 local action=folder:WaitForChild("Action") :: RemoteEvent
 local feedback=folder:WaitForChild("Feedback") :: RemoteEvent
 local gui=Instance.new("ScreenGui");gui.Name="EclipseClassCombatHUD";gui.ResetOnSpawn=false;gui.DisplayOrder=36;gui.Parent=player:WaitForChild("PlayerGui")
-local frame=Instance.new("Frame");frame.Name="ClassAbilities";frame.Size=UDim2.fromOffset(154,250);frame.Position=UDim2.new(0,12,0.22,0);frame.BackgroundColor3=Color3.fromRGB(19,16,31);frame.BackgroundTransparency=0.12;frame.Parent=gui
+local frame=Instance.new("Frame");frame.Name="ClassAbilities";frame.Size=UDim2.fromOffset(154,250);frame.Position=UDim2.new(1,-166,0.22,0);frame.BackgroundColor3=Color3.fromRGB(19,16,31);frame.BackgroundTransparency=0.12;frame.Parent=gui
 local round=Instance.new("UICorner");round.CornerRadius=UDim.new(0,13);round.Parent=frame
 local pad=Instance.new("UIPadding");pad.PaddingTop=UDim.new(0,6);pad.PaddingLeft=UDim.new(0,8);pad.PaddingRight=UDim.new(0,8);pad.Parent=frame
 local layout=Instance.new("UIListLayout");layout.Padding=UDim.new(0,4);layout.SortOrder=Enum.SortOrder.LayoutOrder;layout.Parent=frame
