@@ -540,12 +540,13 @@ end)
 -- One game day lasts one real hour. Each new day performs one deterministic event roll.
 local scheduledDay=-1
 task.spawn(function()
+    task.wait(25)
     while true do
         task.wait(2)
         local dayIndex=math.floor(os.time()/3600)
         if dayIndex~=scheduledDay then
             scheduledDay=dayIndex
-            if not activeId then
+            if not activeId and Workspace:GetAttribute("EclipsePrivateInstance")~=true then
                 local daily=Random.new(dayIndex+game.PlaceId)
                 local ticket=daily:NextInteger(1,1000000)
                 local eventId=nil
