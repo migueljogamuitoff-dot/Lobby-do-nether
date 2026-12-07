@@ -73,6 +73,7 @@ local function costText(costs:any)
     table.sort(parts)
     return table.concat(parts," • ")
 end
+local renderCalendar,renderShop,renderForge
 local function afterAction()
     task.delay(0.45,function()
         refresh()
@@ -84,7 +85,7 @@ local function afterAction()
         end
     end)
 end
-local function renderCalendar()
+renderCalendar=function()
     clear()
     local day=tonumber(status.Day) or 0
     heading("DIÁRIO DE NATAL • DIA "..day.." DE 25")
