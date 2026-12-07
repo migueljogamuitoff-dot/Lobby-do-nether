@@ -298,12 +298,13 @@ C.EventMounts = {
 }
 
 C.Kingdoms = {
-    Emberfall={Name="Reino de Emberfall",Capital="Cidadela de Emberfall",Color=Color3.fromRGB(166,75,65),Position=Vector3.new(-185,8,-125)},
-    Luminara={Name="Reino de Luminara",Capital="Aurora de Luminara",Color=Color3.fromRGB(215,190,117),Position=Vector3.new(185,8,-130)},
-    Noxvale={Name="Reino de Noxvale",Capital="Fortaleza de Noxvale",Color=Color3.fromRGB(105,88,166),Position=Vector3.new(-175,8,155)},
-    Sylvaris={Name="Reino de Sylvaris",Capital="Bosque-Coroa",Color=Color3.fromRGB(75,145,102),Position=Vector3.new(175,8,155)},
+    Emberfall={Name="Reino de Emberfall",Capital="Cidadela das Brasas",Color=Color3.fromRGB(166,75,65),Position=Vector3.new(-520,8,-480)},
+    Luminara={Name="Reino de Luminara",Capital="Aurora Dourada",Color=Color3.fromRGB(215,190,117),Position=Vector3.new(520,8,-480)},
+    Noxvale={Name="Reino de Noxvale",Capital="Fortaleza Sombria",Color=Color3.fromRGB(105,88,166),Position=Vector3.new(-520,8,480)},
+    Sylvaris={Name="Reino de Sylvaris",Capital="Bosque-Coroa",Color=Color3.fromRGB(75,145,102),Position=Vector3.new(520,8,480)},
 }
 C.OwnerOnly = {
+    Race={Id="FirstCreator",Name="O Primeiro Criador",Rarity="Archangel",Base="Human",Bonus={Strength=999999,Health=999999,Endurance=999999,Agility=999999,Spirit=999999,Stamina=999999,Energy=999999,Healing=999999}},
     Clan={Id="OwnerClan",Name="O Primeiro Criador",Rarity="Archangel",Bonus={Strength=999999,Health=999999,Endurance=999999,Agility=999999,Spirit=999999}},
     Family={Id="OwnerFamily",Name="Família do Dono",Rarity="Archangel",Bonus={Strength=999999,Health=999999,Endurance=999999,Agility=999999,Spirit=999999,Gold=999999}},
     Religion={Id="OwnerReligion",Name="A Igreja do Criador",Rarity="Archangel",Bonus={Strength=999999,Health=999999,Endurance=999999,Agility=999999,Spirit=999999,Healing=999999}},
