@@ -206,7 +206,7 @@ local function grantClassStarter(player:Player)
     local p=profiles[player.UserId]
     local class=player:GetAttribute("EclipseClass")
     if not p or not loaded[player.UserId] or typeof(class)~="string" or class=="" or p.ClassStarterGranted then return end
-    local starter={Warrior="TrainingBlade",Assassin="TrainingDaggers",Mage="ApprenticeStaff",Necromancer="SoulGrimoire",Medic="MedicStaff",Miner="MinerPickaxe",BeastTamer="TamerWhip"}
+    local starter={Warrior="TrainingBlade",Assassin="TrainingDaggers",Mage="ApprenticeStaff",Necromancer="SoulGrimoire",Medic="MedicStaff",Miner="MinerPickaxe",BeastTamer="TamerWhip",Smith="SmithHammer"}
     if class=="Owner" then
         for _,id in ipairs({"TrainingBlade","TrainingDaggers","ApprenticeStaff","SoulGrimoire","TrainingBow","TrainingShield"}) do if not findItem(p,id) then table.insert(p.Inventory,{Id=id,Amount=1,Equipped=false}) end end
         if not p.Equipment.Weapon or p.Equipment.Weapon=="" then p.Equipment.Weapon="TrainingBlade" end
