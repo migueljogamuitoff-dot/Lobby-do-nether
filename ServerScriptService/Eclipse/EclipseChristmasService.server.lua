@@ -415,10 +415,11 @@ local function spawnBoss(parent:Instance,definition:any,position:Vector3)
         local killer=typeof(killerId)=="number" and Players:GetPlayerByUserId(killerId)
         if not killer then return end
         local inventory=getInventory(killer)
+        local luck=math.clamp(killer:GetAttribute("EclipseLuckDropBonus") or 0,0,0.4)
         if inventory and inventory.AddItem then
             inventory.AddItem(killer,"Gingerbread",rng:NextInteger(12,35))
-            if rng:NextNumber()<0.55 then inventory.AddItem(killer,"SnowflakeCoin",1) end
-            if rng:NextNumber()<0.035 then inventory.AddItem(killer,"CandyCane",1) end
+            if rng:NextNumber()<0.55*(1+luck) then inventory.AddItem(killer,"SnowflakeCoin",1) end
+            if rng:NextNumber()<0.035*(1+luck) then inventory.AddItem(killer,"CandyCane",1) end
         end
         local necromancy=_G.EclipseNecromancyService
         if necromancy and necromancy.OnMonsterDefeated then necromancy.OnMonsterDefeated(killer,model,definition,true) end
@@ -426,8 +427,8 @@ local function spawnBoss(parent:Instance,definition:any,position:Vector3)
         local christmasPetIds={Santa="SantaPet",SnowGolem="SnowGolemPet",Krampus="KrampusPet",Nutcracker="ToyGeneralPet"}
         local petId=christmasPetIds[definition.Id]
         local pet=petId and Catalog.Pets and Catalog.Pets[petId]
-        if pet and rng:NextNumber()<=pet.Chance and inventory and inventory.AddItem then inventory.AddItem(killer,petId,1);table.insert(drops,pet.Name) end
-        if rng:NextNumber()<0.02 and inventory and inventory.AddItem then
+        if pet and rng:NextNumber()<=pet.Chance*(1+luck) and inventory and inventory.AddItem then inventory.AddItem(killer,petId,1);table.insert(drops,pet.Name) end
+        if rng:NextNumber()<0.02*(1+luck) and inventory and inventory.AddItem then
             local seasonal={}
             for cosmeticId,cosmetic in pairs(Catalog.Cosmetics or {}) do if cosmetic.Seasonal then table.insert(seasonal,cosmeticId) end end
             if #seasonal>0 then local cosmeticId=seasonal[rng:NextInteger(1,#seasonal)];inventory.AddItem(killer,cosmeticId,1);table.insert(drops,Catalog.Items[cosmeticId].Name) end
