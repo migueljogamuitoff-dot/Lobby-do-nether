@@ -13,6 +13,7 @@ local currentTrack:AnimationTrack?
 local character:Model?
 local humanoid:Humanoid?
 local weaponSet="Fists"
+local landUntil=0
 local function stopAll(fade:number)
     for _,track in pairs(tracks) do if track.IsPlaying then track:Stop(fade) end end
     currentTrack=nil
@@ -32,9 +33,9 @@ local function loadSet(model:Model,setName:string)
             animation.AnimationId=id:match("^rbxassetid://") and id or ("rbxassetid://"..id)
             local ok,track=pcall(function() return animator:LoadAnimation(animation) end)
             if ok and track then
-                local locomotion=name=="Idle" or name=="Walk" or name=="Run" or name=="Sprint"
-                    or name=="Jump" or name=="Fall" or name=="Land"
-                track.Priority=locomotion and (name=="Idle" and Enum.AnimationPriority.Idle or Enum.AnimationPriority.Movement) or Enum.AnimationPriority.Action
+                local movement=name=="Idle" or name=="Walk" or name=="Run" or name=="Sprint"
+                    or name=="Jump" or name=="Fall" or name=="Land" or name:match("^Climb")~=nil or name:match("^Mount")~=nil
+                track.Priority=movement and (name=="Idle" and Enum.AnimationPriority.Idle or Enum.AnimationPriority.Movement) or Enum.AnimationPriority.Action
                 track.Looped=name=="Idle" or name=="Walk" or name=="Run" or name=="Sprint"
                     or name=="ClimbIdle" or name=="MountIdle" or name=="MountWalk" or name=="MountRun"
                 tracks[name]=track
@@ -71,6 +72,9 @@ local function bind(model:Model)
     character=model;humanoid=model:WaitForChild("Humanoid") :: Humanoid
     currentSet=""
     updateSet()
+    humanoid.StateChanged:Connect(function(_,newState)
+        if newState==Enum.HumanoidStateType.Landed then landUntil=os.clock()+0.24;play("Land") end
+    end)
     model.ChildAdded:Connect(function(child)
         if child:IsA("Tool") then task.defer(function() updateSet();play("Equip") end) end
     end)
@@ -91,13 +95,19 @@ RunService.Heartbeat:Connect(function()
     if not character or not humanoid or not character.Parent or not humanoid.Parent then return end
     local root=character:FindFirstChild("HumanoidRootPart") :: BasePart?
     local speed=root and Vector3.new(root.AssemblyLinearVelocity.X,0,root.AssemblyLinearVelocity.Z).Magnitude or 0
-    if humanoid:GetAttribute("EclipseClimbing")==true then
+    if humanoid.SeatPart and humanoid.FloorMaterial==Enum.Material.Air then
+        if root and root.AssemblyLinearVelocity.Y< -2 then play("MountFall") else play("MountJump") end
+    elseif humanoid:GetAttribute("EclipseClimbing")==true then
         local heavy=weaponSet=="Heavy" or weaponSet=="Axe" or weaponSet=="Hammer"
         if heavy then play("ClimbHeavy") elseif speed>0.8 then play("ClimbUp") else play("ClimbIdle") end
     elseif humanoid.SeatPart then
         if speed>13 then play("MountRun") elseif speed>1.2 then play("MountWalk") else play("MountIdle") end
     elseif character:GetAttribute("EclipsePlanting")==true then
         play("PlantDig")
+    elseif humanoid:GetState()==Enum.HumanoidStateType.Jumping then
+        play("Jump")
+    elseif os.clock()<landUntil then
+        play("Land")
     elseif humanoid.FloorMaterial==Enum.Material.Air and root and root.AssemblyLinearVelocity.Y< -2 then
         play("Fall")
     elseif speed>18 then
