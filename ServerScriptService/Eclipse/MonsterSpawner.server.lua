@@ -6,6 +6,19 @@ local CollectionService=game:GetService("CollectionService")
 local ServerStorage=game:GetService("ServerStorage")
 local Workspace=game:GetService("Workspace")
 local rng=Random.new(8142)
+local generatedWorld=Workspace:WaitForChild("EclipseGeneratedWorld",120)
+if not generatedWorld then
+    warn("[ECLIPSE] Monster spawner aborted: generated world folder was not created.")
+    return
+end
+local waitStarted=os.clock()
+while generatedWorld.Parent and generatedWorld:GetAttribute("WorldReady")~=true and os.clock()-waitStarted<120 do
+    task.wait(0.2)
+end
+if generatedWorld:GetAttribute("WorldReady")~=true then
+    warn("[ECLIPSE] Monster spawner aborted: world generation did not finish.")
+    return
+end
 
 local assets=ServerStorage:FindFirstChild("EclipseAssets") or Instance.new("Folder")
 assets.Name="EclipseAssets";assets.Parent=ServerStorage
