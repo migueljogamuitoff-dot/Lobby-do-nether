@@ -78,7 +78,7 @@ RunService:BindToRenderStep("EclipseRemoteAnimationEngine",Enum.RenderPriority.C
         local t=os.clock()
         local tool=character:FindFirstChildOfClass("Tool")
         local weaponType=tool and (tool:GetAttribute("EclipseWeaponSet") or tool:GetAttribute("EclipseWeaponType") or tool:GetAttribute("WeaponType")) or "Fists"
-        local aliases={Light="Sword",Daggers="Dual"};weaponType=aliases[weaponType] or weaponType
+        local aliases={Light="Sword",Daggers="Dual",Katana="Sword",Greatsword="Heavy",Scythe="Heavy",Mace="Heavy",Claws="Dual",Lance="Spear",Crossbow="Bow",FishingRod="Staff",Hoe="Pickaxe",Sickle="Dual"};weaponType=aliases[weaponType] or weaponType
         local drawn=tool~=nil
         local toolIdentity=tool and (tool:GetAttribute("WeaponId") or tool.Name) or nil
         if toolIdentity~=state.LastTool then
