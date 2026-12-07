@@ -243,8 +243,50 @@ local function equipCosmetic(player:Player,id:string)
     handle.Shape=def.Shape=="Cylinder" and Enum.PartType.Cylinder or def.Shape=="Ball" and Enum.PartType.Ball or Enum.PartType.Block
     handle.Color=def.Color;handle.Material=(def.Rarity=="Legendary" or def.Rarity=="Mythic") and Enum.Material.Neon or Enum.Material.Metal
     handle.CanCollide=false;handle.CanTouch=false;handle.CanQuery=false;handle.Massless=true;handle.Parent=accessory
-    local attachment=Instance.new("Attachment");attachment.Name="HatAttachment";attachment.Position=Vector3.new(0,0.25,0);attachment.Parent=handle
-    local accent=Instance.new("Part");accent.Name="CosmeticAccent";accent.Size=Vector3.new(0.28,0.28,0.28);accent.Shape=Enum.PartType.Ball;accent.Color=Color3.fromRGB(245,225,170);accent.Material=Enum.Material.Neon;accent.CanCollide=false;accent.Massless=true;accent.Parent=accessory
+    local faceFamily=def.Family=="Mask" or def.Family=="MaskHalf" or def.Family=="Visor" or def.Family=="Goggles" or def.Family=="Monocle"
+    local attachment=Instance.new("Attachment");attachment.Name=faceFamily and "FaceFrontAttachment" or "HatAttachment"
+    attachment.Position=faceFamily and Vector3.new(0,0,-0.32) or Vector3.new(0,0.25,0);attachment.Parent=handle
+    local function piece(name:string,size:Vector3,offset:CFrame,color:Color3,shape:Enum.PartType,material:Enum.Material?)
+        local part=Instance.new("Part");part.Name=name;part.Size=size;part.Shape=shape;part.Color=color;part.Material=material or Enum.Material.Metal
+        part.CanCollide=false;part.CanTouch=false;part.CanQuery=false;part.Massless=true;part.Parent=accessory
+        part.CFrame=handle.CFrame*offset
+        local weld=Instance.new("WeldConstraint");weld.Part0=handle;weld.Part1=part;weld.Parent=part
+    end
+    local gold=Color3.fromRGB(245,211,128)
+    if def.Family=="Antlers" or def.Family=="Horns" then
+        piece("LeftHorn",Vector3.new(0.28,1.25,0.3),CFrame.new(-0.52,0.72,0)*CFrame.Angles(0,0,math.rad(-25)),gold,Enum.PartType.Wedge)
+        piece("RightHorn",Vector3.new(0.28,1.25,0.3),CFrame.new(0.52,0.72,0)*CFrame.Angles(0,0,math.rad(25)),gold,Enum.PartType.Wedge)
+    elseif def.Family=="Ears" then
+        piece("LeftEar",Vector3.new(0.38,0.9,0.28),CFrame.new(-0.65,0.45,0),def.Color,Enum.PartType.Wedge)
+        piece("RightEar",Vector3.new(0.38,0.9,0.28),CFrame.new(0.65,0.45,0),def.Color,Enum.PartType.Wedge)
+    elseif def.Family=="Crown" or def.Family=="Tiara" or def.Family=="Circlet" or def.Family=="CircletMoon" then
+        for n=1,5 do local x=(n-3)*0.28;piece("CrownPoint"..n,Vector3.new(0.16,0.48,0.16),CFrame.new(x,0.42,0),gold,Enum.PartType.Wedge) end
+    elseif def.Family=="Halo" then
+        piece("HaloGlow",Vector3.new(1.95,0.1,1.95),CFrame.new(0,0.55,0),gold,Enum.PartType.Cylinder,Enum.Material.Neon)
+    elseif def.Family=="Goggles" then
+        piece("LensLeft",Vector3.new(0.48,0.38,0.18),CFrame.new(-0.32,0,-0.25),Color3.fromRGB(90,207,235),Enum.PartType.Ball,Enum.Material.Glass)
+        piece("LensRight",Vector3.new(0.48,0.38,0.18),CFrame.new(0.32,0,-0.25),Color3.fromRGB(90,207,235),Enum.PartType.Ball,Enum.Material.Glass)
+    elseif def.Family=="Monocle" then
+        piece("MonocleLens",Vector3.new(0.55,0.55,0.14),CFrame.new(0.38,0,-0.25),Color3.fromRGB(115,210,245),Enum.PartType.Ball,Enum.Material.Glass)
+    elseif def.Family=="Feather" then
+        piece("FeatherPlume",Vector3.new(0.35,1.55,0.2),CFrame.new(0.45,0.72,0),gold,Enum.PartType.Wedge)
+    elseif def.Family=="Star" then
+        piece("StarVertical",Vector3.new(0.22,1.2,0.22),CFrame.new(0,0.7,0),gold,Enum.PartType.Block,Enum.Material.Neon)
+        piece("StarHorizontal",Vector3.new(1.2,0.22,0.22),CFrame.new(0,0.7,0),gold,Enum.PartType.Block,Enum.Material.Neon)
+    elseif def.Family=="Laurel" then
+        for n=1,4 do piece("LaurelLeaf"..n,Vector3.new(0.25,0.4,0.18),CFrame.new((n-2.5)*0.42,0.38,0),Color3.fromRGB(93,174,112),Enum.PartType.Ball) end
+    elseif def.Family=="Crest" then
+        piece("CrestFin",Vector3.new(0.35,1.25,0.25),CFrame.new(0,0.72,0),gold,Enum.PartType.Wedge)
+    elseif def.Family=="Hood" then
+        piece("HoodRim",Vector3.new(1.45,0.2,1.25),CFrame.new(0,0.32,0),gold,Enum.PartType.Cylinder)
+    elseif def.Family=="Visor" then
+        piece("VisorFront",Vector3.new(1.7,0.28,0.2),CFrame.new(0,0,-0.25),gold,Enum.PartType.Block)
+    elseif def.Family=="Bandana" then
+        piece("BandanaKnot",Vector3.new(0.4,0.4,0.4),CFrame.new(0.58,-0.18,0.2),gold,Enum.PartType.Ball)
+    elseif def.Family=="Mask" or def.Family=="MaskHalf" then
+        piece("MaskPlate",Vector3.new(1.35,0.62,0.22),CFrame.new(0,-0.12,-0.3),def.Color,Enum.PartType.Block)
+    end
+    local accent=Instance.new("Part");accent.Name="CosmeticAccent";accent.Size=Vector3.new(0.28,0.28,0.28);accent.Shape=Enum.PartType.Ball;accent.Color=gold;accent.Material=Enum.Material.Neon;accent.CanCollide=false;accent.Massless=true;accent.Parent=accessory
     accent.CFrame=handle.CFrame*CFrame.new(0,0.42,-0.36)
     local weld=Instance.new("WeldConstraint");weld.Part0=handle;weld.Part1=accent;weld.Parent=accent
     hum:AddAccessory(accessory)
