@@ -208,7 +208,9 @@ end
 function API.AdvanceQuest(player:Player,kind:string,target:string,amount:number)
     local d=getData(player);if not d or not d.ActiveQuest then return end
     local q=Catalog.Quests[d.ActiveQuest]
-    if not q or q.Type~=kind or q.Target~=target then return end
+    local targetMatches=q and q.Target==target
+    if q and kind=="EquipWeapon" and q.Target=="TrainingBlade" and (target=="TrainingDaggers" or target=="ApprenticeStaff" or target=="SoulGrimoire") then targetMatches=true end
+    if not q or q.Type~=kind or not targetMatches then return end
     d.QuestProgress[d.ActiveQuest]=math.min(q.Count,(d.QuestProgress[d.ActiveQuest] or 0)+amount)
     if d.QuestProgress[d.ActiveQuest]>=q.Count then
         local completedId=d.ActiveQuest
