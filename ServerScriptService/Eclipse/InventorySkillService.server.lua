@@ -306,14 +306,16 @@ Players.PlayerAdded:Connect(function(player)
     profiles[player.UserId]=sanitize(ok and data or nil);loaded[player.UserId]=true
     if not ok then warn("[ECLIPSE] Profile load failed; starter profile used.") end
     local p=profiles[player.UserId]
-    local weaponId=p.Equipment and p.Equipment.Weapon
-    if weaponId and Catalog.Weapons[weaponId] then
-        player.CharacterAdded:Connect(function()
-            task.wait(0.5);makeWeaponTool(player,weaponId)
-            local current=profiles[player.UserId];if current and current.Equipment.Cosmetic and current.Equipment.Cosmetic~="" then equipCosmetic(player,current.Equipment.Cosmetic) end
-        end)
-        if player.Character then task.defer(makeWeaponTool,player,weaponId) end
+    local function refreshEquippedGear()
+        task.wait(0.5)
+        local current=profiles[player.UserId];if not current then return end
+        local weaponId=current.Equipment and current.Equipment.Weapon
+        if weaponId and Catalog.Weapons[weaponId] then makeWeaponTool(player,weaponId) end
+        local cosmeticId=current.Equipment and current.Equipment.Cosmetic
+        if cosmeticId and cosmeticId~="" then equipCosmetic(player,cosmeticId) end
     end
+    player.CharacterAdded:Connect(refreshEquippedGear)
+    if player.Character then task.defer(refreshEquippedGear) end
     player:SetAttribute("EclipseEquippedPet",p.Equipment.Pet or "")
     publish(player)
     player:GetAttributeChangedSignal("EclipseClass"):Connect(function() task.defer(grantClassStarter,player) end)
