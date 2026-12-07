@@ -12,11 +12,11 @@ local keys={"Up","Down","Left","Right"}
 local function bind(player:Player,character:Model)
     local humanoid=character:WaitForChild("Humanoid") :: Humanoid
     local root=character:WaitForChild("HumanoidRootPart") :: BasePart
-    local state={fallY=nil,fallStarted=0,challenge=nil,success=false,damageHeight=0}
+    local state={fallY=nil,fallStarted=0,challenge=nil,success=false,attempted=false}
     states[player]=state
     humanoid.StateChanged:Connect(function(_,newState)
         if newState==Enum.HumanoidStateType.Freefall then
-            state.fallY=root.Position.Y;state.fallStarted=os.clock();state.challenge=nil;state.success=false
+            state.fallY=root.Position.Y;state.fallStarted=os.clock();state.challenge=nil;state.success=false;state.attempted=false
         elseif newState==Enum.HumanoidStateType.Landed or newState==Enum.HumanoidStateType.Running then
             if state.fallY then
                 local drop=math.max(0,state.fallY-root.Position.Y)
@@ -33,7 +33,7 @@ local function bind(player:Player,character:Model)
     task.spawn(function()
         while character.Parent and humanoid.Health>0 do
             task.wait(0.08)
-            if state.fallY and not state.challenge and not state.success
+            if state.fallY and not state.challenge and not state.success and not state.attempted
                 and os.clock()-state.fallStarted>0.42
                 and root.AssemblyLinearVelocity.Y < -55
                 and state.fallY-root.Position.Y>18
@@ -41,7 +41,7 @@ local function bind(player:Player,character:Model)
                 local sequence={}
                 for i=1,4 do sequence[i]=keys[rng:NextInteger(1,#keys)] end
                 local token=tostring(rng:NextInteger(100000,999999)).."-"..tostring(math.floor(os.clock()*1000))
-                state.challenge={sequence=sequence,index=1,token=token,expires=os.clock()+2.15}
+                state.attempted=true\n                state.challenge={sequence=sequence,index=1,token=token,expires=os.clock()+2.15}
                 remote:FireClient(player,"Start",sequence,token,2.15)
             end
             if state.challenge and os.clock()>state.challenge.expires then
