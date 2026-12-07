@@ -45,8 +45,12 @@ end
 local function findWeapon(model:Model)
     local tool=model:FindFirstChildOfClass("Tool")
     if not tool then return "Fists",false end
-    local kind=tool:GetAttribute("WeaponType")
-    return typeof(kind)=="string" and kind or "Light",true
+    local kind=tool:GetAttribute("EclipseWeaponSet") or tool:GetAttribute("EclipseWeaponType") or tool:GetAttribute("WeaponType")
+    if typeof(kind)~="string" then kind="Sword" end
+    local aliases={Light="Sword",Sword="Sword",Heavy="Heavy",Dual="Dual",Bow="Bow",Staff="Staff",
+        Shield="Shield",Dagger="Dagger",Daggers="Dual",Spear="Spear",Grimoire="Grimoire",
+        Pickaxe="Pickaxe",Axe="Axe",Hammer="Hammer",Whip="Whip"}
+    return aliases[kind] or kind,true
 end
 local function bind(model:Model)
     character=model
@@ -194,9 +198,22 @@ RunService:BindToRenderStep(bindName,Enum.RenderPriority.Character.Value+1,funct
     end
 
     if humanoid.SeatPart then
+        -- Rider-only mount posing: the mount model keeps its own gait controller.
+        -- Unarmed riders hold both reins/saddle; armed riders keep one hand on the reins.
         rArm=CFrame.Angles(math.rad(-58),0,math.rad(8))
         lArm=CFrame.Angles(math.rad(-58),0,math.rad(-8))
         rElbow=CFrame.Angles(math.rad(-34),0,0);lElbow=CFrame.Angles(math.rad(-34),0,0)
+        if weaponDrawn then
+            if weaponType=="Heavy" or weaponType=="Axe" or weaponType=="Hammer" then
+                rArm=CFrame.Angles(math.rad(-34),math.rad(12),math.rad(48))
+                rElbow=CFrame.Angles(math.rad(-62),0,0)
+                lArm=CFrame.Angles(math.rad(-60),0,math.rad(-8))
+            else
+                rArm=CFrame.Angles(math.rad(-42),math.rad(8),math.rad(38))
+                rElbow=CFrame.Angles(math.rad(-38),0,0)
+                lArm=CFrame.Angles(math.rad(-62),0,math.rad(-8))
+            end
+        end
         rHip=CFrame.Angles(math.rad(-68),0,0);lHip=CFrame.Angles(math.rad(-68),0,0)
         waist=CFrame.Angles(math.rad(-4),0,0)
     elseif character:GetAttribute("EclipseDashActive")==true then
@@ -216,11 +233,25 @@ RunService:BindToRenderStep(bindName,Enum.RenderPriority.Character.Value+1,funct
         rHip=CFrame.Angles(math.rad(8),0,0);lHip=CFrame.Angles(math.rad(8),0,0)
     elseif climb then
         local climbWave=math.sin(t*5.5)
+        local heavyClimb=weaponDrawn and (weaponType=="Heavy" or weaponType=="Axe" or weaponType=="Hammer")
+        local climbFatigue=heavyClimb and 1.55 or (weaponDrawn and 1.16 or 1)
+        -- Alternating hand-over-hand climbing; heavy weapons pull the torso down
+        -- and leave the weapon arm lower, as if its weight is dragging on the wall.
         rArm=CFrame.Angles(math.rad(-105+climbWave*24),0,math.rad(12))
         lArm=CFrame.Angles(math.rad(-105-climbWave*24),0,math.rad(-12))
         rElbow=CFrame.Angles(math.rad(-28),0,0);lElbow=CFrame.Angles(math.rad(-28),0,0)
+        if weaponDrawn and (weaponType=="Sword" or weaponType=="Dagger" or weaponType=="Dual") then
+            rArm=CFrame.Angles(math.rad(-76+climbWave*15),math.rad(8),math.rad(34))
+            rElbow=CFrame.Angles(math.rad(-48),0,0)
+            lArm=CFrame.Angles(math.rad(-112-climbWave*20),0,math.rad(-10))
+        elseif heavyClimb then
+            rArm=CFrame.Angles(math.rad(-54+climbWave*10),math.rad(12),math.rad(46))
+            rElbow=CFrame.Angles(math.rad(-70),0,0)
+            lArm=CFrame.Angles(math.rad(-92-climbWave*12),0,math.rad(-18))
+            waist=CFrame.Angles(math.rad(-22*climbFatigue),math.rad(-5),0)
+        end
         rHip=CFrame.Angles(math.rad(climbWave*17),0,0);lHip=CFrame.Angles(math.rad(-climbWave*17),0,0)
-        waist=CFrame.Angles(math.rad(-15),0,0)
+        if not heavyClimb then waist=CFrame.Angles(math.rad(-15),0,0) end
     elseif airborne and character:GetAttribute("EclipseMeteorFalling")==true then
         -- Full meteor dive: torso leads the fall, arms sweep back and legs trail behind.
         rootPose=CFrame.Angles(math.rad(-18),0,0)
