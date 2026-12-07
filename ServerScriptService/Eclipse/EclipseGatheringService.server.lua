@@ -80,6 +80,8 @@ local function makeNode(kind:string,pos:Vector3,index:number)
         if not api or not api.AddItem then return end
         local item,amount=reward(kind)
         local professionBonus=player:GetAttribute("EclipseDynastyGathering") or 0
+        if player:GetAttribute("EclipseClass")=="Miner" and kind=="Ore" then professionBonus+=35 end
+        if player:GetAttribute("EclipseClass")=="BeastTamer" and kind=="Hunt" then professionBonus+=15 end
         local rarityBonus=math.clamp(player:GetAttribute("EclipseRarityGatherChance") or 0,0,1)
         if rng:NextNumber()<rarityBonus then amount+=1 end
         amount=math.clamp(amount+(professionBonus>=30 and 1 or 0),1,8)
