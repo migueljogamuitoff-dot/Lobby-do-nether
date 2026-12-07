@@ -109,6 +109,7 @@ local pets={
     DeathKnightPet={Id="DeathKnightPet",Name="Mini Cavaleiro Sem Cabeça",MonsterId="DeathKnight",Chance=0.00001,Tier=5,Seasonal=false},
     DragonPet={Id="DragonPet",Name="Mini Dragão Invasor",MonsterId="Dragon",Chance=0.00001,Tier=5,Seasonal=false},
     SnowGolemPet={Id="SnowGolemPet",Name="Mini Guardião da Neve",MonsterId="SnowGolem",Chance=0.00001,Tier=4,Seasonal=true},
+    ElfPet={Id="ElfPet",Name="Mini Elfo de Noelheim",MonsterId="Elf",Chance=0.00001,Tier=3,Seasonal=true},
     KrampusPet={Id="KrampusPet",Name="Mini Krampus",MonsterId="Krampus",Chance=0.00001,Tier=5,Seasonal=true},
     ToyGeneralPet={Id="ToyGeneralPet",Name="Mini General dos Brinquedos",MonsterId="Nutcracker",Chance=0.00001,Tier=4,Seasonal=true},
     SantaPet={Id="SantaPet",Name="Mini Papai Noel",MonsterId="Santa",Chance=0.00001,Tier=5,Seasonal=true}
