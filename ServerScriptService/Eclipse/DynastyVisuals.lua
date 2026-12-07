@@ -1,5 +1,9 @@
 --!strict
--- ECLIPSE | High-rarity bloodline visuals. All parts are server-created and replicated.
+-- ECLIPSE | Rare bloodline visuals: giant creator yin-yang wings, two-tone Aurelia,
+-- icy Elyon feathers and dark DreadSeraph wings. Feather particles match each wing's color.
+local Debris=game:GetService("Debris")
+local TweenService=game:GetService("TweenService")
+local Workspace=game:GetService("Workspace")
 local V={}
 local function part(parent:Instance,name:string,size:Vector3,cf:CFrame,color:Color3,material:Enum.Material)
     local p=Instance.new("Part");p.Name=name;p.Size=size;p.CFrame=cf;p.Color=color;p.Material=material
@@ -9,38 +13,88 @@ end
 local function attach(base:BasePart,p:BasePart)
     local w=Instance.new("WeldConstraint");w.Part0=base;w.Part1=p;w.Parent=p
 end
+local function featherColor(style:string,side:number,color:Color3,accent:Color3)
+    if style=="FirstCreator" or style=="Aurelia" then
+        return side<0 and Color3.fromRGB(18,19,26) or Color3.fromRGB(255,252,239),
+            side<0 and Color3.fromRGB(75,78,91) or Color3.fromRGB(255,255,255)
+    end
+    return color,accent
+end
+local function emitFeathers(model:Model,wingRoot:BasePart,side:number,style:string,color:Color3,accent:Color3,width:number)
+    local main=featherColor(style,side,color,accent)
+    task.spawn(function()
+        while model.Parent and wingRoot.Parent do
+            task.wait(style=="FirstCreator" and 0.55 or 0.82)
+            if not model.Parent or not wingRoot.Parent then break end
+            local feather=Instance.new("WedgePart")
+            feather.Name="Falling_"..style.."_Feather"
+            feather.Size=Vector3.new(style=="FirstCreator" and 0.24 or 0.17,style=="FirstCreator" and 0.95 or 0.68,0.07)
+            feather.Color=main;feather.Material=Enum.Material.SmoothPlastic
+            feather.Anchored=true;feather.CanCollide=false;feather.CanTouch=false;feather.CanQuery=false
+            local localOffset=Vector3.new(side*width*0.34,0,-0.28)
+            local start=wingRoot.CFrame*CFrame.new(localOffset)
+            feather.CFrame=start*CFrame.Angles(math.rad(math.random(-25,25)),math.rad(math.random(0,360)),math.rad(math.random(-35,35)))
+            feather.Parent=Workspace
+            local drift=Vector3.new(math.random(-26,26)/10,-math.random(38,65)/10,math.random(-20,20)/10)
+            local target=feather.CFrame*CFrame.new(drift)*CFrame.Angles(math.rad(math.random(-90,90)),math.rad(math.random(-120,120)),math.rad(math.random(-80,80)))
+            local tween=TweenService:Create(feather,TweenInfo.new(2.6,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{
+                CFrame=target,Transparency=1,
+            })
+            tween:Play();Debris:AddItem(feather,2.8)
+        end
+    end)
+end
 local function featherWing(model:Model,torso:BasePart,folder:Folder,color:Color3,accent:Color3,style:string)
+    local creator=style=="FirstCreator"
+    local aurelia=style=="Aurelia"
+    local width=creator and 14.2 or aurelia and 7.1 or style=="Elyon" and 6.6 or 6.0
+    local count=creator and 16 or aurelia and 10 or style=="Elyon" and 9 or 8
     for side=-1,1,2 do
-        local width=style=="Elyon" and 5.8 or style=="DreadSeraph" and 4.8 or 5.2
-        local root=part(folder,"WingRoot",Vector3.new(0.34,0.45,width),torso.CFrame*CFrame.new(side*1.15,0.85,0.18)*CFrame.Angles(0,0,math.rad(side*(style=="DreadSeraph" and 18 or 8))),color,Enum.Material.SmoothPlastic)
+        local main,accentColor=featherColor(style,side,color,accent)
+        local root=part(folder,creator and "CreatorWingRoot" or "WingRoot",
+            Vector3.new(width,0.55,0.65),
+            torso.CFrame*CFrame.new(side*width*0.48,0.88,0.24)*CFrame.Angles(0,0,math.rad(side*(creator and 8 or 5))),
+            main,Enum.Material.SmoothPlastic)
         attach(torso,root)
-        local count=style=="Elyon" and 7 or 6
-        for i=1,count do
-            local t=(i-1)/(count-1)
-            local length=style=="DreadSeraph" and (2.2+t*2.2) or (2.0+t*2.7)
-            local x=side*(1.1+t*0.48)
-            local y=0.65-t*0.92
-            local z=-1.0-t*0.52
-            local feather=part(folder,"WingFeather",Vector3.new(0.28,length,0.7),
-                torso.CFrame*CFrame.new(x,y,z)*CFrame.Angles(math.rad(-18-t*16),0,math.rad(side*(13+t*11))),i%2==0 and accent or color,Enum.Material.SmoothPlastic)
-            attach(torso,feather)
+        for layer=1,(creator and 2 or 1) do
+            for i=1,count do
+                local t=(i-1)/(count-1)
+                local length
+                if creator then length=5.3+t*5.6+(layer==2 and 0.8 or 0)
+                elseif aurelia then length=3.4+t*3.2
+                elseif style=="Elyon" then length=3.0+t*2.9
+                else length=2.8+t*2.8 end
+                local x=side*(1.15+t*(width*0.84))
+                local y=0.62-t*(creator and 2.7 or 1.1)+(layer==2 and 0.45 or 0)
+                local z=-0.82-t*(creator and 2.8 or 1.8)+(layer==2 and 0.34 or 0)
+                local feather=part(folder,creator and "CreatorFeather" or "WingFeather",
+                    Vector3.new(creator and 0.42 or 0.32,length,creator and 0.85 or 0.7),
+                    torso.CFrame*CFrame.new(x,y,z)*CFrame.Angles(math.rad(-18-t*(creator and 25 or 18)),0,math.rad(side*(13+t*(creator and 18 or 12)))),
+                    (i+layer)%4==0 and accentColor or main,Enum.Material.SmoothPlastic)
+                feather.Shape=Enum.PartType.Wedge;attach(torso,feather)
+            end
         end
-        if style=="Aurelia" then
-            local outer=part(folder,"WingHaloFeather",Vector3.new(0.25,3.8,0.55),torso.CFrame*CFrame.new(side*2.0,1.3,-2.5)*CFrame.Angles(math.rad(-35),0,math.rad(side*26)),accent,Enum.Material.Neon)
-            attach(torso,outer)
-        elseif style=="DreadSeraph" then
-            local barb=part(folder,"WingBone",Vector3.new(0.3,4.7,0.42),torso.CFrame*CFrame.new(side*2.0,0.8,-1.9)*CFrame.Angles(math.rad(-35),0,math.rad(side*30)),accent,Enum.Material.Neon)
-            attach(torso,barb)
+        -- Long outer pinions make the silhouette readable even from a distance.
+        for i=1,(creator and 5 or 3) do
+            local t=i/(creator and 5 or 3)
+            local pinion=part(folder,"OuterFlightPinion",Vector3.new(0.38,creator and 10.5 or 6.0,0.65),
+                torso.CFrame*CFrame.new(side*(width*0.70+t*1.5),0.05-t*0.65,-2.0-t*0.65)
+                    *CFrame.Angles(math.rad(-30-t*12),0,math.rad(side*(20+t*13))),
+                main,Enum.Material.SmoothPlastic)
+            pinion.Shape=Enum.PartType.Wedge;attach(torso,pinion)
         end
+        emitFeathers(model,root,side,style,color,accent,width)
     end
 end
 local function halo(head:BasePart,folder:Folder,color:Color3,style:string)
     local ring=part(folder,"DivineHalo",Vector3.new(0.18,0.18,2.25),head.CFrame*CFrame.new(0,1.45,0)*CFrame.Angles(math.rad(90),0,0),color,Enum.Material.Neon)
-    ring.Shape=Enum.PartType.Cylinder
-    attach(head,ring)
+    ring.Shape=Enum.PartType.Cylinder;attach(head,ring)
     if style=="Elyon" then
         local arc=part(folder,"SecondHaloArc",Vector3.new(0.12,0.12,2.85),head.CFrame*CFrame.new(0,1.72,0)*CFrame.Angles(math.rad(90),0,math.rad(24)),Color3.fromRGB(130,215,255),Enum.Material.Neon)
         arc.Shape=Enum.PartType.Cylinder;attach(head,arc)
+    elseif style=="FirstCreator" then
+        local outer=part(folder,"CreatorHalo",Vector3.new(0.2,0.2,3.9),head.CFrame*CFrame.new(0,1.9,0)*CFrame.Angles(math.rad(90),0,math.rad(-18)),Color3.fromRGB(234,237,247),Enum.Material.Neon)
+        outer.Shape=Enum.PartType.Cylinder;attach(head,outer)
     end
 end
 local hornPatterns={
@@ -65,18 +119,47 @@ local function demon(model:Model,head:BasePart,torso:BasePart,folder:Folder,id:s
     attach(head,eye)
     if id=="DreadSeraph" then
         featherWing(model,torso,folder,Color3.fromRGB(31,22,44),Color3.fromRGB(155,57,84),"DreadSeraph")
+        local aura=Instance.new("Smoke");aura.Name="DreadSeraphAura";aura.Color=Color3.fromRGB(63,28,77)
+        aura.Opacity=0.18;aura.Size=5;aura.RiseVelocity=1.2;aura.Parent=torso
     end
 end
 local function archangel(model:Model,head:BasePart,torso:BasePart,folder:Folder,id:string)
     if id=="Aurelia" then
+        -- The white and black wings are separate: each one sheds feathers in its own color.
         featherWing(model,torso,folder,Color3.fromRGB(255,247,217),Color3.fromRGB(255,218,115),"Aurelia")
         halo(head,folder,Color3.fromRGB(255,223,125),"Aurelia")
-        local light=Instance.new("PointLight");light.Name="AureliaRadiance";light.Color=Color3.fromRGB(255,225,149);light.Range=18;light.Brightness=1.7;light.Parent=head
+        local light=Instance.new("PointLight");light.Name="AureliaRadiance";light.Color=Color3.fromRGB(255,225,149);light.Range=24;light.Brightness=2.2;light.Parent=head
+        local white=Instance.new("Sparkles");white.Name="AureliaWhiteFeatherSpark";white.SparkleColor=Color3.fromRGB(255,255,244);white.Parent=torso
     else
         featherWing(model,torso,folder,Color3.fromRGB(218,238,255),Color3.fromRGB(125,206,255),"Elyon")
         halo(head,folder,Color3.fromRGB(166,224,255),"Elyon")
-        local light=Instance.new("PointLight");light.Name="ElyonRadiance";light.Color=Color3.fromRGB(140,209,255);light.Range=22;light.Brightness=2;light.Parent=head
+        local light=Instance.new("PointLight");light.Name="ElyonRadiance";light.Color=Color3.fromRGB(140,209,255);light.Range=26;light.Brightness=2.4;light.Parent=head
     end
+end
+local function creator(model:Model,head:BasePart,torso:BasePart,folder:Folder)
+    local white=Color3.fromRGB(255,255,248)
+    local black=Color3.fromRGB(12,13,20)
+    featherWing(model,torso,folder,white,Color3.fromRGB(222,229,242),"FirstCreator")
+    halo(head,folder,Color3.fromRGB(247,249,255),"FirstCreator")
+    local light=Instance.new("PointLight");light.Name="FirstCreatorDualRadiance";light.Color=Color3.fromRGB(225,235,255)
+    light.Range=38;light.Brightness=3.5;light.Parent=torso
+    local smoke=Instance.new("Smoke");smoke.Name="YinShadowAura";smoke.Color=black
+    smoke.Opacity=0.13;smoke.Size=9;smoke.RiseVelocity=1.8;smoke.Parent=torso
+    local sparkles=Instance.new("Sparkles");sparkles.Name="YangLightAura"
+    sparkles.SparkleColor=white;sparkles.Parent=torso
+    -- The paired orbs and halo form a readable yin-yang motif behind the avatar.
+    for side=-1,1,2 do
+        local orbColor=side<0 and black or white
+        local orb=part(folder,side<0 and "YinShadowOrb" or "YangLightOrb",Vector3.new(1.45,1.45,1.45),
+            torso.CFrame*CFrame.new(side*1.45,0.45,0.95),orbColor,Enum.Material.Neon)
+        orb.Shape=Enum.PartType.Ball;attach(torso,orb)
+        local core=part(folder,"DualAuraCore",Vector3.new(0.36,0.36,0.36),
+            orb.CFrame*CFrame.new(0,side<0 and 0.55 or -0.55,0),side<0 and white or black,Enum.Material.Neon)
+        core.Shape=Enum.PartType.Ball;attach(orb,core)
+    end
+    local crown=part(folder,"CreatorCrown",Vector3.new(1.8,0.45,1.65),
+        head.CFrame*CFrame.new(0,0.86,0),Color3.fromRGB(240,241,249),Enum.Material.Neon)
+    crown.Shape=Enum.PartType.Ball;attach(head,crown)
 end
 function V.Apply(character:Model,category:string,id:string)
     local old=character:FindFirstChild("EclipseDynastyVisuals");if old then old:Destroy() end
@@ -84,13 +167,9 @@ function V.Apply(character:Model,category:string,id:string)
     local torso=(character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")) :: BasePart?
     if not head or not torso then return end
     local folder=Instance.new("Folder");folder.Name="EclipseDynastyVisuals";folder.Parent=character
-    if category=="Races" and (id=="Aurelia" or id=="Elyon") then archangel(character,head,torso,folder,id)
+    if category=="Races" and id=="FirstCreator" then creator(character,head,torso,folder)
+    elseif category=="Races" and (id=="Aurelia" or id=="Elyon") then archangel(character,head,torso,folder,id)
     elseif category=="Races" and hornPatterns[id] then demon(character,head,torso,folder,id)
-    elseif category=="Owner" then
-        featherWing(character,torso,folder,Color3.fromRGB(255,248,223),Color3.fromRGB(255,197,69),"Aurelia")
-        halo(head,folder,Color3.fromRGB(255,215,97),"Aurelia")
-        local crown=part(folder,"CreatorCrown",Vector3.new(1.2,0.35,1.15),head.CFrame*CFrame.new(0,0.8,0),Color3.fromRGB(255,210,88),Enum.Material.Neon)
-        crown.Shape=Enum.PartType.Ball;attach(head,crown)
     end
 end
 return V
