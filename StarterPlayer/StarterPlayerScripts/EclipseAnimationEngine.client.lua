@@ -161,11 +161,41 @@ RunService:BindToRenderStep(bindName,Enum.RenderPriority.Character.Value+1,funct
             rArm=CFrame.Angles(math.rad(-48),math.rad(15),math.rad(16))
             lArm=CFrame.Angles(math.rad(-68),math.rad(-15),math.rad(-14))
             rElbow=CFrame.Angles(math.rad(-25),0,0);lElbow=CFrame.Angles(math.rad(-35),0,0)
-        elseif weaponType=="Sword" or weaponType=="Light" then
+        elseif weaponType=="Sword" or weaponType=="Light" or weaponType=="Katana" then
             rArm=CFrame.Angles(math.rad(-30),math.rad(5),math.rad(20))
             lArm=CFrame.Angles(math.rad(-8),math.rad(-8),math.rad(-8))
             rElbow=CFrame.Angles(math.rad(-25),0,0)
             waist*=CFrame.Angles(0,math.rad(-5),0)
+        elseif weaponType=="Bow" or weaponType=="Crossbow" then
+            rArm=CFrame.Angles(math.rad(-22),math.rad(10),math.rad(30))
+            lArm=CFrame.Angles(math.rad(-58),math.rad(-8),math.rad(-28))
+            rElbow=CFrame.Angles(math.rad(-42),0,0);lElbow=CFrame.Angles(math.rad(-24),0,0)
+        elseif weaponType=="Staff" or weaponType=="FishingRod" or weaponType=="Spear" or weaponType=="Lance" then
+            rArm=CFrame.Angles(math.rad(-48),math.rad(12),math.rad(24))
+            lArm=CFrame.Angles(math.rad(-42),math.rad(-12),math.rad(-24))
+            rElbow=CFrame.Angles(math.rad(-34),0,0);lElbow=CFrame.Angles(math.rad(-34),0,0)
+        elseif weaponType=="Shield" then
+            rArm=CFrame.Angles(math.rad(-22),math.rad(5),math.rad(18))
+            lArm=CFrame.Angles(math.rad(-54),math.rad(-8),math.rad(-34))
+            rElbow=CFrame.Angles(math.rad(-28),0,0);lElbow=CFrame.Angles(math.rad(-48),0,0)
+        elseif weaponType=="Grimoire" then
+            rArm=CFrame.Angles(math.rad(-38),math.rad(8),math.rad(30))
+            lArm=CFrame.Angles(math.rad(-52),math.rad(-8),math.rad(-28))
+            rElbow=CFrame.Angles(math.rad(-32),0,0);lElbow=CFrame.Angles(math.rad(-42),0,0)
+        elseif weaponType=="Dagger" or weaponType=="Whip" or weaponType=="Sickle" then
+            rArm=CFrame.Angles(math.rad(-28),math.rad(8),math.rad(26))
+            lArm=CFrame.Angles(math.rad(-10),math.rad(-8),math.rad(-12))
+            rElbow=CFrame.Angles(math.rad(-38),0,0)
+        elseif weaponType=="Axe" or weaponType=="Hammer" or weaponType=="Pickaxe"
+            or weaponType=="Greatsword" or weaponType=="Scythe" or weaponType=="Mace" or weaponType=="Heavy" then
+            rArm=CFrame.Angles(math.rad(-48),math.rad(8),math.rad(34))
+            lArm=CFrame.Angles(math.rad(-38),math.rad(-12),math.rad(-25))
+            rElbow=CFrame.Angles(math.rad(-48),0,0);lElbow=CFrame.Angles(math.rad(-55),0,0)
+            waist*=CFrame.Angles(math.rad(5),math.rad(-7),0)
+        elseif weaponType=="Dual" or weaponType=="Claws" then
+            rArm=CFrame.Angles(math.rad(-34),math.rad(8),math.rad(24))
+            lArm=CFrame.Angles(math.rad(-35),math.rad(-8),math.rad(-24))
+            rElbow=CFrame.Angles(math.rad(-24),0,0);lElbow=CFrame.Angles(math.rad(-24),0,0)
         end
     else
         rArm=CFrame.Angles(math.rad(-7),0,math.rad(8))
