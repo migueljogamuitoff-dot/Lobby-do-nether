@@ -118,7 +118,34 @@ local function tree(at: Vector3, scale: number, autumn: boolean)
         crown.Shape = Enum.PartType.Ball
         crown.CanCollide = false
         crown.CastShadow = true
+        CollectionService:AddTag(crown, "EclipseWindLeaf")
+        crown:SetAttribute("WindStrength", tier == 1 and 0.035 or 0.055)
     end
+end
+
+local function windGrassPatch(at: Vector3, scale: number)
+    local patch = model(root, "WindGrassPatch", at)
+    for bladeIndex = 1, 4 do
+        local angle = rng:NextNumber(0, math.pi * 2)
+        local offset = Vector3.new(math.cos(angle) * rng:NextNumber(0.4, 2.2) * scale, 0.65 * scale, math.sin(angle) * rng:NextNumber(0.4, 2.2) * scale)
+        local blade = part(patch, "GrassBlade", Vector3.new(0.16, rng:NextNumber(0.8, 1.45) * scale, 0.13) * scale,
+            CFrame.new(at + offset) * CFrame.Angles(math.rad(rng:NextNumber(-12, 12)), angle, math.rad(rng:NextNumber(-8, 8))),
+            bladeIndex % 2 == 0 and Color3.fromRGB(67, 105, 66) or Color3.fromRGB(83, 126, 72), Enum.Material.Grass)
+        blade.CanCollide = false
+        blade.CastShadow = false
+        CollectionService:AddTag(blade, "EclipseWindGrass")
+        blade:SetAttribute("WindStrength", rng:NextNumber(0.12, 0.2))
+        blade:SetAttribute("WindPhase", rng:NextNumber(0, math.pi * 2))
+    end
+end
+
+local function windBush(at: Vector3, scale: number)
+    local bush = part(root, "WindBush", Vector3.new(3.4, 2.2, 3.4) * scale,
+        CFrame.new(at + Vector3.new(0, 1.05 * scale, 0)), Color3.fromRGB(43, 86, 61), Enum.Material.Grass, Enum.PartType.Ball)
+    bush.CanCollide = false
+    CollectionService:AddTag(bush, "EclipseWindBush")
+    bush:SetAttribute("WindStrength", 0.045)
+    bush:SetAttribute("WindPhase", rng:NextNumber(0, math.pi * 2))
 end
 
 -- Forest belts, leaving open sightlines in the central combat valley.
@@ -127,7 +154,10 @@ for i = 1, 112 do
     local d = rng:NextNumber(300, 780)
     local x, z = math.cos(a) * d, math.sin(a) * d
     if not (math.abs(x) < 180 and z > 80 and z < 620) then
-        tree(Vector3.new(x, 7, z), rng:NextNumber(0.75, 1.45), rng:NextNumber() < 0.24)
+        local treeScale = rng:NextNumber(0.75, 1.45)
+        tree(Vector3.new(x, 7, z), treeScale, rng:NextNumber() < 0.24)
+        if i % 2 == 0 then windGrassPatch(Vector3.new(x + rng:NextNumber(-12, 12), 7, z + rng:NextNumber(-12, 12)), rng:NextNumber(0.75, 1.2)) end
+        if i % 3 == 0 then windBush(Vector3.new(x + rng:NextNumber(-18, 18), 7, z + rng:NextNumber(-18, 18)), rng:NextNumber(0.8, 1.25)) end
     end
 end
 
