@@ -208,4 +208,5 @@ marker.Transparency = 0.55
 marker.CanCollide = false
 marker.CastShadow = false
 
+root:SetAttribute("WorldReady",true)
 print("[ECLIPSE] Vale das Cinzas generated: rolling terrain, river, forest, village, ruins and Hollow Gate.")
