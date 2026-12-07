@@ -39,17 +39,38 @@ end)
 local function flashSuccess()
     local character=player.Character
     local root=character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-    if not root then return end
-    local highlight=Instance.new("Highlight");highlight.FillColor=Color3.fromRGB(164,93,255);highlight.OutlineColor=Color3.fromRGB(232,211,255)
-    highlight.FillTransparency=0.2;highlight.Parent=character
-    local start=root.CFrame
+    if not character or not root then return end
+    local origin=root.CFrame
     for i=1,3 do
-        local offset=(i%2==0 and -1 or 1)*2.5
-        root.CFrame=start*CFrame.new(offset,1.2,-i*2)
-        task.wait(0.045)
+        local ok,ghost=pcall(function() return character:Clone() end)
+        if ok and ghost then
+            ghost.Name="EclipseFlashAfterimage"
+            for _,object in ipairs(ghost:GetDescendants()) do
+                if object:IsA("Script") or object:IsA("LocalScript") or object:IsA("Humanoid") then
+                    object:Destroy()
+                elseif object:IsA("BasePart") then
+                    object.Anchored=true;object.CanCollide=false;object.CanTouch=false;object.CanQuery=false
+                    object.Material=Enum.Material.ForceField
+                    object.Color=Color3.fromRGB(171,116,255)
+                    object.Transparency=0.48
+                end
+            end
+            ghost:PivotTo(origin*CFrame.new((i%2==0 and -1 or 1)*2.2,0,-i*2.4))
+            ghost.Parent=workspace
+            for _,object in ipairs(ghost:GetDescendants()) do
+                if object:IsA("BasePart") then
+                    TweenService:Create(object,TweenInfo.new(0.2,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Transparency=1}):Play()
+                end
+            end
+            task.delay(0.24,function() if ghost.Parent then ghost:Destroy() end end)
+        end
+        task.wait(0.035)
     end
-    TweenService:Create(root,TweenInfo.new(0.16,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{CFrame=start*CFrame.new(0,0,-5)}):Play()
-    task.delay(0.45,function() if highlight.Parent then highlight:Destroy() end end)
+    local highlight=Instance.new("Highlight")
+    highlight.FillColor=Color3.fromRGB(164,93,255);highlight.OutlineColor=Color3.fromRGB(232,211,255)
+    highlight.FillTransparency=0.15;highlight.OutlineTransparency=0.1;highlight.Parent=character
+    TweenService:Create(highlight,TweenInfo.new(0.3),{FillTransparency=1,OutlineTransparency=1}):Play()
+    task.delay(0.34,function() if highlight.Parent then highlight:Destroy() end end)
 end
 remote.OnClientEvent:Connect(function(action,a,b,c)
     if action=="Start" then
