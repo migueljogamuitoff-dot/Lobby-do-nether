@@ -75,6 +75,10 @@ local function makeNode(kind:string,pos:Vector3,index:number)
         if not ready then return end
         local character=player.Character;local playerRoot=character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
         if not playerRoot or (playerRoot.Position-part.Position).Magnitude>14 then return end
+        if kind=="Herb" then
+            character:SetAttribute("EclipsePlanting",true)
+            task.delay(1.45,function() if character.Parent then character:SetAttribute("EclipsePlanting",false) end end)
+        end
         local level=player:GetAttribute("EclipseLevel") or 1
         local minimum=kind=="Ore" and 3 or kind=="Fishing" and 2 or kind=="Hunt" and 4 or 1
         if level<minimum then notice:FireClient(player,"Requisito: nível "..minimum.." para esta atividade.");return end
