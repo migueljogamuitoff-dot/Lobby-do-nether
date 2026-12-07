@@ -35,7 +35,7 @@ end
 local function defaultData()
     return {Version=1,RaceVariant="Human",ClanVariant="AshenGuard",Family="CommonerLine",Religion="DawnPilgrims",
         Kingdom=nil,OwnedRollMounts={},Blessed=false,PrayerStreak=0,PrayedPhases={},PlayerReligionId=nil,PlayerReligionName=nil,
-        Titles={},LastRoll={},CreatedReligionIds={}}
+        Titles={},LastRoll={},CreatedReligionIds={},PlayerReligionBonus=nil,PlayerReligionRarity="Common"}
 end
 local function sanitize(raw:any)
     local d=defaultData()
@@ -52,6 +52,13 @@ local function sanitize(raw:any)
     if typeof(raw.PrayedPhases)=="table" then d.PrayedPhases=raw.PrayedPhases end
     if typeof(raw.PlayerReligionId)=="string" then d.PlayerReligionId=raw.PlayerReligionId end
     if typeof(raw.PlayerReligionName)=="string" then d.PlayerReligionName=raw.PlayerReligionName end
+    if typeof(raw.PlayerReligionBonus)=="table" then
+        d.PlayerReligionBonus={}
+        for key,value in pairs(raw.PlayerReligionBonus) do
+            if typeof(key)=="string" and typeof(value)=="number" then d.PlayerReligionBonus[key]=math.clamp(value,0,500) end
+        end
+    end
+    if typeof(raw.PlayerReligionRarity)=="string" and Catalog.Rarities[raw.PlayerReligionRarity] then d.PlayerReligionRarity=raw.PlayerReligionRarity end
     if typeof(raw.Titles)=="table" then d.Titles=raw.Titles end
     if typeof(raw.LastRoll)=="table" then d.LastRoll=raw.LastRoll end
     if typeof(raw.CreatedReligionIds)=="table" then d.CreatedReligionIds=raw.CreatedReligionIds end
@@ -88,7 +95,7 @@ local function applyBuffs(player:Player)
     local total={Health=0,Strength=0,Endurance=0,Agility=0,Spirit=0,Stamina=0,Energy=0,Gold=0,Healing=0,Damage=0,Defense=0,Gathering=0,Mining=0,Fishing=0,Hunting=0,Trade=0}
     local dominantRarity="Common"
     local rarityRank={Common=1,Uncommon=2,Rare=3,Epic=4,Legendary=5,Mythic=6,Demon=7,Archangel=8}
-    local sources={{"Races",d.RaceVariant},{"Clans",d.ClanVariant},{"Families",d.Family},{"Religions",d.Religion}}
+    local sources={{"Races",d.RaceVariant},{"Clans",d.ClanVariant},{"Families",d.Family},{"Religions",d.PlayerReligionId and nil or d.Religion}}
     local exclusive={}
     for _,pair in ipairs(sources) do
         local def=findEntry(pair[1],pair[2])
@@ -101,6 +108,14 @@ local function applyBuffs(player:Player)
             local ability=Catalog.RarityAbility[def.Rarity]
             if ability then table.insert(exclusive,ability) end
         end
+    end
+    if d.PlayerReligionId and typeof(d.PlayerReligionBonus)=="table" then
+        local rarity=d.PlayerReligionRarity or "Common"
+        local perk=Catalog.RarityPerks[rarity] or Catalog.RarityPerks.Common
+        for key,value in pairs(d.PlayerReligionBonus) do
+            if total[key]~=nil then total[key]+=math.floor((tonumber(value) or 0)*perk.Multiplier) end
+        end
+        if (rarityRank[rarity] or 1)>(rarityRank[dominantRarity] or 1) then dominantRarity=rarity end
     end
     player:SetAttribute("EclipseDominantRarity",dominantRarity)
     player:SetAttribute("EclipseRarityPerk",(Catalog.RarityPerks[dominantRarity] or Catalog.RarityPerks.Common).Perk)
@@ -154,7 +169,7 @@ local function applyBuffs(player:Player)
     player:SetAttribute("EclipseRaceRarity",race and race.Rarity or "Common")
     player:SetAttribute("EclipseClanRarity",clan and clan.Rarity or "Common")
     player:SetAttribute("EclipseFamilyRarity",family and family.Rarity or "Common")
-    player:SetAttribute("EclipseReligionRarity",religion and religion.Rarity or "Common")
+    player:SetAttribute("EclipseReligionRarity",d.PlayerReligionId and (d.PlayerReligionRarity or "Common") or (religion and religion.Rarity or "Common"))
     local canFly=isOwner or d.RaceVariant=="Aurelia" or d.RaceVariant=="Elyon" or d.RaceVariant=="DreadSeraph"
     player:SetAttribute("EclipseCanFly",canFly)
     player:SetAttribute("EclipseBlessed",d.Blessed or isOwner)
@@ -286,7 +301,7 @@ local function roll(player:Player,category:string)
         local adv=_G.EclipseAdventureService;local ad=adv and adv.GetData(player)
         if ad and result.Base then ad.Clan=result.Base;adv.RefreshStats(player) end
     elseif category=="Family" then d.Family=result.Id
-    elseif category=="Religion" then d.Religion=result.Id;d.PlayerReligionId=nil;d.PlayerReligionName=nil
+    elseif category=="Religion" then d.Religion=result.Id;d.PlayerReligionId=nil;d.PlayerReligionName=nil;d.PlayerReligionBonus=nil;d.PlayerReligionRarity="Common"
     elseif category=="Mount" then
         d.OwnedRollMounts[result.Id]=true
         local growth=_G.EclipseMountGrowthService
@@ -307,7 +322,7 @@ local function createReligion(player:Player,name:string)
     if not owner and (not api or not api.SpendGold(player,10000)) then announce(player,"Criar uma religião custa 10.000 de ouro.");return end
     local id=HttpService:GenerateGUID(false)
     local registry=getFaithRegistry()
-    local faith={Id=id,Name=name,Founder=player.UserId,FounderName=player.Name,Members=1,CreatedAt=os.time()}
+    local faith={Id=id,Name=name,Founder=player.UserId,FounderName=player.Name,Members=1,CreatedAt=os.time(),Rarity="Common",Bonus={Spirit=5,Healing=3,Stamina=3}}
     registry[id]=faith
     local ok,err=pcall(function()
         faithStore:UpdateAsync("all",function(old)
@@ -317,7 +332,7 @@ local function createReligion(player:Player,name:string)
         end)
     end)
     if not ok then if not owner and api then api.AddGold(player,10000) end;warn("[ECLIPSE] Faith save failed: "..tostring(err));announce(player,"Não foi possível registrar sua religião. O ouro foi devolvido.");return end
-    d.PlayerReligionId=id;d.PlayerReligionName=name
+    d.PlayerReligionId=id;d.PlayerReligionName=name;d.PlayerReligionBonus=faith.Bonus;d.PlayerReligionRarity=faith.Rarity
     table.insert(d.CreatedReligionIds,id);applyBuffs(player);publishFull(player);task.spawn(save,player)
     announce(player,"A religião "..name.." foi fundada! Outros aventureiros podem se juntar a ela.")
 end
@@ -325,7 +340,7 @@ local function joinReligion(player:Player,id:string)
     local registry=getFaithRegistry();local faith=registry[id]
     if not faith then announce(player,"Essa religião não existe mais.");return end
     local d=profiles[player.UserId];if not d then return end
-    d.PlayerReligionId=id;d.PlayerReligionName=faith.Name
+    d.PlayerReligionId=id;d.PlayerReligionName=faith.Name;d.PlayerReligionBonus=faith.Bonus or {Spirit=5,Healing=3};d.PlayerReligionRarity=faith.Rarity or "Common"
     pcall(function()
         faithStore:UpdateAsync("all",function(old)
             local current=typeof(old)=="table" and old or {}
