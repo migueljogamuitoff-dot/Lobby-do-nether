@@ -92,7 +92,7 @@ local function createNPC(id:string,definition:any)
     ornament("TravelMantle",Vector3.new(2.25,2.65,0.22),CFrame.new(0,-0.04,0.63),Color3.fromRGB(35,30,46),Enum.Material.Fabric)
     ornament("ShoulderCollar",Vector3.new(2.15,0.35,1.25),CFrame.new(0,0.78,0.03),definition.Color:Lerp(Color3.new(0,0,0),0.26),Enum.Material.Fabric)
     if id=="ElderRowan" then
-        ornament("RowanHood",Vector3.new(1.75,0.65,1.55),head.CFrame:ToObjectSpace(torso.CFrame)*CFrame.new(0,1.95,0),Color3.fromRGB(54,72,59),Enum.Material.Fabric,Enum.PartType.Ball)
+        ornament("RowanHood",Vector3.new(1.75,0.65,1.55),CFrame.new(0,2.05,0),Color3.fromRGB(54,72,59),Enum.Material.Fabric,Enum.PartType.Ball)
         ornament("MentorStaff",Vector3.new(0.18,4.3,0.18),CFrame.new(-1.55,0.25,0),Color3.fromRGB(91,66,48),Enum.Material.Wood)
         ornament("StaffCrystal",Vector3.new(0.38,0.48,0.38),CFrame.new(-1.55,2.55,0),Color3.fromRGB(137,103,205),Enum.Material.Neon,Enum.PartType.Ball)
     elseif id=="CaptainMira" then
@@ -102,11 +102,11 @@ local function createNPC(id:string,definition:any)
     elseif id=="ScholarIven" then
         ornament("ScholarMantle",Vector3.new(2.5,2.2,0.3),CFrame.new(0,0.05,0.77),Color3.fromRGB(43,53,82),Enum.Material.Fabric)
         ornament("ScholarSigil",Vector3.new(0.4,0.52,0.14),CFrame.new(0,0.15,-0.72),Color3.fromRGB(127,169,255),Enum.Material.Neon,Enum.PartType.Ball)
-        ornament("ScholarBook",Vector3.new(0.5,0.72,0.2),CFrame.new(1.05,-0.5,-0.55)*CFrame.Angles(0,0,math.rad(12)),Color3.fromRGB(76,48,88),Enum.Material.Leather)
+        ornament("ScholarBook",Vector3.new(0.5,0.72,0.2),CFrame.new(1.05,-0.5,-0.55)*CFrame.Angles(0,0,math.rad(12)),Color3.fromRGB(76,48,88),Enum.Material.Fabric)
     else
-        ornament("MerchantMask",Vector3.new(1.32,1.35,0.2),CFrame.new(0,0,-0.7),Color3.fromRGB(29,22,39),Enum.Material.Slate)
-        ornament("MerchantEye",Vector3.new(0.76,0.1,0.08),CFrame.new(0,0.03,-0.83),Color3.fromRGB(175,93,255),Enum.Material.Neon)
-        ornament("MerchantHood",Vector3.new(1.95,2.0,1.45),CFrame.new(0,0.58,0.12),Color3.fromRGB(38,29,54),Enum.Material.Fabric,Enum.PartType.Ball)
+        ornament("MerchantMask",Vector3.new(1.32,1.35,0.2),CFrame.new(0,2.05,-0.72),Color3.fromRGB(29,22,39),Enum.Material.Slate)
+        ornament("MerchantEye",Vector3.new(0.76,0.1,0.08),CFrame.new(0,2.08,-0.84),Color3.fromRGB(175,93,255),Enum.Material.Neon)
+        ornament("MerchantHood",Vector3.new(1.95,2.0,1.45),CFrame.new(0,2.55,0.12),Color3.fromRGB(38,29,54),Enum.Material.Fabric,Enum.PartType.Ball)
     end
 
     local prompt=Instance.new("ProximityPrompt")
