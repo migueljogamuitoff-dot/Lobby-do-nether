@@ -44,16 +44,16 @@ local function renderInventory()
         local item=Catalog.Items[entry.Id] or Catalog.Weapons[entry.Id]
         if item and entry.Amount>0 then
             local rarity=item.Rarity or "Common"
-            local actionText=(item.Type=="Weapon" or Catalog.Weapons[entry.Id]~=nil) and "EQUIPAR" or "USAR"
-            if item.Type=="Material" then actionText="MATERIAL" end
-            if actionText=="EQUIPAR" then
-                row(item.Name,rarity.."  •  Quantidade: "..entry.Amount,actionText,function() action:FireServer("EquipWeapon",entry.Id) end)
-            elseif item.Type=="Consumable" then
-                row(item.Name,item.Description or rarity.."  •  x"..entry.Amount,"USAR",function() action:FireServer("UsePotion",entry.Id) end)
-            elseif item.Type=="Cosmetic" then
+            if item.Type=="Cosmetic" then
                 row(item.Name,item.Description or rarity,"EQUIPAR",function() action:FireServer("EquipCosmetic",entry.Id) end)
             elseif item.Type=="Pet" then
                 row(item.Name,item.Description or rarity,"EQUIPAR",function() action:FireServer("EquipPet",entry.Id) end)
+            elseif item.Type=="Weapon" or Catalog.Weapons[entry.Id]~=nil then
+                row(item.Name,rarity.."  •  Quantidade: "..entry.Amount,"EQUIPAR",function() action:FireServer("EquipWeapon",entry.Id) end)
+            elseif item.Type=="Consumable" then
+                row(item.Name,item.Description or rarity.."  •  x"..entry.Amount,"USAR",function() action:FireServer("UsePotion",entry.Id) end)
+            elseif item.Type=="Material" then
+                row(item.Name,rarity.."  •  x"..entry.Amount,"MATERIAL",function() end)
             else
                 row(item.Name,rarity.."  •  x"..entry.Amount,"DETALHES",function() end)
             end
