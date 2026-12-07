@@ -547,7 +547,7 @@ task.spawn(function()
         if dayIndex~=scheduledDay then
             scheduledDay=dayIndex
             if not activeId and Workspace:GetAttribute("EclipsePrivateInstance")~=true then
-                local daily=Random.new(dayIndex+game.PlaceId)
+                local daily=Random.new((dayIndex+game.PlaceId)%2147483646)
                 local ticket=daily:NextInteger(1,1000000)
                 local eventId=nil
                 if ticket<=300000 then eventId="GoldRush"
