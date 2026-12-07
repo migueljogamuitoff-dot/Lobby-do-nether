@@ -139,10 +139,14 @@ end
 local function giveBow(player:Player)
  local backpack=player:FindFirstChildOfClass("Backpack")
  if not backpack then return end
- for _,container in ipairs({backpack,player.Character,player:FindFirstChild("StarterGear")}) do
-  if container and container:FindFirstChild("EclipseBow") then return end
+ local starterGear=player:FindFirstChild("StarterGear")
+ local template=starterGear and starterGear:FindFirstChild("EclipseBow")
+ if template then
+  if not backpack:FindFirstChild("EclipseBow") and not (player.Character and player.Character:FindFirstChild("EclipseBow")) then template:Clone().Parent=backpack end
+  return
  end
- local tool=Instance.new("Tool");tool.Name="Arco do Explorador";tool.RequiresHandle=true;tool.CanBeDropped=false;tool:SetAttribute("EclipseBow",true);tool.Parent=backpack
+ if backpack:FindFirstChild("EclipseBow") or (player.Character and player.Character:FindFirstChild("EclipseBow")) then return end
+ local tool=Instance.new("Tool");tool.Name="Arco do Explorador";tool.RequiresHandle=true;tool.CanBeDropped=false;tool:SetAttribute("EclipseBow",true);tool.Parent=starterGear or backpack
  local handle=Instance.new("Part");handle.Name="Handle";handle.Size=Vector3.new(0.28,2.4,0.28);handle.Color=Color3.fromRGB(111,72,45);handle.Material=Enum.Material.Wood;handle.CanCollide=false;handle.Parent=tool
  local function limb(name:string,size:Vector3,offset:CFrame,color:Color3,material:Enum.Material)
   local part=Instance.new("Part");part.Name=name;part.Size=size;part.CFrame=handle.CFrame*offset;part.Color=color;part.Material=material;part.CanCollide=false;part.Parent=tool
@@ -151,6 +155,7 @@ local function giveBow(player:Player)
  limb("UpperBowLimb",Vector3.new(0.22,1.25,0.22),CFrame.new(0,1.55,0)*CFrame.Angles(0,0,math.rad(-22)),Color3.fromRGB(145,91,52),Enum.Material.Wood)
  limb("LowerBowLimb",Vector3.new(0.22,1.25,0.22),CFrame.new(0,-1.55,0)*CFrame.Angles(0,0,math.rad(22)),Color3.fromRGB(145,91,52),Enum.Material.Wood)
  limb("BowString",Vector3.new(0.07,2.8,0.07),CFrame.new(0,0,-0.12),Color3.fromRGB(220,220,235),Enum.Material.Neon)
+ if starterGear then tool:Clone().Parent=backpack end
 end
 local function refreshClassGear(player:Player)
  local class=classOf(player)
