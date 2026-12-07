@@ -29,6 +29,7 @@ local function findEntry(category:string,id:string)
     for _,tier in pairs(groups) do
         for _,item in ipairs(tier) do if item.Id==id then return item end end
     end
+    if category=="Mounts" and Catalog.EventMounts and Catalog.EventMounts[id] then return Catalog.EventMounts[id] end
     return nil
 end
 local function defaultData()
@@ -370,7 +371,10 @@ end
 function API.OwnMount(player:Player,id:string)
     local d=profiles[player.UserId]
     if not d or not findEntry("Mounts",id) then return false end
-    d.OwnedRollMounts[id]=true;applyBuffs(player);publishFull(player);task.spawn(save,player);return true
+    d.OwnedRollMounts[id]=true
+    local growth=_G.EclipseMountGrowthService
+    if growth and growth.Begin then growth.Begin(player,id) end
+    applyBuffs(player);publishFull(player);task.spawn(save,player);return true
 end
 function API.Refresh(player:Player) applyBuffs(player);publishFull(player) end
 function API.IsOwner(player:Player) return player.Name:lower()==Catalog.Owner.Username:lower() end
