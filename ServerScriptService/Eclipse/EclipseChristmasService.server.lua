@@ -420,8 +420,10 @@ local function spawnBoss(parent:Instance,definition:any,position:Vector3)
             if rng:NextNumber()<0.55 then inventory.AddItem(killer,"SnowflakeCoin",1) end
             if rng:NextNumber()<0.035 then inventory.AddItem(killer,"CandyCane",1) end
         end
+        local necromancy=_G.EclipseNecromancyService
+        if necromancy and necromancy.OnMonsterDefeated then necromancy.OnMonsterDefeated(killer,santa,definition,true) end
         local drops={}
-        local christmasPetIds={Santa="SantaPet",SnowGolem="SnowGolemPet",Krampus="KrampusPet",ToyGeneral="ToyGeneralPet"}
+        local christmasPetIds={Santa="SantaPet",SnowGolem="SnowGolemPet",Krampus="KrampusPet",Nutcracker="ToyGeneralPet"}
         local petId=christmasPetIds[definition.Id]
         local pet=petId and Catalog.Pets and Catalog.Pets[petId]
         if pet and rng:NextNumber()<=pet.Chance and inventory and inventory.AddItem then inventory.AddItem(killer,petId,1);table.insert(drops,pet.Name) end
