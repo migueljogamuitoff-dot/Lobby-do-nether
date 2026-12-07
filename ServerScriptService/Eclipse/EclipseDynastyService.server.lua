@@ -149,6 +149,8 @@ local function applyBuffs(player:Player)
     player:SetAttribute("EclipseCanFly",canFly)
     player:SetAttribute("EclipseBlessed",d.Blessed or isOwner)
     player:SetAttribute("EclipsePrayerStreak",d.PrayerStreak)
+    local adventure=_G.EclipseAdventureService
+    if adventure and adventure.RefreshStats then adventure.RefreshStats(player) end
 end
 local function getFaithRegistry()
     local ok,value=pcall(function() return faithStore:GetAsync("all") end)
