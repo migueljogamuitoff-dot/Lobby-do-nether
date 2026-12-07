@@ -395,31 +395,32 @@ local function spawnBoss(parent:Instance,definition:any,position:Vector3)
             if rng:NextNumber()<0.55 then inventory.AddItem(killer,"SnowflakeCoin",1) end
             if rng:NextNumber()<0.035 then inventory.AddItem(killer,"CandyCane",1) end
         end
+        local drops={}
         if definition.Id=="Santa" then
-            local armorRoll=rng:NextNumber()
-            local swordRoll=rng:NextNumber()
-            local sleighRoll=rng:NextNumber()
-            local drops={}
-            if armorRoll<Christmas.SantaDrops.ArmorChance/100 then
+            if rng:NextNumber()<Christmas.SantaDrops.ArmorChance/100 then
                 local adventure=_G.EclipseAdventureService
                 if adventure and adventure.OwnArmor then adventure.OwnArmor(killer,"SantaArmor");table.insert(drops,"Armadura do Papai Noel (25%)") end
             end
-            if swordRoll<Christmas.SantaDrops.SwordChance/100 then
+            if rng:NextNumber()<Christmas.SantaDrops.SwordChance/100 then
                 if inventory and inventory.AddItem then inventory.AddItem(killer,"WinterstarBlade",1);table.insert(drops,"Espada Estrela do Inverno (5%)") end
             end
-            if sleighRoll<Christmas.SantaDrops.SleighChance/100 then
+            if rng:NextNumber()<Christmas.SantaDrops.SleighChance/100 then
                 local dynasty=_G.EclipseDynastyService
                 if dynasty and dynasty.OwnMount then dynasty.OwnMount(killer,"ChristmasSleigh");table.insert(drops,"Trenó com duas renas (0,5%)") end
             end
-            if rng:NextNumber()<0.00000001 then
-                if inventory and inventory.AddItem then inventory.AddItem(killer,"ChristmasSpiritTitle",1);table.insert(drops,"ESPÍRITO NATALINO (0,000001%)") end
+            if rng:NextNumber()<0.00000001 and inventory and inventory.AddItem then
+                inventory.AddItem(killer,"ChristmasSpiritTitle",1);table.insert(drops,"ESPÍRITO NATALINO (0,000001%)")
             end
-            if rng:NextNumber()<0.00000001 then
-                if inventory and inventory.AddItem then inventory.AddItem(killer,"SantaSupremeTitle",1);table.insert(drops,"PAPAI NOEL (0,000001%)") end
+            if rng:NextNumber()<0.00000001 and inventory and inventory.AddItem then
+                inventory.AddItem(killer,"SantaSupremeTitle",1);table.insert(drops,"PAPAI NOEL (0,000001%)")
             end
-            if #drops==0 then Notice:FireClient(killer,"Papai Noel deixou materiais e biscoitos, mas os três presentes lendários não caíram desta vez.")
-            else Notice:FireClient(killer,"🎁 Você recebeu: "..table.concat(drops," • ")) end
+        else
+            local tag=Christmas.Tags[definition.Id=="SnowGolem" and "SnowGuardian" or definition.Id=="Krampus" and "KrampusHunter" or "Toymaster"]
+            if tag and rng:NextNumber()<(tag.Chance or 0) and inventory and inventory.AddItem then
+                inventory.AddItem(killer,tag.Item,1);table.insert(drops,tag.Name)
+            end
         end
+        if #drops>0 then Notice:FireClient(killer,"🎁 Você recebeu: "..table.concat(drops," • ")) end
         Notice:FireAllClients(killer.Name.." derrotou "..definition.Name.." e recebeu materiais natalinos!")
     end)
     return model
@@ -698,6 +699,22 @@ local function createSantaArena(parent:Instance,center:Vector3)
         tree.Position=arena+Vector3.new(math.cos(a)*42,9,math.sin(a)*42);tree.Anchored=true
         tree.Material=Enum.Material.Neon;tree.Color=i%2==0 and Color3.fromRGB(187,39,55) or Color3.fromRGB(46,137,80);tree.Parent=parent
     end
+    for side=-1,1,2 do
+        local reindeer=Instance.new("Model");reindeer.Name="BombadoBipedeDaRena";reindeer.Parent=parent
+        local function statuePart(name:string,size:Vector3,offset:Vector3,color:Color3,shape:Enum.PartType?)
+            local part=Instance.new("Part");part.Name=name;part.Size=size;part.Position=arena+Vector3.new(side*29,0,side*7)+offset
+            part.Anchored=true;part.CanCollide=false;part.Material=Enum.Material.SmoothPlastic;part.Color=color
+            if shape then part.Shape=shape end;part.Parent=reindeer;return part
+        end
+        statuePart("HugeReindeerTorso",Vector3.new(4.2,5.4,2.5),Vector3.new(0,5,0),Color3.fromRGB(123,76,49),Enum.PartType.Block)
+        statuePart("HugeReindeerHead",Vector3.new(2.8,2.8,2.6),Vector3.new(0,9,0),Color3.fromRGB(145,91,55),Enum.PartType.Ball)
+        statuePart("ComicallyLargeNose",Vector3.new(0.9,0.9,0.9),Vector3.new(0,8.8,-1.35),Color3.fromRGB(205,46,51),Enum.PartType.Ball)
+        for armSide=-1,1,2 do
+            statuePart("MassiveReindeerBicep",Vector3.new(1.7,2.1,1.7),Vector3.new(armSide*2.4,6.1,-0.2),Color3.fromRGB(145,91,55),Enum.PartType.Ball)
+            statuePart("BipedalReindeerLeg",Vector3.new(1.0,3.5,1.0),Vector3.new(armSide*0.9,1.7,0),Color3.fromRGB(85,55,40),Enum.PartType.Block)
+            statuePart("ReindeerAntler",Vector3.new(0.45,3.2,0.45),Vector3.new(armSide*1.0,11.1,0.1),Color3.fromRGB(227,203,163),Enum.PartType.Block)
+        end
+    end
     return arena+Vector3.new(0,3,0)
 end
 local function spawnSantaWave(token:number)
@@ -785,7 +802,7 @@ EventControl.Event:Connect(function(action:string,id:string,duration:number)
         if action=="Stop" and (id=="" or id==nil) and active then stopEvent() end
         return
     end
-    if action=="Start" then startEvent(math.clamp(tonumber(duration) or Christmas.EventDuration,60,7200))
+    if action=="Start" then startEvent(math.clamp(tonumber(duration) or Christmas.EventDuration,60,10800))
     elseif action=="Stop" then stopEvent() end
 end)
 Players.PlayerAdded:Connect(function(player)
