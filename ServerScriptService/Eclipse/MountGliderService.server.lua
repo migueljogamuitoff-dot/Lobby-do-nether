@@ -94,7 +94,7 @@ local function createMount(player:Player,mountId:string)
     local tail=makePart(model,"Tail",Vector3.new(0.4,2.3,0.45),body.CFrame*CFrame.new(0,0.3,2.15)*CFrame.Angles(math.rad(-25),0,0),trimColor,Enum.Material.SmoothPlastic);weld(body,tail)
     if def.Kind=="Sleigh" then
         -- A proper flying sleigh replaces the generic horse silhouette.
-        for _,partName in ipairs({"Body","Neck","Head","Muzzle","Saddle","Tail"}) do
+        for _,partName in ipairs({"Body","Neck","Head","Muzzle","Saddle","Tail","Ear","Eye"}) do
             local oldPart=model:FindFirstChild(partName)
             if oldPart and oldPart:IsA("BasePart") then oldPart.Transparency=1 end
         end
