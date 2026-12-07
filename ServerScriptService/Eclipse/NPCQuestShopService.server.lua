@@ -29,8 +29,8 @@ local NPCFolder=Workspace:FindFirstChild("EclipseNPCs") or Instance.new("Folder"
 NPCFolder.Name="EclipseNPCs";NPCFolder.Parent=Workspace
 
 local questOrder={"Tutorial_01","Tutorial_02","Main_01","Main_02","Main_03"}
-local shopForNPC={ScholarIven="General",CaptainMira="Blacksmith",SecretMerchant="Secret"}
-local npcForShop={General="ScholarIven",Blacksmith="CaptainMira",Secret="SecretMerchant"}
+local shopForNPC={ScholarIven="General",CaptainMira="Blacksmith",SecretMerchant="Secret",PotionVendor="Potions"}
+local npcForShop={General="ScholarIven",Blacksmith="CaptainMira",Secret="SecretMerchant",Potions="PotionVendor"}
 local function groundPosition(position:Vector3)
     local hit=Workspace:Raycast(position+Vector3.new(0,90,0),Vector3.new(0,-240,0))
     return hit and hit.Position or position
