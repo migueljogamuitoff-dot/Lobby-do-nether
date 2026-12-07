@@ -240,6 +240,7 @@ end
 Action.OnServerEvent:Connect(function(player,action,value)
     local d=getData(player);if not d or typeof(action)~="string" then return end
     if action=="ToggleWorldStatus" and typeof(value)=="boolean" then toggleWorldStatus(player,value);return
+    elseif action=="TogglePvP" and typeof(value)=="boolean" then player:SetAttribute("EclipsePvPEnabled",value);return
     elseif action=="ChooseRace" and typeof(value)=="string" and Catalog.Races[value] then
         if d.RaceChosen then return end
         d.Race=value;d.RaceChosen=true;player:SetAttribute("EclipseRaceChosen",true)
