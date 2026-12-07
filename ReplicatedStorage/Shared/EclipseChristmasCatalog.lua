@@ -3,7 +3,10 @@
 local C={}
 C.EventId="ChristmasFestival"
 C.EventInterval=10800
-C.EventDuration=1500
+C.SantaSpawnInterval=1800
+C.SantaMaxSpawns=5
+C.SantaBellSoundId="rbxassetid://108947619607595"
+C.EventDuration=9000
 C.SeasonStartDay=1
 C.SeasonEndDay=25
 C.SeasonMonth=12
@@ -54,11 +57,19 @@ C.Recipes={
     AshenCoreArmor={Name="Armadura do Núcleo das Cinzas",Description="Uma armadura forjada com os núcleos dos guardiões do Vale.",Grant="Armor",Output="AshenCoreArmor",Costs={AshenCore=6,AshenOre=12,BossEssence=2}},
 }
 C.Bosses={
-    {Id="SnowGolem",Name="Guardião do Boneco de Neve",Title="O Coração da Nevasca",Material="SnowHeart",MaterialMin=2,MaterialMax=4,Health=260000,Damage=180,Speed=15,XP=9500,Color=Color3.fromRGB(177,218,239),Kind="SnowGolem"},
-    {Id="Krampus",Name="Krampus, o Quebra-Presentes",Title="O Terror da Véspera",Material="KrampusHorn",MaterialMin=1,MaterialMax=3,Health=420000,Damage=260,Speed=21,XP=18000,Color=Color3.fromRGB(105,36,48),Kind="Krampus"},
-    {Id="Nutcracker",Name="General Quebra-Nozes",Title="O Último Brinquedo",Material="ClockworkGear",MaterialMin=2,MaterialMax=5,Health=350000,Damage=225,Speed=17,XP=14500,Color=Color3.fromRGB(152,43,47),Kind="Nutcracker"},
+    {Id="SnowGolem",Name="Guardião do Boneco de Neve",Title="O Coração da Nevasca",Material="SnowHeart",MaterialMin=2,MaterialMax=4,TagId="SnowGuardian",TagChance=0.18,Health=260000,Damage=180,Speed=15,XP=9500,Color=Color3.fromRGB(177,218,239),Kind="SnowGolem"},
+    {Id="Krampus",Name="Krampus, o Quebra-Presentes",Title="O Terror da Véspera",Material="KrampusHorn",MaterialMin=1,MaterialMax=3,TagId="KrampusHunter",TagChance=0.15,Health=420000,Damage=260,Speed=21,XP=18000,Color=Color3.fromRGB(105,36,48),Kind="Krampus"},
+    {Id="Nutcracker",Name="General Quebra-Nozes",Title="O Último Brinquedo",Material="ClockworkGear",MaterialMin=2,MaterialMax=5,TagId="Toymaster",TagChance=0.15,Health=350000,Damage=225,Speed=17,XP=14500,Color=Color3.fromRGB(152,43,47),Kind="Nutcracker"},
     {Id="Santa",Name="Papai Noel, Guardião do Polo Norte",Title="O Guardião do Último Presente",Material="SantaStar",MaterialMin=2,MaterialMax=4,Health=1450000,Damage=680,Speed=19,XP=65000,Color=Color3.fromRGB(145,38,48),Kind="Santa"},
 }
+C.Tags={
+    SnowGuardian={Name="GUARDIÃO DA NEVASCA",Rarity="Raro",Description="Derrote o Guardião do Boneco de Neve."},
+    KrampusHunter={Name="CAÇADOR DE KRAMPUS",Rarity="Épico",Description="Derrote Krampus."},
+    Toymaster={Name="GENERAL DOS BRINQUEDOS",Rarity="Épico",Description="Derrote o General Quebra-Nozes."},
+    ChristmasSpirit={Name="ESPÍRITO NATALINO",Rarity="ULTRASSECRETO",Description="Título ultra raro do Papai Noel.",ChanceDenominator=100000000},
+    SantaBlessed={Name="PAPAI NOEL",Rarity="ULTRASSECRETO",Description="A bênção máxima do Guardião do Polo Norte.",ChanceDenominator=100000000},
+}
+
 C.SantaDrops={
     ArmorChance=25,
     SwordChance=5,
