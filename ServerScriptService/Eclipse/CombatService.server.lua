@@ -167,7 +167,8 @@ actionRemote.OnServerEvent:Connect(function(player,action,skillSlot)
         return
     end
     if action=="Dodge" then
-        local dodgeCooldown=1.15
+        local agility=player:GetAttribute("EclipseAgility") or 0
+        local dodgeCooldown=math.max(0.72,1.15-math.clamp(agility,0,100)*0.003)
         local style=getStyle(player)
         if style and style.Id=="NightmareBorn" then dodgeCooldown=0.78 end
         if now-(s.Cooldowns.Dodge or 0)<dodgeCooldown then feedback:FireClient(player,"Cooldown","Dodge",dodgeCooldown-(now-(s.Cooldowns.Dodge or 0)));return end
