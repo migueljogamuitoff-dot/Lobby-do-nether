@@ -53,6 +53,43 @@ end
 local function publish(player:Player)
     local d=profiles[player.UserId];if d then Changed:FireClient(player,d) end
 end
+
+local function toggleWorldStatus(player:Player,on:boolean)
+    local char=player.Character;local hum=char and char:FindFirstChildOfClass("Humanoid")
+    local root=char and char:FindFirstChild("HumanoidRootPart") :: BasePart?;local d=profiles[player.UserId]
+    if not char or not hum or not root or not d then return end
+    local old=root:FindFirstChild("EclipseWorldStatus")
+    if not on then
+        if old then old:Destroy() end
+        hum.WalkSpeed=hum:GetAttribute("EclipseStatusWalkSpeed") or 16
+        hum.JumpPower=hum:GetAttribute("EclipseStatusJumpPower") or 50
+        hum.JumpHeight=hum:GetAttribute("EclipseStatusJumpHeight") or 7.2
+        hum.AutoRotate=hum:GetAttribute("EclipseStatusAutoRotate")~=false
+        char:SetAttribute("EclipseStatusOpen",false);return
+    end
+    if old then old:Destroy() end
+    hum:SetAttribute("EclipseStatusWalkSpeed",hum.WalkSpeed);hum:SetAttribute("EclipseStatusJumpPower",hum.JumpPower)
+    hum:SetAttribute("EclipseStatusJumpHeight",hum.JumpHeight);hum:SetAttribute("EclipseStatusAutoRotate",hum.AutoRotate)
+    hum.WalkSpeed=0;hum.JumpPower=0;hum.JumpHeight=0;hum.AutoRotate=false;root.AssemblyLinearVelocity=Vector3.zero
+    char:SetAttribute("EclipseStatusOpen",true)
+    local gui=Instance.new("BillboardGui");gui.Name="EclipseWorldStatus";gui.Adornee=root;gui.Size=UDim2.fromOffset(360,242)
+    gui.StudsOffset=Vector3.new(0,5.2,0);gui.MaxDistance=85;gui.AlwaysOnTop=false;gui.Parent=root
+    local frame=Instance.new("Frame");frame.Size=UDim2.fromScale(1,1);frame.BackgroundColor3=Color3.fromRGB(14,12,25);frame.BackgroundTransparency=0.12;frame.BorderSizePixel=0;frame.Parent=gui
+    local corner=Instance.new("UICorner");corner.CornerRadius=UDim.new(0,12);corner.Parent=frame
+    local stroke=Instance.new("UIStroke");stroke.Color=Color3.fromRGB(157,119,211);stroke.Thickness=1.5;stroke.Parent=frame
+    local title=Instance.new("TextLabel");title.Size=UDim2.new(1,-18,0,32);title.Position=UDim2.fromOffset(9,7);title.BackgroundTransparency=1
+    title.Text="✦ STATUS DO AVENTUREIRO ✦";title.TextColor3=Color3.fromRGB(235,210,255);title.Font=Enum.Font.GothamBlack;title.TextSize=16;title.Parent=frame
+    local names={Archer="ARQUEIRO",Warrior="GUERREIRO",Tank="TANQUE",Mage="MAGO",Necromancer="NECROMANTE",Assassin="ASSASSINO",Owner="DONO"}
+    local s=d.Stats;local profile=_G.EclipseProfileService and _G.EclipseProfileService.GetProfile(player)
+    local body=Instance.new("TextLabel");body.Size=UDim2.new(1,-24,1,-52);body.Position=UDim2.fromOffset(12,43);body.BackgroundTransparency=1
+    body.TextXAlignment=Enum.TextXAlignment.Left;body.TextYAlignment=Enum.TextYAlignment.Top;body.TextColor3=Color3.fromRGB(235,231,245)
+    body.Font=Enum.Font.GothamMedium;body.TextSize=14;body.TextWrapped=true;body.RichText=true
+    body.Text=string.format("<b>Classe:</b> %s     <b>Nível:</b> %d\n<b>Raça:</b> %s\n\n<b>FORÇA</b> %d    <b>DEFESA</b> %d\n<b>VIDA</b> %d    <b>STAMINA</b> %d\n<b>AGILIDADE</b> %d    <b>INTELIGÊNCIA</b> %d\n<b>SORTE</b> %d    <b>FURTIVIDADE</b> %d\n<b>ESPÍRITO</b> %d    <b>VIGOR</b> %d\n\n<font color='#C9A5F2'>Pontos disponíveis: %d</font>",
+        names[player:GetAttribute("EclipseClass") or d.Class] or "AVENTUREIRO",player:GetAttribute("EclipseLevel") or 1,d.Race,
+        s.Strength or 0,s.Defense or 0,s.Vitality or 0,s.Stamina or 0,s.Agility or 0,s.Intelligence or 0,s.Luck or 0,s.Stealth or 0,s.Spirit or 0,s.Endurance or 0,
+        profile and profile.SkillPoints or 0)
+    body.Parent=frame
+end
 local function applyStats(player:Player)
     local d=profiles[player.UserId];if not d then return end
     local race=Catalog.Races[d.Race];local armor=Catalog.Armors[d.Armor]
@@ -193,7 +230,7 @@ Players.PlayerAdded:Connect(function(player)
     applyStats(player)
     player:SetAttribute("EclipseRaceChosen",profiles[player.UserId].RaceChosen)
     if profiles[player.UserId].CompletedQuests.Main_02 then player:SetAttribute("EclipseSecretMerchantUnlocked",true) end
-    player.CharacterAdded:Connect(function() task.wait(0.4);applyStats(player) end)
+    player.CharacterAdded:Connect(function() task.wait(0.4);applyStats(player);player:SetAttribute("EclipseStatusOpen",false) end)
     publish(player)
 end)
 GetData.OnServerInvoke=function(player)
@@ -202,7 +239,8 @@ GetData.OnServerInvoke=function(player)
 end
 Action.OnServerEvent:Connect(function(player,action,value)
     local d=getData(player);if not d or typeof(action)~="string" then return end
-    if action=="ChooseRace" and typeof(value)=="string" and Catalog.Races[value] then
+    if action=="ToggleWorldStatus" and typeof(value)=="boolean" then toggleWorldStatus(player,value);return
+    elseif action=="ChooseRace" and typeof(value)=="string" and Catalog.Races[value] then
         if d.RaceChosen then return end
         d.Race=value;d.RaceChosen=true;player:SetAttribute("EclipseRaceChosen",true)
     elseif action=="ChooseClass" and typeof(value)=="string" and (value=="Archer" or value=="Warrior" or value=="Tank" or value=="Mage" or value=="Necromancer" or value=="Assassin") then
