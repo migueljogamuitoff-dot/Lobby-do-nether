@@ -175,8 +175,8 @@ local function register(model:Instance)
             if necromancy and necromancy.OnMonsterDefeated then necromancy.OnMonsterDefeated(killer,model,profile,false) end
             local monsterId=tostring(model:GetAttribute("MonsterId") or "AshWolf")
             local pet=Catalog.Pets and Catalog.Pets[monsterId.."Pet"]
-            if pet and random:NextNumber()<=pet.Chance then service.AddItem(killer,pet.Id,1) end
-            if Catalog.Cosmetics and random:NextNumber()<=0.0025 then
+            if pet and random:NextNumber()<=math.min(0.25,pet.Chance*(1+(killer:GetAttribute("EclipseLuckDropBonus") or 0))) then service.AddItem(killer,pet.Id,1) end
+            if Catalog.Cosmetics and random:NextNumber()<=0.0025*(1+(killer:GetAttribute("EclipseLuckDropBonus") or 0)) then
                 local available={}
                 for cosmeticId,cosmetic in pairs(Catalog.Cosmetics) do if not cosmetic.Seasonal then table.insert(available,cosmeticId) end end
                 if #available>0 then service.AddItem(killer,available[random:NextInteger(1,#available)],1) end
