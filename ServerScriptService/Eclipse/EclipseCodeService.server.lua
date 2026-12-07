@@ -56,6 +56,15 @@ Redeem.OnServerInvoke=function(player:Player,rawCode:any)
     local reward=codes[code]
     if code=="" or not reward then return false,"Código inválido." end
     if os.time()>=expiresAt then return false,"Este código expirou. Os códigos duraram dois meses após o lançamento." end
+    local inventoryApi
+    for _=1,100 do
+        inventoryApi=_G.EclipseProfileService
+        if inventoryApi and inventoryApi.GetProfile and inventoryApi.GetProfile(player) then break end
+        task.wait(0.1)
+    end
+    if not inventoryApi or not inventoryApi.GetProfile or not inventoryApi.GetProfile(player) then
+        return false,"Seu perfil ainda está carregando. Tente novamente em alguns segundos."
+    end
     local key="u_"..player.UserId
     local alreadyRedeemed=false
     local ok,result=pcall(function()
