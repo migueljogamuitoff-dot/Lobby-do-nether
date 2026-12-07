@@ -232,11 +232,10 @@ local function equipCosmetic(player:Player,id:string)
     local old=char:FindFirstChild("EclipseEquippedCosmetic")
     if old then old:Destroy() end
     local accessory=Instance.new("Accessory");accessory.Name="EclipseEquippedCosmetic"
-    local handle=Instance.new("Part");handle.Name="Handle";handle.Size=def.Family=="Halo" or def.Family=="Circlet" or def.Family=="CircletMoon" and Vector3.new(1.8,0.18,1.8) or Vector3.new(1.1,0.55,1.1)
-    handle.Size=Vector3.new(1.1,0.55,1.1)
+    local handle=Instance.new("Part");handle.Name="Handle";handle.Size=Vector3.new(1.1,0.55,1.1)
     if def.Family=="Halo" or def.Family=="Circlet" or def.Family=="CircletMoon" then handle.Size=Vector3.new(1.8,0.18,1.8) end
     handle.Shape=def.Shape=="Cylinder" and Enum.PartType.Cylinder or def.Shape=="Ball" and Enum.PartType.Ball or Enum.PartType.Block
-    handle.Color=def.Color;handle.Material=def.Rarity=="Legendary" or def.Rarity=="Mythic" and Enum.Material.Neon or Enum.Material.Metal
+    handle.Color=def.Color;handle.Material=(def.Rarity=="Legendary" or def.Rarity=="Mythic") and Enum.Material.Neon or Enum.Material.Metal
     handle.CanCollide=false;handle.CanTouch=false;handle.CanQuery=false;handle.Massless=true;handle.Parent=accessory
     local attachment=Instance.new("Attachment");attachment.Name="HatAttachment";attachment.Position=Vector3.new(0,0.25,0);attachment.Parent=handle
     local accent=Instance.new("Part");accent.Name="CosmeticAccent";accent.Size=Vector3.new(0.28,0.28,0.28);accent.Shape=Enum.PartType.Ball;accent.Color=Color3.fromRGB(245,225,170);accent.Material=Enum.Material.Neon;accent.CanCollide=false;accent.Massless=true;accent.Parent=accessory
