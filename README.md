@@ -445,3 +445,51 @@ Além dos controles anteriores, agora permite:
 - Definir clã por ID (`None`, `Ashen`, `Moon` ou `Rift`).
 
 As operações são validadas novamente no servidor. O comando usa TextChatService com `DeliverMessage=false`, então a mensagem não é enviada aos outros jogadores nem aparece no chat público. Depende do sistema de chat novo; o chat legado não oferece o mesmo comportamento de comando oculto.
+
+
+## Classes expandidas, poções, domador e mobilidade
+
+O sistema de seleção inicial agora oferece dez classes permanentes:
+- **Guerreiro, Arqueiro, Tanque, Mago, Necromante e Assassino** — as seis classes existentes.
+- **Médico** — Cajado do Curandeiro e habilidade Pulso Médico: cura aliados próximos e concede bônus temporários de combate.
+- **Minerador** — Picareta do Minerador e bônus de rendimento na mineração.
+- **Domador** — Chicote do Domador; pode domar animais selvagens com requisitos e chance de sucesso diferentes por espécie. O limite inicial é três companheiros.
+- **Ferreiro** — Martelo do Ferreiro, classe adicional para completar as dez opções.
+
+A seleção é permanente e aparece para contas que ainda não escolheram classe. O criador mantém suas permissões especiais.
+
+### Botica do Eclipse
+
+A NPC Serena, a Botica, abre uma loja própria de poções em Greywatch. Há poções temporárias de força, durabilidade/defesa, vida, stamina, inteligência, velocidade, agilidade, espírito, sorte, furtividade e vigor. O **Elixir de Experiência** é intencionalmente o item mais caro da botica e concede bônus temporário de XP. A duração e os efeitos são controlados pelo servidor.
+
+### Companheiros do Domador
+
+Animais selvagens de quatro espécies iniciais aparecem em áreas naturais: coelho, cervo, lobo e javali. A tentativa de domar consome o alimento exigido pela espécie e pode falhar. O Domador pode configurar cada companheiro para:
+- Seguir o jogador.
+- Caçar com Arco de Caça de Companheiro.
+- Minerar com Picareta de Companheiro.
+- Coletar madeira com Machado de Companheiro.
+
+Cada atividade exige a ferramenta correspondente no inventário do jogador. Os companheiros de trabalho geram recursos em ciclos de 45 segundos. A lista de até três animais e suas atividades é salva por jogador.
+
+### Mercado dos Aventureiros
+
+Uma barraca no lobby abre o mercado entre jogadores. É possível anunciar itens do inventário, comprar anúncios de outros jogadores e cancelar anúncios próprios. Cada jogador pode manter até cinco anúncios, cada anúncio dura sete dias e títulos exclusivos não podem ser vendidos. Os itens são retirados do inventário ao anunciar (escrow); o ouro da venda é creditado ao vendedor, inclusive por saldo pendente se ele estiver offline.
+
+### Dash e efeitos
+
+O dash tem cooldown validado no servidor, impulso direcional, botão touch e atalho Shift. A animação procedural inclina o corpo e articula braços e pernas; o cliente adiciona rastro e partículas com limpeza automática. O som usa o slot `Dodge` do `AudioManifest.lua`; ele só toca quando um ID de áudio autorizado for configurado.
+
+### Arquivos adicionais
+
+**Scripts — ServerScriptService/Eclipse**
+- `EclipsePlayerMarket.server.lua` — barraca, anúncios, escrow, compras e pagamentos pendentes.
+- `EclipseTamingService.server.lua` — animais selvagens, domar, companheiros e atividades.
+
+**LocalScripts — StarterPlayer/StarterPlayerScripts**
+- `EclipseClassSelection.client.lua` — seleção inicial das dez classes.
+- `EclipsePlayerMarket.client.lua` — interface mobile do mercado.
+- `EclipseTamerPanel.client.lua` — comandos de atividade dos companheiros.
+- `EclipseDashEffects.client.lua` — rastro, partículas e slot de SFX do dash.
+
+O NPC `PotionVendor` é criado por `NPCQuestShopService.server.lua`; as poções e preços ficam no catálogo compartilhado.
