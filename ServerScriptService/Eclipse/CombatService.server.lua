@@ -47,7 +47,8 @@ local function damageInFront(player:Player,radius:number,damage:number)
                 local direction=offset.Magnitude>0 and offset.Unit or root.CFrame.LookVector
                 if offset.Magnitude<=radius and root.CFrame.LookVector:Dot(direction)>0.05 then
                     local strength=player:GetAttribute("EclipseStrength") or 0
-                    local finalDamage=damage*(1+math.clamp(strength,0,100)*0.006)
+                    local dynastyDamage=player:GetAttribute("EclipseDynastyDamage") or 0
+                    local finalDamage=damage*(1+math.clamp(strength,0,100)*0.006)+math.clamp(dynastyDamage*0.015,0,250000)
                     if model:GetAttribute("IsGuarding")==true then
                         local poise=player:GetAttribute("EclipsePoiseDamage") or 1
                         local guardFactor=0.42
