@@ -7,10 +7,12 @@ local Workspace=game:GetService("Workspace")
 local Catalog=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseCatalog"))
 local store=DataStoreService:GetDataStore("EclipseTamedAnimals_v1")
 local folder=ReplicatedStorage:FindFirstChild("EclipseTaming") or Instance.new("Folder");folder.Name="EclipseTaming";folder.Parent=ReplicatedStorage
+local getPets=folder:FindFirstChild("GetPets") or Instance.new("RemoteFunction");getPets.Name="GetPets";getPets.Parent=folder
 local action=folder:FindFirstChild("Action") or Instance.new("RemoteEvent");action.Name="Action";action.Parent=folder
 local notice=folder:FindFirstChild("Notice") or Instance.new("RemoteEvent");notice.Name="Notice";notice.Parent=folder
 local owned:{[number]:any}={}
 local active:{[number]:Model}={}
+getPets.OnServerInvoke=function(player) local list=owned[player.UserId] or {};local copy={};for i,pet in ipairs(list) do copy[i]={Species=pet.Species,Task=pet.Task,Tool=pet.Tool} end;return copy end
 local function api() return _G.EclipseProfileService end
 local function save(p:Player) local data=owned[p.UserId];if data then pcall(function() store:SetAsync("u_"..p.UserId,data) end) end end
 local function makeAnimal(species:string,pos:Vector3,index:number)
