@@ -124,4 +124,4 @@ for i=1,3 do
     house(hamlet,ground(pos+Vector3.new(19,0,13)),Color3.fromRGB(128,139,111),Color3.fromRGB(77,72,58),"HamletShop_"..i)
 end
 generated:SetAttribute("CivilizationsReady",true)
-print("[ECLIPSE] Four kingdom capitals, churches, markets and village structures created.")
+print("[ECLIPSE] Five kingdom capitals, churches, markets and village structures created.")
