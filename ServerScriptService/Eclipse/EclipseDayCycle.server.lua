@@ -7,7 +7,7 @@ atmosphere.Name="EclipseWorldAtmosphere";atmosphere.Density=0.28;atmosphere.Offs
 atmosphere.Glare=0.12;atmosphere.Haze=1.2;atmosphere.Color=Color3.fromRGB(204,211,226)
 atmosphere.Decay=Color3.fromRGB(93,100,128);atmosphere.Parent=Lighting
 local function update()
-    if Workspace:GetAttribute("EclipsePrivateInstance")==true then return end
+    if Workspace:GetAttribute("EclipsePrivateInstance")==true or Workspace:GetAttribute("EclipseChristmasSeasonActive")==true then return end
     local now=os.time()
     local fraction=(now%3600)/3600
     Lighting.ClockTime=fraction*24
