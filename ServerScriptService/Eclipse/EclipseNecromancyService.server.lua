@@ -43,7 +43,8 @@ end
 local API={}
 function API.AddSouls(p:Player,amount:number) if validClass(p) then addSouls(p,amount) end end
 function API.OnMonsterDefeated(killer:Player,model:Model,profile:any,isBoss:boolean?)
- if not validClass(killer) then return end
+ while killer.Parent and not loaded[killer.UserId] do task.wait() end
+ if not killer.Parent or not validClass(killer) then return end
  local d=ensure(killer)
  local monsterId=tostring(model:GetAttribute("EclipseChristmasBossId") or model:GetAttribute("BossId") or model:GetAttribute("MonsterId") or model.Name)
  if monsterId=="AshenWarden" or monsterId=="DeathKnight" or monsterId=="Krampus" or monsterId=="Santa" then
