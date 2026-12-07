@@ -94,7 +94,7 @@ local function damageInFront(player:Player,radius:number,damage:number,effect:st
                     local weaponClass=player:GetAttribute("EclipseClassWeaponBonus")
                     local equippedTool=player.Character and player.Character:FindFirstChildOfClass("Tool")
                     local weaponArchetype=equippedTool and equippedTool:GetAttribute("WeaponArchetype")
-                    if (weaponClass=="Sword" and (weaponArchetype=="LightSword" or weaponArchetype=="HeavySword")) or (weaponClass=="Daggers" and weaponArchetype=="DualBlades") or ((weaponClass=="Staff" or weaponClass=="Grimoire") and weaponArchetype=="Staff") then finalDamage*=1.12 end
+                    if weaponClass=="All" or (weaponClass=="Sword" and (weaponArchetype=="LightSword" or weaponArchetype=="HeavySword")) or (weaponClass=="Daggers" and weaponArchetype=="DualBlades") or ((weaponClass=="Staff" or weaponClass=="Grimoire") and weaponArchetype=="Staff") then finalDamage*=1.12 end
                     finalDamage*=player:GetAttribute("EclipseRarityDamageMultiplier") or 1
                     if targetPlayer then
                         local targetChar=targetPlayer.Character
