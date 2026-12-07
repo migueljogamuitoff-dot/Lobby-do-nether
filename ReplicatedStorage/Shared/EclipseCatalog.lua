@@ -53,6 +53,9 @@ Catalog.Items = {
     BossEssence={Name="Essência de Chefe",Type="Material",Stack=99,Rarity="Rare",Description="Núcleo deixado por chefes poderosos."},
     AshenCore={Name="Núcleo das Cinzas",Type="Material",Stack=99,Rarity="Uncommon",Description="Material extraído dos chefes do Vale."},
     DragonScale={Name="Escama de Dragão",Type="Material",Stack=99,Rarity="Rare",Description="Escama de um dragão ancestral."},
+    DragonHeart={Name="Coração Dracônico",Type="Material",Stack=99,Rarity="Mythic",Description="Núcleo exclusivo do Dragão Invasor."},
+    DeathKnightFragment={Name="Fragmento do Cavaleiro",Type="Material",Stack=99,Rarity="Mythic",Description="Fragmento exclusivo do Cavaleiro Sem Cabeça."},
+    BloodOathShard={Name="Estilhaço do Juramento",Type="Material",Stack=99,Rarity="Mythic",Description="Fragmento exclusivo de Kael na Lua de Sangue."},
     WinterstarBlade={Name="Estrela do Inverno",Type="Weapon",Stack=1,Rarity="Mythic",WeaponArchetype="LightSword",Power=154,Description="Espada de Natal feita com a estrela do Polo Norte."},
     KrampusScythe={Name="Foice de Krampus",Type="Weapon",Stack=1,Rarity="Legendary",WeaponArchetype="HeavySword",Power=126,Description="Foice forjada com os chifres do Krampus."},
 
