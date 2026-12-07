@@ -36,9 +36,22 @@ local function telegraph(model:Model,root:BasePart,radius:number,damage:number)
         for _,player in ipairs(nearbyPlayers(root.Position,radius)) do
             local char=player.Character;local hum=char and char:FindFirstChildOfClass("Humanoid")
             if hum and char:GetAttribute("EclipseInvulnerable")~=true then
-                local finalDamage=char:GetAttribute("EclipseBlocking")==true and damage*0.32 or damage
+                local finalDamage=char:GetAttribute("EclipseBlocking")==true and damage*(char:GetAttribute("EclipseShieldRaised")==true and 0.12 or 0.32) or damage
+                local parryUntil=char:GetAttribute("EclipseParryUntil") or 0
+                local playerRoot=char:FindFirstChild("HumanoidRootPart") :: BasePart?
+                local bossDirection=playerRoot and (root.Position-playerRoot.Position)
+                if parryUntil>os.clock() and playerRoot and bossDirection and bossDirection.Magnitude>0 and playerRoot.CFrame.LookVector:Dot(bossDirection.Unit)>0.05 then
+                    char:SetAttribute("EclipseParryUntil",0);finalDamage=0
+                    model:SetAttribute("EclipseStunnedUntil",os.clock()+1.25)
+                    local bossHum=model:FindFirstChildOfClass("Humanoid")
+                    if bossHum then bossHum:TakeDamage(damage*1.35);model:SetAttribute("LastDamagerUserId",player.UserId) end
+                    local classCombat=ReplicatedStorage:FindFirstChild("EclipseClassCombat")
+                    local classFeedback=classCombat and classCombat:FindFirstChild("Feedback")
+                    if classFeedback and classFeedback:IsA("RemoteEvent") then classFeedback:FireClient(player,"ParrySuccess") end
+                end
                 local defense=char:GetAttribute("EclipseDefense") or 0
                 local passiveReduction=player:GetAttribute("EclipseDamageReduction") or 0
+                finalDamage*=math.clamp(player:GetAttribute("EclipseClassDefenseMultiplier") or 1,0.35,1.5)
                 finalDamage*=1-math.clamp(defense/85+passiveReduction,0,0.68)
                 if finalDamage>=hum.Health and player:GetAttribute("EclipseLastStand")==true and char:GetAttribute("EclipseLastStandUsed")~=true then
                     char:SetAttribute("EclipseLastStandUsed",true)
