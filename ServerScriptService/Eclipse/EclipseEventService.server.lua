@@ -17,6 +17,22 @@ local stateRemote=folder:FindFirstChild("State") or Instance.new("RemoteEvent");
 local signals=ServerStorage:FindFirstChild("EclipseSignals") or Instance.new("Folder");signals.Name="EclipseSignals";signals.Parent=ServerStorage
 local control=signals:FindFirstChild("EventControl") or Instance.new("BindableEvent");control.Name="EventControl";control.Parent=signals
 local rng=Random.new()
+local globalClaimStore=DataStoreService:GetDataStore("EclipseGlobalEventClaims_v1")
+local function claimGlobalEventReward(kind:string,player:Player)
+    local token=HttpService:GenerateGUID(false)
+    local key=kind.."_"..tostring(math.floor(os.time()/3600))
+    local ok,result=pcall(function()
+        return globalClaimStore:UpdateAsync(key,function(previous)
+            if previous~=nil then return previous end
+            return {Token=token,UserId=player.UserId,PlayerName=player.Name,ClaimedAt=os.time()}
+        end)
+    end)
+    if not ok then
+        warn("[ECLIPSE] Global reward claim failed: "..tostring(result))
+        return false
+    end
+    return typeof(result)=="table" and result.Token==token
+end
 local activeId:string?=nil
 local expiresAt=0
 local eventToken=0
@@ -197,6 +213,11 @@ local function spawnBloodSword()
         claiming=true
         local profile=_G.EclipseProfileService
         if not profile or not profile.AddItem then claiming=false;return end
+        if not claimGlobalEventReward("BloodMoonSword",player) then
+            claiming=false
+            notice:FireClient(player,"Outra pessoa já reivindicou a Lâmina da Lua Sangrenta neste dia do mundo.")
+            return
+        end
         if profile.AddItem(player,"BloodMoonEdge",1) then
             claimed=true;prompt.Enabled=false
             broadcast(player.Name.." encontrou a Lâmina da Lua Sangrenta!")
@@ -313,6 +334,12 @@ local function spawnMeteorBaby()
                 claiming=false;return
             end
             removed[id]=amount
+        end
+        if not claimGlobalEventReward("MeteorBaby",player) then
+            for itemId,itemAmount in pairs(removed) do inventory.AddItem(player,itemId,itemAmount) end
+            claiming=false
+            notice:FireClient(player,"Outra pessoa já conquistou o Filhote Meteórico neste dia do mundo.")
+            return
         end
         claimed=true;claiming=false
         local dynastyAPI=_G.EclipseDynastyService
@@ -504,6 +531,12 @@ local function spawnUnicorn()
                 claiming=false;return
             end
             removed[id]=amount
+        end
+        if not claimGlobalEventReward("CherryUnicorn",player) then
+            for itemId,itemAmount in pairs(removed) do api.AddItem(player,itemId,itemAmount) end
+            claiming=false
+            notice:FireClient(player,"O unicórnio já foi conquistado por outra pessoa neste dia do mundo.")
+            return
         end
         unicornClaimed=true;claiming=false
         local dynastyAPI=_G.EclipseDynastyService
