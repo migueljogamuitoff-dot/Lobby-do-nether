@@ -200,4 +200,14 @@ Catalog.Shops = {
     Secret={Name="Mercador Sem Rosto",Items={Moonfang=4200,Abyssal=6800,MoonStag=1800,Moonwing=3200,RiftDrake=12500,AbyssWings=9000,HollowSpear=15000}},
 }
 
+local CosmeticData=require(script.Parent:WaitForChild("EclipseCosmeticCatalog"))
+Catalog.Cosmetics=CosmeticData.Cosmetics
+Catalog.Pets=CosmeticData.Pets
+for id,cosmetic in pairs(Catalog.Cosmetics) do
+    Catalog.Items[id]={Name=cosmetic.Name,Type="Cosmetic",Stack=1,Rarity=cosmetic.Rarity,Description="Cosmético visual colecionável."}
+end
+for id,pet in pairs(Catalog.Pets) do
+    Catalog.Items[id]={Name=pet.Name,Type="Pet",Stack=1,Rarity=pet.Tier>=4 and "Mythic" or "Legendary",Description="Mascote flutuante que segue você e não ataca."}
+end
+
 return Catalog
