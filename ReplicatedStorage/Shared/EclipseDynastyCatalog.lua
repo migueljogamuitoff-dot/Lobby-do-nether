@@ -287,6 +287,7 @@ C.Kingdoms = {
     Noxvale={Name="Reino de Noxvale",Capital="Fortaleza de Noxvale",Color=Color3.fromRGB(105,88,166),Position=Vector3.new(-175,8,155)},
     Sylvaris={Name="Reino de Sylvaris",Capital="Bosque-Coroa",Color=Color3.fromRGB(75,145,102),Position=Vector3.new(175,8,155)},
 }
+C.OwnerMount = {Id="SovereignSeraph",Name="Serafim Soberano",Rarity="Owner",Speed=125,Flying=true,StaminaDrain=0,Kind="Celestial",OwnerOnly=true}
 C.Owner = {
     Username="miguelff7_83738",
     Title="Arcanjo de Deus",
