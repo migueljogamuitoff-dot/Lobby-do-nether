@@ -31,6 +31,7 @@ local function getMountDefinition(player:Player,mountId:string)
     for _,tier in pairs(DynastyCatalog.Mounts) do
         for _,entry in ipairs(tier) do if entry.Id==mountId then return entry end end
     end
+    if DynastyCatalog.EventMounts and DynastyCatalog.EventMounts[mountId] then return DynastyCatalog.EventMounts[mountId] end
     return Catalog.Mounts[mountId]
 end
 local function ownsMount(player:Player,mountId:string)
@@ -48,6 +49,13 @@ local function createMount(player:Player,mountId:string)
     if activeMounts[player.UserId] then activeMounts[player.UserId]:Destroy();activeMounts[player.UserId]=nil;return end
 
     local model=Instance.new("Model");model.Name=mountId;model:SetAttribute("OwnerUserId",player.UserId)
+    local growthService=_G.EclipseMountGrowthService
+    local growth=growthService and growthService.GetGrowth and growthService.GetGrowth(player,mountId) or nil
+    local growthStage=growth and growth.Stage or "Adult"
+    local growthScale=growth and growth.Scale or 1
+    model:SetAttribute("MountGrowthStage",growthStage)
+    model:SetAttribute("MountGrowthPercent",growth and math.floor(growth.Progress*100) or 100)
+    model:SetAttribute("MountGrowthRarity",growth and growth.Rarity or "Owner")
     local bodyColor=mountId=="MoonStag" and Color3.fromRGB(180,190,210)
         or (def.Kind=="Celestial" and Color3.fromRGB(236,227,198))
         or (def.Kind=="Drake" and Color3.fromRGB(72,50,104))
@@ -61,7 +69,8 @@ local function createMount(player:Player,mountId:string)
     local mountRoot=Instance.new("Part");mountRoot.Name="MountRoot";mountRoot.Size=Vector3.new(3,1.4,4.4)
     mountRoot.CFrame=root.CFrame*CFrame.new(0,0,-8);mountRoot.Transparency=1;mountRoot.Anchored=false
     mountRoot.CanCollide=true;mountRoot.Parent=model;model.PrimaryPart=mountRoot
-    local body=makePart(model,"Body",Vector3.new(2.3,2.6,4),mountRoot.CFrame*CFrame.new(0,1.5,0),bodyColor,Enum.Material.SmoothPlastic)
+    local body=makePart(model,"Body",Vector3.new(2.3,2.6,4),mountRoot.CFrame*CFrame.new(0,1.5,0),bodyColor,def.Kind=="Meteor" and Enum.Material.Slate or Enum.Material.SmoothPlastic)
+    if def.Kind=="Meteor" then body.Shape=Enum.PartType.Ball;body.Size=Vector3.new(3.8,3.5,4.2) end
     weld(mountRoot,body)
     local neck=makePart(model,"Neck",Vector3.new(1.25,2.2,1.5),mountRoot.CFrame*CFrame.new(0,2.8,-1.45)*CFrame.Angles(math.rad(-20),0,0),trimColor,Enum.Material.SmoothPlastic);weld(body,neck)
     local head=makePart(model,"Head",Vector3.new(1.35,1.35,1.55),mountRoot.CFrame*CFrame.new(0,3.55,-2.2),bodyColor:Lerp(Color3.new(1,1,1),0.12),Enum.Material.SmoothPlastic);weld(neck,head)
@@ -100,6 +109,15 @@ local function createMount(player:Player,mountId:string)
             halo.Shape=Enum.PartType.Cylinder;weld(head,halo)
         end
     end
+    if def.Kind=="Meteor" then
+        local meteorGlow=Instance.new("Fire");meteorGlow.Name="MeteorAura";meteorGlow.Color=Color3.fromRGB(255,106,52)
+        meteorGlow.SecondaryColor=Color3.fromRGB(255,205,104);meteorGlow.Size=growthStage=="Baby" and 2 or 4;meteorGlow.Heat=5;meteorGlow.Parent=body
+        local light=Instance.new("PointLight");light.Name="MeteorCoreLight";light.Color=Color3.fromRGB(255,122,67);light.Range=18;light.Brightness=1.6;light.Parent=body
+        for i=1,5 do
+            local shard=makePart(model,"OrbitingMeteorShard",Vector3.new(0.45,1.0,0.45),body.CFrame*CFrame.new(math.cos(i*math.pi*0.4)*2.3,math.sin(i*math.pi*0.4)*1.5,0),Color3.fromRGB(255,133,70),Enum.Material.Neon)
+            shard.Shape=Enum.PartType.Ball;weld(body,shard)
+        end
+    end
     if mountId=="MoonStag" then
         for side=-1,1,2 do
             local antler=makePart(model,"MoonAntler",Vector3.new(0.18,1.75,0.18),head.CFrame*CFrame.new(side*0.46,1.0,0.05)*CFrame.Angles(0,0,math.rad(side*18)),Color3.fromRGB(155,193,220),Enum.Material.Metal)
@@ -116,6 +134,13 @@ local function createMount(player:Player,mountId:string)
         end
     end
     model.Parent=Workspace
+    pcall(function() model:ScaleTo(growthScale) end)
+    local babyTag=Instance.new("BillboardGui");babyTag.Name="MountGrowthTag";babyTag.Size=UDim2.fromOffset(220,34)
+    babyTag.StudsOffset=Vector3.new(0,4.8,0);babyTag.AlwaysOnTop=true;babyTag.MaxDistance=80;babyTag.Parent=head
+    local babyLabel=Instance.new("TextLabel");babyLabel.Name="GrowthText";babyLabel.Size=UDim2.fromScale(1,1)
+    babyLabel.BackgroundTransparency=1;babyLabel.Text=growthStage=="Adult" and def.Name or ("✦ "..growthStage.." • "..def.Name)
+    babyLabel.TextColor3=growthStage=="Baby" and Color3.fromRGB(255,218,166) or Color3.fromRGB(235,225,255)
+    babyLabel.TextStrokeTransparency=0.25;babyLabel.Font=Enum.Font.GothamBold;babyLabel.TextSize=12;babyLabel.Parent=babyTag
     CollectionService:AddTag(model,"EclipseMount")
     local light=Instance.new("PointLight");light.Color=Color3.fromRGB(181,127,255);light.Range=8;light.Brightness=0.4;light.Parent=head
     activeMounts[player.UserId]=model
@@ -123,7 +148,10 @@ local function createMount(player:Player,mountId:string)
         seat:Sit(hum)
         pcall(function() mountRoot:SetNetworkOwner(player) end)
     end)
-    local emptySince:number?\n    local flightAttachment=Instance.new("Attachment");flightAttachment.Name="MountFlightAttachment";flightAttachment.Parent=mountRoot\n    local flightForce=Instance.new("VectorForce");flightForce.Name="MountFlightForce";flightForce.Attachment0=flightAttachment;flightForce.RelativeTo=Enum.ActuatorRelativeTo.World;flightForce.ApplyAtCenterOfMass=true;flightForce.Parent=mountRoot
+    local emptySince:number?
+    local growthCheck=0
+    local appliedScale=growthScale
+    local flightAttachment=Instance.new("Attachment");flightAttachment.Name="MountFlightAttachment";flightAttachment.Parent=mountRoot\n    local flightForce=Instance.new("VectorForce");flightForce.Name="MountFlightForce";flightForce.Attachment0=flightAttachment;flightForce.RelativeTo=Enum.ActuatorRelativeTo.World;flightForce.ApplyAtCenterOfMass=true;flightForce.Parent=mountRoot
     local connection
     connection=RunService.Heartbeat:Connect(function(dt)
         if not model.Parent or not seat.Parent then connection:Disconnect();return end
@@ -136,10 +164,27 @@ local function createMount(player:Player,mountId:string)
             return
         end
         emptySince=nil
+        if os.clock()-growthCheck>=15 then
+            growthCheck=os.clock()
+            local growthAPI=_G.EclipseMountGrowthService
+            local latest=growthAPI and growthAPI.GetGrowth and growthAPI.GetGrowth(player,mountId)
+            if latest then
+                model:SetAttribute("MountGrowthStage",latest.Stage)
+                model:SetAttribute("MountGrowthPercent",math.floor(latest.Progress*100))
+                if babyLabel and babyLabel.Parent then babyLabel.Text=latest.Stage=="Adult" and def.Name or ("✦ "..latest.Stage.." • "..def.Name) end
+                if seat.Occupant==nil and math.abs((latest.Scale or 1)-appliedScale)>0.02 then
+                    appliedScale=latest.Scale or 1
+                    pcall(function() model:ScaleTo(appliedScale) end)
+                end
+            end
+        end
         local throttle=seat.ThrottleFloat
         local steer=seat.SteerFloat
         local velocity=mountRoot.AssemblyLinearVelocity
-        local speed=def.Speed or 34
+        local baseSpeed=def.Speed or 34
+        local stage=model:GetAttribute("MountGrowthStage")
+        local growthFactor=stage=="Baby" and 0.66 or stage=="Juvenile" and 0.8 or stage=="Adolescent" and 0.93 or 1
+        local speed=baseSpeed*growthFactor
         local flying=canFly and model:GetAttribute("EclipseMountWingsActive")==true
         local vertical=model:GetAttribute("EclipseMountVertical") or 0
         if flying then
@@ -199,6 +244,17 @@ end
 
 MountAction.OnServerEvent:Connect(function(player,action,id)
     if action=="Mount" and typeof(id)=="string" then createMount(player,id)
+    elseif action=="FeedMount" and typeof(id)=="string" then
+        local model=activeMounts[player.UserId]
+        if not model or not model.Parent then MountNotice:FireClient(player,"Equipe a montaria para cuidar dela.");return end
+        local char=player.Character;local root=char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+        local mountRoot=model.PrimaryPart
+        if not root or not mountRoot or (root.Position-mountRoot.Position).Magnitude>24 then return end
+        local growthAPI=_G.EclipseMountGrowthService
+        if not growthAPI or not growthAPI.Feed then return end
+        local ok,message=growthAPI.Feed(player,model.Name,id)
+        MountNotice:FireClient(player,message)
+    end
     elseif action=="Glide" then setGlide(player,id~=false,typeof(id)=="string" and id or nil)
     elseif action=="StopGlide" then setGlide(player,false)
     elseif action=="MountWings" or action=="MountVertical" then
