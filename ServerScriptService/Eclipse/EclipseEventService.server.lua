@@ -118,6 +118,27 @@ local function spawnHeadlessRider()
     text.Text="☠ CAVALEIRO SEM CABEÇA • NÍVEL 2000";text.TextColor3=Color3.fromRGB(255,72,82)
     text.TextStrokeTransparency=0.2;text.Font=Enum.Font.GothamBlack;text.TextSize=15;text.Parent=label
     CollectionService:AddTag(model,"EclipseUndead");CollectionService:AddTag(model,"EclipseMonster");CollectionService:AddTag(model,"EclipseBoss")
+    hum.Died:Connect(function()
+        local killerId=model:GetAttribute("LastDamagerUserId")
+        local killer=typeof(killerId)=="number" and Players:GetPlayerByUserId(killerId)
+        if not killer then return end
+        local dropRng=Random.new()
+        local adventure=_G.EclipseAdventureService
+        local dynastyAPI=_G.EclipseDynastyService
+        local inventory=_G.EclipseProfileService
+        if dropRng:NextInteger(1,100)<=5 and adventure and adventure.OwnArmor then
+            adventure.OwnArmor(killer,"DeathKnightArmor")
+            notice:FireClient(killer,"☠ A Armadura do Cavaleiro Sem Cabeça caiu! (5%)")
+        end
+        if dropRng:NextInteger(1,100)==1 and inventory and inventory.AddItem then
+            inventory.AddItem(killer,"DeathKnightBlade",1)
+            notice:FireClient(killer,"⚔ A Ceifadora do Cavaleiro foi sua! (1%)")
+        end
+        if dropRng:NextInteger(1,100000)==1 and dynastyAPI and dynastyAPI.OwnMount then
+            dynastyAPI.OwnMount(killer,"DeathKnightHorse")
+            notice:FireAllClients("O Corcel do Cavaleiro Sem Cabeça foi domado por "..killer.Name.."! (0,001%)")
+        end
+    end)
     return model
 end
 local function spawnDragonBoss()
