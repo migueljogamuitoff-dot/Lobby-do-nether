@@ -90,7 +90,7 @@ local function makeMinion(p:Player,index:number):Model?
  if not root then return nil end
  local m=Instance.new("Model");m.Name="Servo Espectral";m:SetAttribute("EclipseSummon",true);m:SetAttribute("SummonerUserId",p.UserId)
  local function body(name:string,size:Vector3,pos:Vector3,color:Color3)
-  local part=Instance.new("Part");part.Name=name;part.Size=size;part.Position=pos;part.Color=color;part.Material=Enum.Material.Slate;part.CanCollide=name=="HumanoidRootPart";part.Parent=m
+  local part=Instance.new("Part");part.Name=name;part.Size=size;part.Position=pos;part.Color=color;part.Material=Enum.Material.Slate;part.CanCollide=false;part.Parent=m
   return part
  end
  local pos=root.Position+root.CFrame.RightVector*(index==1 and -4 or 4)+Vector3.new(0,1,0)
@@ -120,7 +120,9 @@ local function makeMinion(p:Player,index:number):Model?
    local ownerChar=p.Character;local ownerRoot=ownerChar and ownerChar:FindFirstChild("HumanoidRootPart") :: BasePart?
    if not ownerRoot then break end
    local target:Model?;local best=48
-   for _,candidate in ipairs(CollectionService:GetTagged("EclipseMonster")) do
+   local candidates=CollectionService:GetTagged("EclipseMonster")
+   for _,boss in ipairs(CollectionService:GetTagged("EclipseBoss")) do table.insert(candidates,boss) end
+   for _,candidate in ipairs(candidates) do
     if candidate:IsA("Model") and candidate.Parent and candidate:GetAttribute("EclipseSummon")~=true then
      local tr=candidate:FindFirstChild("HumanoidRootPart") :: BasePart?;local th=candidate:FindFirstChildOfClass("Humanoid")
      if tr and th and th.Health>0 then local d=(tr.Position-hrp.Position).Magnitude;if d<best then best=d;target=candidate end end
