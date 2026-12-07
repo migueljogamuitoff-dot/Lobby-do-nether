@@ -113,7 +113,7 @@ local function currentStatus(player:Player)
     local nextEvent=(math.floor(now/Christmas.EventInterval)+1)*Christmas.EventInterval
     local date=localDate()
     return {
-        Active=seasonIsActive(),Day=day,SeasonEndDay=Christmas.SeasonEndDay,
+        Active=seasonIsActive(),EventActive=active,Day=day,SeasonEndDay=Christmas.SeasonEndDay,
         ClaimedToday=p.LastClaimDate==dayKey() and p.Pending and p.Pending.Granted==true or p.LastClaimDate==dayKey(),
         ClaimedDay=p.ClaimedDay or 0,NextEventAt=nextEvent,EventDuration=Christmas.EventDuration,
         EventInterval=Christmas.EventInterval,Month=date.month,Year=date.year,
@@ -201,7 +201,7 @@ local function grantEquipment(player:Player,grant:string,output:string)
     return api and api.AddItem and api.AddItem(player,output,1) or false
 end
 local function buy(player:Player,id:string)
-    if not seasonIsActive() then return end
+    if not seasonIsActive() or not active then Notice:FireClient(player,"A loja abre somente durante a aparição dos chefes de Natal.");return end
     local item=Christmas.Shop[id]
     if not item then return end
     if item.Grant=="Armor" then
@@ -221,7 +221,7 @@ local function buy(player:Player,id:string)
     State:FireClient(player,currentStatus(player))
 end
 local function craft(player:Player,id:string)
-    if not seasonIsActive() then return end
+    if not seasonIsActive() or not active then Notice:FireClient(player,"Mestre Elo só trabalha enquanto o Festival de Natal está ativo.");return end
     local recipe=Christmas.Recipes[id]
     if not recipe then return end
     if recipe.Grant=="Armor" then
