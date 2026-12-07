@@ -122,6 +122,26 @@ local function makeMinion(p:Player,index:number):Model?
  end)
  return m
 end
+local function giveBow(player:Player)
+ local backpack=player:FindFirstChildOfClass("Backpack")
+ if not backpack then return end
+ for _,container in ipairs({backpack,player.Character,player:FindFirstChild("StarterGear")}) do
+  if container and container:FindFirstChild("EclipseBow") then return end
+ end
+ local tool=Instance.new("Tool");tool.Name="Arco do Explorador";tool.RequiresHandle=true;tool.CanBeDropped=false;tool:SetAttribute("EclipseBow",true);tool.Parent=backpack
+ local handle=Instance.new("Part");handle.Name="Handle";handle.Size=Vector3.new(0.28,2.4,0.28);handle.Color=Color3.fromRGB(111,72,45);handle.Material=Enum.Material.Wood;handle.CanCollide=false;handle.Parent=tool
+ local function limb(name:string,size:Vector3,offset:CFrame,color:Color3,material:Enum.Material)
+  local part=Instance.new("Part");part.Name=name;part.Size=size;part.CFrame=handle.CFrame*offset;part.Color=color;part.Material=material;part.CanCollide=false;part.Parent=tool
+  local weld=Instance.new("WeldConstraint");weld.Part0=handle;weld.Part1=part;weld.Parent=part
+ end
+ limb("UpperBowLimb",Vector3.new(0.22,1.25,0.22),CFrame.new(0,1.55,0)*CFrame.Angles(0,0,math.rad(-22)),Color3.fromRGB(145,91,52),Enum.Material.Wood)
+ limb("LowerBowLimb",Vector3.new(0.22,1.25,0.22),CFrame.new(0,-1.55,0)*CFrame.Angles(0,0,math.rad(22)),Color3.fromRGB(145,91,52),Enum.Material.Wood)
+ limb("BowString",Vector3.new(0.07,2.8,0.07),CFrame.new(0,0,-0.12),Color3.fromRGB(220,220,235),Enum.Material.Neon)
+end
+local function refreshClassGear(player:Player)
+ local class=classOf(player)
+ if class=="Archer" or class=="Owner" then giveBow(player) end
+end
 local function setShieldVisual(char:Model,on:boolean)
  local old=char:FindFirstChild("EclipseClassShield")
  if old then old:Destroy() end
@@ -183,6 +203,15 @@ action.OnServerEvent:Connect(function(p:Player,move:any,spell:any)
   feedback:FireClient(p,"Ability","Servo Espectral invocado")
  end
 end)
+Players.PlayerAdded:Connect(function(p)
+ p.CharacterAdded:Connect(function()
+  task.wait(0.8);refreshClassGear(p)
+ end)
+ p:GetAttributeChangedSignal("EclipseClass"):Connect(function() task.defer(refreshClassGear,p) end)
+ p:GetAttributeChangedSignal("EclipseOwner"):Connect(function() task.defer(refreshClassGear,p) end)
+ task.delay(1,refreshClassGear,p)
+end)
+for _,p in ipairs(Players:GetPlayers()) do task.defer(refreshClassGear,p) end
 Players.PlayerRemoving:Connect(function(p)
  cooldowns[p.UserId]=nil
  for _,m in ipairs(summons[p.UserId] or {}) do if m.Parent then m:Destroy() end end
