@@ -49,7 +49,12 @@ RunService:BindToRenderStep("EclipseEnemyMotion",Enum.RenderPriority.Character.V
         local gait=math.sin(t*(moving and 11 or 2.1))
         local armR,armL,waist,neck=CFrame.identity,CFrame.identity,CFrame.identity,CFrame.identity
         local hipR,hipL,kneeR,kneeL=CFrame.identity,CFrame.identity,CFrame.identity,CFrame.identity
-        if id=="AshWolf" then
+        if boss then
+            waist=CFrame.Angles(math.rad(5+gait*1.5),0,0)
+            neck=CFrame.Angles(math.rad(-5),0,0)
+            armR=CFrame.Angles(math.rad(-38+gait*4),0,math.rad(28))
+            armL=CFrame.Angles(math.rad(-38-gait*4),0,math.rad(-28))
+        elseif id=="AshWolf" then
             waist=CFrame.Angles(math.rad(-8),0,0)
             neck=CFrame.Angles(math.rad(9+gait*2),0,0)
             armR=CFrame.Angles(math.rad(-16+gait*12),0,math.rad(12))
@@ -59,11 +64,6 @@ RunService:BindToRenderStep("EclipseEnemyMotion",Enum.RenderPriority.Character.V
             neck=CFrame.Angles(math.rad(-18),0,0)
             armR=CFrame.Angles(math.rad(-75+gait*8),0,math.rad(26))
             armL=CFrame.Angles(math.rad(-75-gait*8),0,math.rad(-26))
-        elseif boss then
-            waist=CFrame.Angles(math.rad(5+gait*1.5),0,0)
-            neck=CFrame.Angles(math.rad(-5),0,0)
-            armR=CFrame.Angles(math.rad(-38+gait*4),0,math.rad(28))
-            armL=CFrame.Angles(math.rad(-38-gait*4),0,math.rad(-28))
         else
             waist=CFrame.Angles(math.rad(3),0,0)
             armR=CFrame.Angles(math.rad(-20+gait*5),0,math.rad(10))
