@@ -92,6 +92,7 @@ Catalog.Weapons = {
     VoidGrimoire={Name="Grimório do Vazio",Archetype="Staff",Rarity="Mythic",Damage=62,Reach=14,AttackSpeed=1.02,AnimationSet="Staff",ClassWeapon="Necromancer"},
     MedicStaff={Name="Cajado do Curandeiro",Archetype="Staff",Rarity="Common",Damage=8,Reach=10,AttackSpeed=0.95,AnimationSet="Staff",ClassWeapon="Medic"},
     MinerPickaxe={Name="Picareta do Minerador",Archetype="HeavySword",Rarity="Common",Damage=13,Reach=8,AttackSpeed=0.82,AnimationSet="Heavy",ClassWeapon="Miner"},
+    SmithHammer={Name="Martelo do Ferreiro",Archetype="HeavySword",Rarity="Common",Damage=14,Reach=8,AttackSpeed=0.78,AnimationSet="Heavy",ClassWeapon="Smith"},
     TamerWhip={Name="Chicote do Domador",Archetype="Spear",Rarity="Common",Damage=9,Reach=12,AttackSpeed=1.12,AnimationSet="Spear",ClassWeapon="BeastTamer"},
     TrainingBow={Name="Arco de Treino",Archetype="Bow",Rarity="Common",Damage=12,Reach=150,AttackSpeed=1.1,AnimationSet="Bow",ClassWeapon="Archer"},
     Moonfang={Name="Presa Lunar",Archetype="DualBlades",Rarity="Epic",Damage=23,Reach=8,AttackSpeed=1.5,AnimationSet="Dual"},
