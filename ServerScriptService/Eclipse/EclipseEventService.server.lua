@@ -362,6 +362,31 @@ local function setCherryTrees(enabled:boolean)
         end
     end
 end
+local function spawnCherryPetalNode(index:number)
+    if not liveFolder then return end
+    local pos=worldPositionNearPlayer(130)
+    local hit=Workspace:Raycast(pos+Vector3.new(0,100,0),Vector3.new(0,-240,0))
+    if hit then pos=hit.Position end
+    local flower=Instance.new("Part");flower.Name="CherryPetalBloom_"..index
+    flower.Shape=Enum.PartType.Ball;flower.Size=Vector3.new(2.4,1.1,2.4)
+    flower.Position=pos+Vector3.new(0,0.8,0);flower.Anchored=true;flower.CanCollide=false
+    flower.Color=Color3.fromRGB(255,160,205);flower.Material=Enum.Material.Neon;flower.Parent=liveFolder
+    CollectionService:AddTag(flower,"EclipseVFX")
+    local light=Instance.new("PointLight");light.Color=Color3.fromRGB(255,155,203);light.Range=12;light.Brightness=0.6;light.Parent=flower
+    local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Colher pétalas";prompt.ObjectText="Flor de Cerejeira"
+    prompt.HoldDuration=0.5;prompt.MaxActivationDistance=10;prompt.RequiresLineOfSight=false;prompt.Parent=flower
+    prompt.Triggered:Connect(function(player)
+        if not flower.Parent or flower:GetAttribute("Picked")==true then return end
+        local api=_G.EclipseProfileService
+        if api and api.AddItem then
+            flower:SetAttribute("Picked",true);prompt.Enabled=false
+            api.AddItem(player,"CherryPetal",rng:NextInteger(2,4))
+            notice:FireClient(player,"Você colheu pétalas de cerejeira para o Festival Cherry.")
+            flower:Destroy()
+        end
+    end)
+end
+
 local function spawnCherryBunny(index:number)
     if not liveFolder then return end
     local pos=worldPositionNearPlayer(95)
@@ -425,7 +450,7 @@ local function spawnUnicorn()
     local light=Instance.new("PointLight");light.Color=Color3.fromRGB(255,185,231);light.Range=28;light.Brightness=2;light.Parent=root
     local sparkle=Instance.new("Sparkles");sparkle.SparkleColor=Color3.fromRGB(255,225,246);sparkle.Parent=root
     local requirements={}
-    local possible={"Carrot","Moonpetal","SilverCarp","VoidShard","HealingHerb","CherryPetal","BeastCore","Leather"}
+    local possible={"Carrot","Moonpetal","SilverCarp","VoidShard","HealingHerb","BeastCore","Leather"}
     for i=1,3 do
         local id=possible[rng:NextInteger(1,#possible)]
         while requirements[id] do id=possible[rng:NextInteger(1,#possible)] end
@@ -476,6 +501,7 @@ local function startEvent(id:string,duration:number)
     if id=="CherryFestival" then
         setCherryTrees(true)
         for i=1,8 do spawnCherryBunny(i) end
+        for i=1,12 do spawnCherryPetalNode(i) end
         broadcast("🌸 Festival Cherry: as árvores floresceram! Coelhinhos podem ser domados.")
     elseif id=="NightOfDead" then
         spawnHeadlessRider()
