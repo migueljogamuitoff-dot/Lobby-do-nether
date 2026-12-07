@@ -2,6 +2,7 @@
 -- ECLIPSE — R15 procedural animation pack generator
 -- Run from the Rustudio/Roblox Studio Command Bar (Edit mode).
 -- Generates one weapon family per run to keep mobile memory usage controlled.
+-- Uses the same Keyframe parenting method as the proven GLITCH VIRUS generator.
 -- Output: ServerStorage/PacoteEclipse/<SET>/<CLIP>
 -- 516 timeline samples across 9 seconds; keyframes are emitted every 6 samples
 -- and Roblox interpolates between them (87 keys/clip, not 516 heavy Pose trees).
@@ -285,12 +286,14 @@ for _,slot in ipairs(SLOTS) do
     local frame=0
     while frame<SAMPLE_COUNT do
         local t=frame/(SAMPLE_COUNT-1)
-        seq:AddKeyframe(buildKeyframe(slot,t*DURATION,profile,t))
+        local keyframe = buildKeyframe(slot,t*DURATION,profile,t)
+        keyframe.Parent = seq
         frame+=KEY_STEP
     end
     if (SAMPLE_COUNT-1)%KEY_STEP~=0 then
         local t=1
-        seq:AddKeyframe(buildKeyframe(slot,DURATION,profile,t))
+        local keyframe = buildKeyframe(slot,DURATION,profile,t)
+        keyframe.Parent = seq
     end
     seq.Parent=setFolder
     made+=1
@@ -305,4 +308,5 @@ print("ECLIPSE OK: "..made.." animações criadas para "..SELECTED_SET)
 print("Local: "..verifySet:GetFullName())
 print("Keyframes por clipe: aproximadamente "..math.ceil(SAMPLE_COUNT/KEY_STEP).."; duração: "..DURATION.."s.")
 print("Poses organizadas com nomes e hierarquia oficiais das partes R15.")
-print("Repita alterando SELECTED_SET para gerar as outras "..(#SETS-1).." famílias.")
+print("Famílias disponíveis: "..table.concat(SETS, ", "))
+print("Para gerar tudo sem sobrecarregar o celular, execute uma família por vez.")
