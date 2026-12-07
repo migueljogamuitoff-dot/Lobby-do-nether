@@ -116,6 +116,26 @@ Players.PlayerAdded:Connect(function(player)
     local ok,raw=pcall(function() return store:GetAsync("u_"..player.UserId) end)
     profiles[player.UserId]=sanitize(ok and raw or nil);loaded[player.UserId]=true
     if not ok then warn("[ECLIPSE] Mount growth data unavailable; new growth timers started.") end
+    task.spawn(function()
+        local started=os.clock()
+        while player.Parent and os.clock()-started<45 do
+            local adventure=_G.EclipseAdventureService
+            local dynasty=_G.EclipseDynastyService
+            if adventure and adventure.GetData(player) and dynasty and dynasty.GetData(player) then break end
+            task.wait(0.25)
+        end
+        if not player.Parent then return end
+        local adventure=_G.EclipseAdventureService
+        local ad=adventure and adventure.GetData(player)
+        if ad and ad.OwnedMounts then
+            for id,ownedMount in pairs(ad.OwnedMounts) do if ownedMount then ensureEntry(player,id) end end
+        end
+        local dynasty=_G.EclipseDynastyService
+        local dd=dynasty and dynasty.GetData(player)
+        if dd and dd.OwnedRollMounts then
+            for id,ownedMount in pairs(dd.OwnedRollMounts) do if ownedMount then ensureEntry(player,id) end end
+        end
+    end)
 end)
 Players.PlayerRemoving:Connect(function(player) save(player);profiles[player.UserId]=nil;loaded[player.UserId]=nil end)
 game:BindToClose(function() for _,player in ipairs(Players:GetPlayers()) do save(player) end end)
