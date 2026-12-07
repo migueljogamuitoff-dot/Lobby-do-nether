@@ -1,0 +1,173 @@
+--!strict
+-- ECLIPSE | Class abilities: parry, sword throw, bow, magic, shield and necromancy.
+local Players=game:GetService("Players")
+local ReplicatedStorage=game:GetService("ReplicatedStorage")
+local CollectionService=game:GetService("CollectionService")
+local Debris=game:GetService("Debris")
+local remoteFolder=ReplicatedStorage:FindFirstChild("EclipseClassCombat") or Instance.new("Folder")
+remoteFolder.Name="EclipseClassCombat";remoteFolder.Parent=ReplicatedStorage
+local action=remoteFolder:FindFirstChild("Action") or Instance.new("RemoteEvent")
+action.Name="Action";action.Parent=remoteFolder
+local feedback=remoteFolder:FindFirstChild("Feedback") or Instance.new("RemoteEvent")
+feedback.Name="Feedback";feedback.Parent=remoteFolder
+local cooldowns:{[number]:{[string]:number}}={}
+local summons:{[number]:{Model}}={}
+local function classOf(p:Player):string
+ if p:GetAttribute("EclipseOwner")==true then return "Owner" end
+ return tostring(p:GetAttribute("EclipseClass") or "")
+end
+local function allowed(p:Player,classes:{string}):boolean
+ local class=classOf(p);if class=="Owner" then return true end
+ for _,v in ipairs(classes) do if class==v then return true end end
+ return false
+end
+local function ready(p:Player,key:string,seconds:number):boolean
+ local t=cooldowns[p.UserId] or {};cooldowns[p.UserId]=t
+ local now=os.clock();if now<(t[key] or 0) then feedback:FireClient(p,"Cooldown",key,t[key]-now);return false end
+ t[key]=now+seconds;return true
+end
+local function enemy(m:Model):boolean
+ return CollectionService:HasTag(m,"EclipseMonster") or CollectionService:HasTag(m,"EclipseBoss")
+end
+local function hit(p:Player,m:Model,damage:number,element:string?)
+ local hum=m:FindFirstChildOfClass("Humanoid");local root=m:FindFirstChild("HumanoidRootPart")
+ if not enemy(m) or not hum or not root or hum.Health<=0 then return end
+ m:SetAttribute("LastDamagerUserId",p.UserId)
+ hum:TakeDamage(damage*(p:GetAttribute("EclipseClassDamageMultiplier") or 1))
+ if element then m:SetAttribute("EclipseElement",element) end
+end
+local function rayDamage(p:Player,origin:Vector3,direction:Vector3,range:number,damage:number,element:string?)
+ local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances={p.Character}
+ local result=workspace:Raycast(origin,direction.Unit*range,params)
+ if result then
+  local model=result.Instance:FindFirstAncestorOfClass("Model")
+  if model then hit(p,model,damage,element) end
+  local orb=Instance.new("Part");orb.Shape=Enum.PartType.Ball;orb.Size=Vector3.new(0.65,0.65,0.65);orb.Material=Enum.Material.Neon
+  orb.Color=element=="Fire" and Color3.fromRGB(255,105,45) or element=="Frost" and Color3.fromRGB(100,220,255) or Color3.fromRGB(187,120,255)
+  orb.Anchored=true;orb.CanCollide=false;orb.CFrame=CFrame.new(result.Position);orb.Parent=workspace;Debris:AddItem(orb,0.2)
+ end
+end
+local function projectile(p:Player,kind:string,damage:number,speed:number,range:number,element:string?)
+ local char=p.Character;local root=char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+ if not root then return end
+ local start=root.Position+Vector3.new(0,1.4,0)+root.CFrame.LookVector*2
+ local part=Instance.new("Part");part.Name="Eclipse"..kind;part.Shape=Enum.PartType.Ball
+ part.Size=kind=="Arrow" and Vector3.new(0.25,0.25,2.2) or Vector3.new(1.1,1.1,1.1)
+ part.Material=Enum.Material.Neon;part.Color=element=="Fire" and Color3.fromRGB(255,105,45) or element=="Frost" and Color3.fromRGB(110,220,255) or kind=="Sword" and Color3.fromRGB(205,210,225) or Color3.fromRGB(177,105,255)
+ part.Anchored=true;part.CanCollide=false;part.CFrame=CFrame.lookAt(start,start+root.CFrame.LookVector);part.Parent=workspace
+ local direction=root.CFrame.LookVector;local traveled=0;local previous=start;local params=RaycastParams.new()
+ params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances={char,part}
+ local connection
+ connection=game:GetService("RunService").Heartbeat:Connect(function(dt)
+  if not part.Parent then connection:Disconnect();return end
+  local step=math.min(speed*dt,range-traveled)
+  local nextPos=previous+direction*step
+  local result=workspace:Raycast(previous,direction*step,params)
+  if result then
+   local model=result.Instance:FindFirstAncestorOfClass("Model")
+   if model then hit(p,model,damage,element) end
+   part.Position=result.Position;connection:Disconnect();part:Destroy();return
+  end
+  traveled+=step;previous=nextPos;part.CFrame=CFrame.lookAt(nextPos,nextPos+direction)
+  if traveled>=range then connection:Disconnect();part:Destroy() end
+ end)
+ Debris:AddItem(part,4)
+end
+local function makeMinion(p:Player,index:number):Model?
+ local char=p.Character;local root=char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+ if not root then return nil end
+ local m=Instance.new("Model");m.Name="Servo Espectral";m:SetAttribute("EclipseSummon",true);m:SetAttribute("SummonerUserId",p.UserId)
+ local function body(name:string,size:Vector3,pos:Vector3,color:Color3)
+  local part=Instance.new("Part");part.Name=name;part.Size=size;part.Position=pos;part.Color=color;part.Material=Enum.Material.Slate;part.CanCollide=name=="HumanoidRootPart";part.Parent=m
+  return part
+ end
+ local pos=root.Position+root.CFrame.RightVector*(index==1 and -4 or 4)+Vector3.new(0,1,0)
+ local hrp=body("HumanoidRootPart",Vector3.new(2,2,1),pos,Color3.fromRGB(35,28,48));hrp.Transparency=1
+ local torso=body("Torso",Vector3.new(2,2,1),pos,Color3.fromRGB(57,43,77))
+ local head=body("Head",Vector3.new(1.2,1.2,1.2),pos+Vector3.new(0,1.6,0),Color3.fromRGB(145,105,190));head.Shape=Enum.PartType.Ball
+ local armL=body("Left Arm",Vector3.new(0.65,1.8,0.65),pos+Vector3.new(-1.3,0,0),Color3.fromRGB(65,48,86))
+ local armR=body("Right Arm",Vector3.new(0.65,1.8,0.65),pos+Vector3.new(1.3,0,0),Color3.fromRGB(65,48,86))
+ local legL=body("Left Leg",Vector3.new(0.75,1.5,0.75),pos+Vector3.new(-0.5,-1.6,0),Color3.fromRGB(40,34,54))
+ local legR=body("Right Leg",Vector3.new(0.75,1.5,0.75),pos+Vector3.new(0.5,-1.6,0),Color3.fromRGB(40,34,54))
+ local function joint(a:BasePart,b:BasePart,c0:CFrame,c1:CFrame)
+  local j=Instance.new("Motor6D");j.Part0=a;j.Part1=b;j.C0=c0;j.C1=c1;j.Parent=a
+ end
+ joint(hrp,torso,CFrame.new(),CFrame.new());joint(torso,head,CFrame.new(0,1.5,0),CFrame.new())
+ joint(torso,armL,CFrame.new(-1.2,0.3,0),CFrame.new(0,0.2,0));joint(torso,armR,CFrame.new(1.2,0.3,0),CFrame.new(0,0.2,0))
+ joint(torso,legL,CFrame.new(-0.5,-1.2,0),CFrame.new(0,0.4,0));joint(torso,legR,CFrame.new(0.5,-1.2,0),CFrame.new(0,0.4,0))
+ local hum=Instance.new("Humanoid");hum.MaxHealth=180;hum.Health=180;hum.WalkSpeed=19;hum.DisplayName="Servo Espectral";hum.Parent=m
+ m.PrimaryPart=hrp;m.Parent=workspace
+ pcall(function() hrp:SetNetworkOwner(nil) end)
+ CollectionService:AddTag(m,"EclipseSummon")
+ local list=summons[p.UserId] or {};summons[p.UserId]=list;table.insert(list,m)
+ hum.Died:Connect(function() for i,v in ipairs(list) do if v==m then table.remove(list,i);break end end;Debris:AddItem(m,2) end)
+ task.spawn(function()
+  local last=0
+  while m.Parent and hum.Health>0 and p.Parent do
+   task.wait(0.35)
+   local ownerChar=p.Character;local ownerRoot=ownerChar and ownerChar:FindFirstChild("HumanoidRootPart") :: BasePart?
+   if not ownerRoot then break end
+   local target:Model?;local best=48
+   for _,candidate in ipairs(CollectionService:GetTagged("EclipseMonster")) do
+    if candidate:IsA("Model") and candidate.Parent and candidate:GetAttribute("EclipseSummon")~=true then
+     local tr=candidate:FindFirstChild("HumanoidRootPart") :: BasePart?;local th=candidate:FindFirstChildOfClass("Humanoid")
+     if tr and th and th.Health>0 then local d=(tr.Position-hrp.Position).Magnitude;if d<best then best=d;target=candidate end end
+    end
+   end
+   if target then
+    local tr=target:FindFirstChild("HumanoidRootPart") :: BasePart?
+    if tr then hum:MoveTo(tr.Position);if best<5 and os.clock()-last>1.4 then last=os.clock();hit(p,target,22,"Shadow") end end
+   else hum:MoveTo(ownerRoot.Position+ownerRoot.CFrame.RightVector*(index==1 and -3 or 3)-ownerRoot.CFrame.LookVector*3) end
+  end
+ end)
+ return m
+end
+action.OnServerEvent:Connect(function(p:Player,move:any,spell:any)
+ if typeof(move)~="string" then return end
+ local char=p.Character;local hum=char and char:FindFirstChildOfClass("Humanoid")
+ local root=char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+ if not char or not hum or hum.Health<=0 or not root then return end
+ if move=="ParryStart" then
+  if not ready(p,"Parry",0.85) then return end
+  char:SetAttribute("EclipseParryUntil",os.clock()+0.34);char:SetAttribute("LastCombatAction","Parry");char:SetAttribute("LastCombatActionAt",os.clock())
+  feedback:FireClient(p,"ParryWindow");return
+ elseif move=="ParryEnd" then return
+ elseif move=="ShieldStart" then
+  if not allowed(p,{"Tank"}) then return end
+  char:SetAttribute("EclipseShieldRaised",true);char:SetAttribute("EclipseBlocking",true);feedback:FireClient(p,"Shield",true);return
+ elseif move=="ShieldEnd" then
+  char:SetAttribute("EclipseShieldRaised",false);char:SetAttribute("EclipseBlocking",false);feedback:FireClient(p,"Shield",false);return
+ elseif move=="ThrowSword" then
+  if not allowed(p,{"Warrior"}) or not ready(p,"ThrowSword",8) then return end
+  local tool;for _,v in ipairs(char:GetChildren()) do if v:IsA("Tool") and v:GetAttribute("EclipseWeapon")==true then tool=v;break end end
+  if not tool then feedback:FireClient(p,"NeedWeapon");return end
+  projectile(p,"Sword",58,105,90,"Steel");feedback:FireClient(p,"Ability","Arremesso de Espada")
+ elseif move=="ShootArrow" then
+  if not allowed(p,{"Archer"}) or not ready(p,"Arrow",0.65) then return end
+  projectile(p,"Arrow",42,150,190,"Wind");feedback:FireClient(p,"Ability","Disparo Preciso")
+ elseif move=="CastSpell" then
+  if not allowed(p,{"Mage"}) or not ready(p,"Spell",spell=="Frost" and 7 or spell=="Arcane" and 4 or 5) then return end
+  if spell=="Frost" then
+   local center=root.Position+root.CFrame.LookVector*15
+   local sphere=Instance.new("Part");sphere.Shape=Enum.PartType.Ball;sphere.Size=Vector3.new(18,18,18);sphere.CFrame=CFrame.new(center);sphere.Anchored=true;sphere.CanCollide=false;sphere.Transparency=0.55;sphere.Material=Enum.Material.Neon;sphere.Color=Color3.fromRGB(105,215,255);sphere.Parent=workspace;Debris:AddItem(sphere,0.35)
+   for _,part in ipairs(workspace:GetPartBoundsInRadius(center,9)) do local model=part:FindFirstAncestorOfClass("Model");if model and enemy(model) then hit(p,model,68,"Frost");model:SetAttribute("EclipseFrozenUntil",os.clock()+2) end end
+   feedback:FireClient(p,"Ability","Nova Glacial")
+  elseif spell=="Arcane" then
+   rayDamage(p,root.Position+Vector3.new(0,1,0),root.CFrame.LookVector,160,55,"Arcane");feedback:FireClient(p,"Ability","Raio Arcano")
+  else
+   projectile(p,"Fireball",74,88,115,"Fire");feedback:FireClient(p,"Ability","Bola de Fogo")
+  end
+ elseif move=="Summon" then
+  if not allowed(p,{"Necromancer"}) or not ready(p,"Summon",24) then return end
+  local list=summons[p.UserId] or {};summons[p.UserId]=list
+  for i=#list,1,-1 do if not list[i].Parent then table.remove(list,i) end end
+  if #list>=2 then feedback:FireClient(p,"SummonLimit");return end
+  if not makeMinion(p,#list+1) then return end
+  feedback:FireClient(p,"Ability","Servo Espectral invocado")
+ end
+end)
+Players.PlayerRemoving:Connect(function(p)
+ cooldowns[p.UserId]=nil
+ for _,m in ipairs(summons[p.UserId] or {}) do if m.Parent then m:Destroy() end end
+ summons[p.UserId]=nil
+end)
