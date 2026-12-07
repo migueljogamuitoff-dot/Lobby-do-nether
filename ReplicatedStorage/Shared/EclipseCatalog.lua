@@ -69,7 +69,12 @@ Catalog.Items = {
 }
 
 Catalog.Weapons = {
-    TrainingBlade={Name="Lâmina de Treino",Archetype="LightSword",Rarity="Common",Damage=12,Reach=8,AttackSpeed=1.25,AnimationSet="Light"},
+    TrainingBlade={Name="Lâmina de Treino",Archetype="LightSword",Rarity="Common",Damage=12,Reach=8,AttackSpeed=1.25,AnimationSet="Light",ClassWeapon="Warrior"},
+    TrainingDaggers={Name="Adagas de Treino",Archetype="DualBlades",Rarity="Common",Damage=10,Reach=7,AttackSpeed=1.48,AnimationSet="Dual",ClassWeapon="Assassin"},
+    ApprenticeStaff={Name="Cajado de Aprendiz",Archetype="Staff",Rarity="Common",Damage=11,Reach=10,AttackSpeed=0.92,AnimationSet="Staff",ClassWeapon="Mage"},
+    SoulGrimoire={Name="Grimório de Almas",Archetype="Staff",Rarity="Common",Damage=10,Reach=9,AttackSpeed=0.9,AnimationSet="Staff",ClassWeapon="Necromancer"},
+    TrainingBow={Name="Arco de Treino",Type="ClassGear",Stack=1,Rarity="Common",Description="Arco inicial do Arqueiro."},
+    TrainingShield={Name="Escudo de Treino",Type="ClassGear",Stack=1,Rarity="Common",Description="Escudo inicial do Tanque."},
     Moonfang={Name="Presa Lunar",Archetype="DualBlades",Rarity="Epic",Damage=23,Reach=8,AttackSpeed=1.5,AnimationSet="Dual"},
     Kingsbane={Name="Kingsbane",Archetype="HeavySword",Rarity="Legendary",Damage=38,Reach=11,AttackSpeed=0.72,AnimationSet="Heavy"},
     HollowSpear={Name="Lança do Oco",Archetype="Spear",Rarity="Mythic",Damage=46,Reach=13,AttackSpeed=0.88,AnimationSet="Spear"},
