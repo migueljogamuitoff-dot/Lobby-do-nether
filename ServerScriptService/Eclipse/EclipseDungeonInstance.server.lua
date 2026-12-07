@@ -4,6 +4,7 @@ local Players=game:GetService("Players")
 local TeleportService=game:GetService("TeleportService")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local Workspace=game:GetService("Workspace")
+local DUNGEON_OFFSET=Vector3.new(12000,0,0)
 local CollectionService=game:GetService("CollectionService")
 local defs={
     AshenCrypt={Name="Cripta das Cinzas",Level=10,Waves=3,BossHealth=18000,BossDamage=85,Color=Color3.fromRGB(94,83,78)},
@@ -33,7 +34,7 @@ if Workspace:FindFirstChild("EclipseDungeonInstance") then return end
 local arena=Instance.new("Folder");arena.Name="EclipseDungeonInstance";arena.Parent=Workspace
 arena:SetAttribute("DungeonId",dungeonId);arena:SetAttribute("DungeonReady",false)
 local function part(name:string,size:Vector3,cf:CFrame,color:Color3,material:Enum.Material)
-    local p=Instance.new("Part");p.Name=name;p.Size=size;p.CFrame=cf;p.Color=color;p.Material=material
+    local p=Instance.new("Part");p.Name=name;p.Size=size;p.CFrame=cf+DUNGEON_OFFSET;p.Color=color;p.Material=material
     p.Anchored=true;p.TopSurface=Enum.SurfaceType.Smooth;p.BottomSurface=Enum.SurfaceType.Smooth;p.Parent=arena
     return p
 end
@@ -78,7 +79,7 @@ local function spawnEnemy(index:number,boss:boolean)
     local root=model:FindFirstChild("HumanoidRootPart") :: BasePart?
     local hum=model:FindFirstChildOfClass("Humanoid")
     if not root or not hum then model:Destroy();return end
-    root.CFrame=CFrame.new((index%2==0 and 32 or -32),5,boss and 75 or (-70+index*27))
+    root.CFrame=CFrame.new((index%2==0 and 32 or -32),5,boss and 75 or (-70+index*27))+DUNGEON_OFFSET
     hum.DisplayName=boss and "GUARDIÃO DA MASMORRA" or "SENTINELA"
     CollectionService:AddTag(model,"EclipseMonster")
     if boss then CollectionService:AddTag(model,"EclipseBoss") end
@@ -89,7 +90,7 @@ for _,player in ipairs(Players:GetPlayers()) do
     local data=player:GetJoinData().TeleportData
     if typeof(data)=="table" and data.EclipseDungeon==dungeonId then
         player.CharacterAdded:Connect(function(character)
-            task.wait(1);character:PivotTo(CFrame.new(0,6,-110))
+            task.wait(1);character:PivotTo(CFrame.new(0,6,-110)+DUNGEON_OFFSET)
         end)
         if player.Character then task.defer(function() player.Character:PivotTo(CFrame.new(0,6,-110)) end) end
     end
