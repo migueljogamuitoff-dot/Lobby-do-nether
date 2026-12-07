@@ -49,7 +49,7 @@ local function findWeapon(model:Model)
     if typeof(kind)~="string" then kind="Sword" end
     local aliases={Light="Sword",Sword="Sword",Heavy="Heavy",Dual="Dual",Bow="Bow",Staff="Staff",
         Shield="Shield",Dagger="Dagger",Daggers="Dual",Spear="Spear",Grimoire="Grimoire",
-        Pickaxe="Pickaxe",Axe="Axe",Hammer="Hammer",Whip="Whip"}
+        Pickaxe="Pickaxe",Axe="Axe",Hammer="Hammer",Whip="Whip",Katana="Sword",Greatsword="Heavy",\n        Scythe="Heavy",Mace="Heavy",Claws="Dual",Lance="Spear",Crossbow="Bow",FishingRod="Staff",Hoe="Pickaxe",Sickle="Dual"}
     return aliases[kind] or kind,true
 end
 local function bind(model:Model)
