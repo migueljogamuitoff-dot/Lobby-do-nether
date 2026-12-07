@@ -6,6 +6,8 @@ local ServerStorage=game:GetService("ServerStorage")
 local Workspace=game:GetService("Workspace")
 local CollectionService=game:GetService("CollectionService")
 local Debris=game:GetService("Debris")
+local DataStoreService=game:GetService("DataStoreService")
+local HttpService=game:GetService("HttpService")
 local TeleportService=game:GetService("TeleportService")
 local Lighting=game:GetService("Lighting")
 local Catalog=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseCatalog"))
@@ -56,6 +58,7 @@ local eventNames={
     GoldRush="Corrida do Ouro",
     DoubleXP="Experiência em Dobro",
     DragonInvasion="Invasão Dracônica",
+    ChristmasFestival="Festival de Natal",
 }
 local function broadcast(message:string)
     notice:FireAllClients(message)
