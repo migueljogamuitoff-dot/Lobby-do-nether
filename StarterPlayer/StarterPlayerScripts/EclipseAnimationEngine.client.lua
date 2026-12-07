@@ -149,7 +149,7 @@ RunService:BindToRenderStep(bindName,Enum.RenderPriority.Character.Value+1,funct
             rArm=CFrame.Angles(math.rad(-48),math.rad(15),math.rad(16))
             lArm=CFrame.Angles(math.rad(-68),math.rad(-15),math.rad(-14))
             rElbow=CFrame.Angles(math.rad(-25),0,0);lElbow=CFrame.Angles(math.rad(-35),0,0)
-        elseif weaponType=="Light" then
+        elseif weaponType=="Sword" or weaponType=="Light" then
             rArm=CFrame.Angles(math.rad(-30),math.rad(5),math.rad(20))
             lArm=CFrame.Angles(math.rad(-8),math.rad(-8),math.rad(-8))
             rElbow=CFrame.Angles(math.rad(-25),0,0)
@@ -216,6 +216,17 @@ RunService:BindToRenderStep(bindName,Enum.RenderPriority.Character.Value+1,funct
         end
         rHip=CFrame.Angles(math.rad(-68),0,0);lHip=CFrame.Angles(math.rad(-68),0,0)
         waist=CFrame.Angles(math.rad(-4),0,0)
+    elseif character:GetAttribute("EclipsePlanting")==true then
+        -- Profession action: crouched, careful hand placement with a small digging rhythm.
+        local plantWave=math.sin(t*5.2)
+        rootPose=CFrame.new(0,-0.08,0)
+        waist=CFrame.Angles(math.rad(24+plantWave*3),0,0)
+        neck=CFrame.Angles(math.rad(-12),0,0)
+        rArm=CFrame.Angles(math.rad(-72+plantWave*8),0,math.rad(18))
+        lArm=CFrame.Angles(math.rad(-68-plantWave*8),0,math.rad(-18))
+        rElbow=CFrame.Angles(math.rad(-52),0,0);lElbow=CFrame.Angles(math.rad(-48),0,0)
+        rHip=CFrame.Angles(math.rad(-24),0,0);lHip=CFrame.Angles(math.rad(-24),0,0)
+        rKnee=CFrame.Angles(math.rad(28),0,0);lKnee=CFrame.Angles(math.rad(28),0,0)
     elseif character:GetAttribute("EclipseDashActive")==true then
         local dashWave=math.sin(t*32)
         rootPose=CFrame.Angles(math.rad(-9),0,0)
@@ -252,6 +263,16 @@ RunService:BindToRenderStep(bindName,Enum.RenderPriority.Character.Value+1,funct
         end
         rHip=CFrame.Angles(math.rad(climbWave*17),0,0);lHip=CFrame.Angles(math.rad(-climbWave*17),0,0)
         if not heavyClimb then waist=CFrame.Angles(math.rad(-15),0,0) end
+    elseif airborne and character:GetAttribute("EclipseClimbFailure")==true then
+        -- Exhaustion: reach toward the wall, lose grip, then tumble away.
+        rootPose=CFrame.Angles(math.rad(28),0,0)
+        waist=CFrame.Angles(math.rad(32),0,math.rad(7))
+        neck=CFrame.Angles(math.rad(-18),0,0)
+        rArm=CFrame.Angles(math.rad(-148),0,math.rad(34))
+        lArm=CFrame.Angles(math.rad(-118),0,math.rad(-42))
+        rElbow=CFrame.Angles(math.rad(-18),0,0);lElbow=CFrame.Angles(math.rad(-24),0,0)
+        rHip=CFrame.Angles(math.rad(34),0,0);lHip=CFrame.Angles(math.rad(-24),0,0)
+        rKnee=CFrame.Angles(math.rad(-34),0,0);lKnee=CFrame.Angles(math.rad(-18),0,0)
     elseif airborne and character:GetAttribute("EclipseRecoverySuccess")==true then
         -- Recovery wall-catch / launch silhouette while the server-authorized impulse plays.
         rootPose=CFrame.Angles(math.rad(-12),0,0)
