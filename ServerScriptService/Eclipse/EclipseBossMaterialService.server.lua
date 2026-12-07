@@ -28,6 +28,13 @@ local function hook(model:Instance)
             local maximum=math.max(minimum,math.floor(tonumber(model:GetAttribute("EclipseBossMaterialMax")) or 3))
             local amount=Random.new():NextInteger(minimum,maximum)
             api.AddItem(player,material,amount)
+            local bonusMaterial=model:GetAttribute("EclipseBossBonusMaterial")
+            local bonusChance=math.clamp(tonumber(model:GetAttribute("EclipseBossBonusChance")) or 0,0,1)
+            if typeof(bonusMaterial)=="string" and Random.new():NextNumber()<=bonusChance then
+                local bonusMin=math.max(1,math.floor(tonumber(model:GetAttribute("EclipseBossBonusMin")) or 1))
+                local bonusMax=math.max(bonusMin,math.floor(tonumber(model:GetAttribute("EclipseBossBonusMax")) or 2))
+                api.AddItem(player,bonusMaterial,Random.new():NextInteger(bonusMin,bonusMax))
+            end
             local remote=game:GetService("ReplicatedStorage"):FindFirstChild("EclipseEvents")
             local notice=remote and remote:FindFirstChild("Notice")
             if notice and notice:IsA("RemoteEvent") then
