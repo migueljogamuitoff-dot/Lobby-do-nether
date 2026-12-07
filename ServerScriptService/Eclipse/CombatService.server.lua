@@ -135,6 +135,25 @@ actionRemote.OnServerEvent:Connect(function(player,action,skillSlot)
     local root=char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
     if not char or not hum or hum.Health<=0 or not root then return end
     local s=getState(player);local now=os.clock();local weapon=getWeapon(player)
+    if action=="ClassSkill" then
+        if player:GetAttribute("EclipseClass")~="Medic" then return end
+        local readyAt=s.Cooldowns.MedicPulse or 0
+        if now<readyAt then feedback:FireClient(player,"Cooldown","MedicPulse",readyAt-now);return end
+        s.Cooldowns.MedicPulse=now+24
+        char:SetAttribute("LastCombatAction","MedicPulse");char:SetAttribute("LastCombatActionAt",now)
+        local healed=0
+        for _,ally in ipairs(Players:GetPlayers()) do
+            local model=ally.Character;local allyHum=model and model:FindFirstChildOfClass("Humanoid");local allyRoot=model and model:FindFirstChild("HumanoidRootPart")
+            if allyHum and allyRoot and allyHum.Health>0 and (allyRoot.Position-root.Position).Magnitude<=28 then
+                allyHum.Health=math.min(allyHum.MaxHealth,allyHum.Health+allyHum.MaxHealth*0.28)
+                model:SetAttribute("EclipseSupportDamageBonus",12);model:SetAttribute("EclipseSupportDefenseBonus",12)
+                task.delay(10,function() if model.Parent then model:SetAttribute("EclipseSupportDamageBonus",0);model:SetAttribute("EclipseSupportDefenseBonus",0) end end)
+                healed+=1
+            end
+        end
+        feedback:FireClient(player,"ClassSkill",healed,24)
+        return
+    end
     if action=="Dash" then
         local dashCooldown=1.35-math.clamp((player:GetAttribute("EclipseAgility") or 0)*0.004,0,0.35)
         if now-(s.Cooldowns.Dash or 0)<dashCooldown then feedback:FireClient(player,"Cooldown","Dash",dashCooldown-(now-(s.Cooldowns.Dash or 0)));return end
@@ -174,7 +193,9 @@ actionRemote.OnServerEvent:Connect(function(player,action,skillSlot)
         local reach=style and style.Reach or weapon.Reach
         if player:GetAttribute("EclipseClass")=="Warrior" then reach*=1.08 end
         local baseDamage=style and style.Damage or 1
-        local attackDamage=weapon.Damage*(action=="Heavy" and 1.8 or 1)*baseDamage
+        local potionStrength=player:GetAttribute("EclipsePotionStrengthBonus") or 0
+        local supportBuff=char:GetAttribute("EclipseSupportDamageBonus") or 0
+        local attackDamage=weapon.Damage*(action=="Heavy" and 1.8 or 1)*baseDamage*(1+(potionStrength+supportBuff)/100)
         if action=="Heavy" then attackDamage*=1.15 end
         damageInFront(player,reach,attackDamage,style and style.HitEffect or nil,comboScale)
         feedback:FireClient(player,"Attack",action,s.Combo,weapon.Type,style and style.Id or "Common")
