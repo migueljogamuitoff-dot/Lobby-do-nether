@@ -206,7 +206,7 @@ Catalog.NPCs = {
 Catalog.Shops = {
     General={Name="Mercado de Greywatch",Items={EmberPotion=65,RiftPotion=130,AshenOre=20}},
     Blacksmith={Name="Forja do Juramento",Items={TrainingBlade=0,Ranger=450, Moonweave=1100,Knight=2600}},
-    Secret={Name="Mercador Sem Rosto",Items={Moonfang=4200,Abyssal=6800,MoonStag=1800,Moonwing=3200,RiftDrake=12500,AbyssWings=9000,HollowSpear=15000}},
+    Secret={Name="Mercador Sem Rosto",Items={Moonfang=4200,Abyssal=6800,MoonStag=1800,Moonwing=3200,RiftDrake=12500,AbyssWings=9000,HollowSpear=15000,HunterBow=4200,NightfangDaggers=7800,AstralStaff=11000,RoyalLongbow=15000,VoidGrimoire=18000,AbyssalDaggers=24000,DragonboneBow=30000}},
 }
 
 local CosmeticData=require(script.Parent:WaitForChild("EclipseCosmeticCatalog"))
