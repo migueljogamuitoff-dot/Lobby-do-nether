@@ -114,7 +114,7 @@ local function currentStatus(player:Player)
     local date=localDate()
     return {
         Active=seasonIsActive(),EventActive=active,Day=day,SeasonEndDay=Christmas.SeasonEndDay,
-        ClaimedToday=p.LastClaimDate==dayKey() and p.Pending and p.Pending.Granted==true or p.LastClaimDate==dayKey(),
+        ClaimedToday=(p.LastClaimDate==dayKey() and p.Pending and p.Pending.Granted==true) or false,
         ClaimedDay=p.ClaimedDay or 0,NextEventAt=nextEvent,EventDuration=Christmas.EventDuration,
         EventInterval=Christmas.EventInterval,Month=date.month,Year=date.year,
         Gingerbread=countItem(player,"Gingerbread"),SnowflakeCoin=countItem(player,"SnowflakeCoin"),
@@ -185,7 +185,7 @@ local function charge(player:Player,costs:any)
     end
     return true
 end
-local function grantEquipment(player:Player,grant:string,output:string)
+local function grantEquipment(player:Player,grant:string,output:string,amount:number?)
     if grant=="Armor" then
         local adventure=_G.EclipseAdventureService
         if adventure and adventure.OwnArmor then return adventure.OwnArmor(player,output) end
@@ -198,7 +198,7 @@ local function grantEquipment(player:Player,grant:string,output:string)
         return dynasty and dynasty.OwnMount and dynasty.OwnMount(player,output) or false
     end
     local api=getInventory(player)
-    return api and api.AddItem and api.AddItem(player,output,1) or false
+    return api and api.AddItem and api.AddItem(player,output,math.max(1,math.floor(amount or 1))) or false
 end
 local function buy(player:Player,id:string)
     if not seasonIsActive() or not active then Notice:FireClient(player,"A loja abre somente durante a aparição dos chefes de Natal.");return end
@@ -212,7 +212,7 @@ local function buy(player:Player,id:string)
         end
     end
     if not charge(player,item.Costs) then return end
-    if not grantEquipment(player,item.Grant,item.Output) then
+    if not grantEquipment(player,item.Grant,item.Output,item.Amount) then
         local api=getInventory(player)
         if api and api.AddItem then for currency,amount in pairs(item.Costs) do api.AddItem(player,currency,amount) end end
         Notice:FireClient(player,"A troca falhou; suas moedas foram devolvidas.");return
