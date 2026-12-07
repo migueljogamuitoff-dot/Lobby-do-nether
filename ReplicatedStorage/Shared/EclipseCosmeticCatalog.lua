@@ -107,6 +107,7 @@ local pets={
     RuinKnightPet={Id="RuinKnightPet",Name="Mini Cavaleiro da Ruína",MonsterId="RuinKnight",Chance=0.00001,Tier=3,Seasonal=false},
     AshenWardenPet={Id="AshenWardenPet",Name="Mini Sentinela das Cinzas",MonsterId="AshenWarden",Chance=0.00001,Tier=4,Seasonal=false},
     DeathKnightPet={Id="DeathKnightPet",Name="Mini Cavaleiro Sem Cabeça",MonsterId="DeathKnight",Chance=0.00001,Tier=5,Seasonal=false},
+    DragonPet={Id="DragonPet",Name="Mini Dragão Invasor",MonsterId="Dragon",Chance=0.00001,Tier=5,Seasonal=false},
     SnowGolemPet={Id="SnowGolemPet",Name="Mini Guardião da Neve",MonsterId="SnowGolem",Chance=0.00001,Tier=4,Seasonal=true},
     KrampusPet={Id="KrampusPet",Name="Mini Krampus",MonsterId="Krampus",Chance=0.00001,Tier=5,Seasonal=true},
     ToyGeneralPet={Id="ToyGeneralPet",Name="Mini General dos Brinquedos",MonsterId="Nutcracker",Chance=0.00001,Tier=4,Seasonal=true},
