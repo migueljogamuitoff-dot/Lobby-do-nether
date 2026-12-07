@@ -211,6 +211,16 @@ RunService:BindToRenderStep(bindName,Enum.RenderPriority.Character.Value+1,funct
         rElbow=CFrame.Angles(math.rad(-28),0,0);lElbow=CFrame.Angles(math.rad(-28),0,0)
         rHip=CFrame.Angles(math.rad(climbWave*17),0,0);lHip=CFrame.Angles(math.rad(-climbWave*17),0,0)
         waist=CFrame.Angles(math.rad(-15),0,0)
+    elseif airborne and character:GetAttribute("EclipseMeteorFalling")==true then
+        -- Full meteor dive: torso leads the fall, arms sweep back and legs trail behind.
+        rootPose=CFrame.Angles(math.rad(-18),0,0)
+        waist=CFrame.Angles(math.rad(-32),0,0)
+        neck=CFrame.Angles(math.rad(18),0,0)
+        rArm=CFrame.Angles(math.rad(-138),0,math.rad(24))
+        lArm=CFrame.Angles(math.rad(-138),0,math.rad(-24))
+        rElbow=CFrame.Angles(math.rad(-18),0,0);lElbow=CFrame.Angles(math.rad(-18),0,0)
+        rHip=CFrame.Angles(math.rad(32),0,math.rad(4));lHip=CFrame.Angles(math.rad(32),0,math.rad(-4))
+        rKnee=CFrame.Angles(math.rad(-20),0,0);lKnee=CFrame.Angles(math.rad(-20),0,0)
     elseif airborne then
         local falling=root.AssemblyLinearVelocity.Y<0
         rArm*=CFrame.Angles(math.rad(falling and -30 or -48),0,math.rad(12))
