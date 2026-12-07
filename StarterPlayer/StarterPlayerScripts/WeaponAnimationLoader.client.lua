@@ -14,6 +14,7 @@ local character:Model?
 local humanoid:Humanoid?
 local weaponSet="Fists"
 local landUntil=0
+local authoredReady=false
 local function stopAll(fade:number)
     for _,track in pairs(tracks) do if track.IsPlaying then track:Stop(fade) end end
     currentTrack=nil
@@ -24,7 +25,7 @@ local function loadSet(model:Model,setName:string)
     animator.Parent=hum
     stopAll(0.12);table.clear(tracks);currentSet=setName
     local definitions=Manifest[setName]
-    if typeof(definitions)~="table" then hum:SetAttribute("EclipseUseAuthoredAnimation",false);return end
+    if typeof(definitions)~="table" then authoredReady=false;hum:SetAttribute("EclipseUseAuthoredAnimation",false);return end
     local loadedLocomotion={Idle=false,Walk=false,Run=false}
     for name,id in pairs(definitions) do
         if typeof(id)=="string" and id~="" then
@@ -43,7 +44,8 @@ local function loadSet(model:Model,setName:string)
             end
         end
     end
-    hum:SetAttribute("EclipseUseAuthoredAnimation",loadedLocomotion.Idle and loadedLocomotion.Walk and loadedLocomotion.Run)
+    authoredReady=loadedLocomotion.Idle and loadedLocomotion.Walk and loadedLocomotion.Run
+    hum:SetAttribute("EclipseUseAuthoredAnimation",authoredReady)
 end
 local function play(name:string,fade:number?)
     local track=tracks[name]
@@ -101,9 +103,17 @@ RunService.Heartbeat:Connect(function()
     if not character or not humanoid or not character.Parent or not humanoid.Parent then return end
     local root=character:FindFirstChild("HumanoidRootPart") :: BasePart?
     local speed=root and Vector3.new(root.AssemblyLinearVelocity.X,0,root.AssemblyLinearVelocity.Z).Magnitude or 0
-    if humanoid.SeatPart and humanoid.FloorMaterial==Enum.Material.Air then
-        if root and root.AssemblyLinearVelocity.Y< -2 then play("MountFall") else play("MountJump") end
-    elseif humanoid:GetAttribute("EclipseClimbing")==true then
+    if humanoid.SeatPart then
+        -- Mounted movement belongs to the mount. The rider uses the procedural
+        -- seat/weapon/turn controller instead of a fake walking or running cycle.
+        if currentTrack and currentTrack.IsPlaying then currentTrack:Stop(0.12) end
+        currentTrack=nil
+        humanoid:SetAttribute("EclipseUseAuthoredAnimation",false)
+        return
+    elseif humanoid:GetAttribute("EclipseUseAuthoredAnimation")~=authoredReady then
+        humanoid:SetAttribute("EclipseUseAuthoredAnimation",authoredReady)
+    end
+    if humanoid:GetAttribute("EclipseClimbing")==true then
         local heavy=weaponSet=="Heavy" or weaponSet=="Axe" or weaponSet=="Hammer"
         if heavy then play("ClimbHeavy") elseif speed>0.8 then play("ClimbUp") else play("ClimbIdle") end
     elseif humanoid.SeatPart then
