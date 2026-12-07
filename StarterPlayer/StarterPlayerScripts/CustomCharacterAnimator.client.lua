@@ -198,6 +198,15 @@ RunService:BindToRenderStep(bindName,Enum.RenderPriority.Character.Value+1,funct
         rElbow=CFrame.Angles(math.rad(-34),0,0);lElbow=CFrame.Angles(math.rad(-34),0,0)
         rHip=CFrame.Angles(math.rad(-68),0,0);lHip=CFrame.Angles(math.rad(-68),0,0)
         waist=CFrame.Angles(math.rad(-4),0,0)
+    elseif character:GetAttribute("EclipseDashActive")==true then
+        local dashWave=math.sin(t*32)
+        rootPose=CFrame.Angles(math.rad(-9),0,0)
+        waist=CFrame.Angles(math.rad(-22),0,math.rad(dashWave*2))
+        neck=CFrame.Angles(math.rad(12),0,0)
+        rArm=CFrame.Angles(math.rad(-118),0,math.rad(18));lArm=CFrame.Angles(math.rad(-118),0,math.rad(-18))
+        rElbow=CFrame.Angles(math.rad(-22),0,0);lElbow=CFrame.Angles(math.rad(-22),0,0)
+        rHip=CFrame.Angles(math.rad(38+dashWave*4),0,0);lHip=CFrame.Angles(math.rad(-24-dashWave*4),0,0)
+        rKnee=CFrame.Angles(math.rad(-38),0,0);lKnee=CFrame.Angles(math.rad(-24),0,0)
     elseif player:GetAttribute("EclipseGliding")==true then
         rArm=CFrame.Angles(math.rad(-18),0,math.rad(78))
         lArm=CFrame.Angles(math.rad(-18),0,math.rad(-78))
