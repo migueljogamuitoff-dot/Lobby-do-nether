@@ -289,6 +289,8 @@ local function roll(player:Player,category:string)
     elseif category=="Religion" then d.Religion=result.Id;d.PlayerReligionId=nil;d.PlayerReligionName=nil
     elseif category=="Mount" then
         d.OwnedRollMounts[result.Id]=true
+        local growth=_G.EclipseMountGrowthService
+        if growth and growth.Begin then growth.Begin(player,result.Id) end
         local adv=_G.EclipseAdventureService;local ad=adv and adv.GetData(player)
         if ad then ad.OwnedMounts[result.Id]=true end
     end
