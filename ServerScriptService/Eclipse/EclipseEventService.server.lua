@@ -6,6 +6,8 @@ local ServerStorage=game:GetService("ServerStorage")
 local Workspace=game:GetService("Workspace")
 local CollectionService=game:GetService("CollectionService")
 local Debris=game:GetService("Debris")
+local TeleportService=game:GetService("TeleportService")
+local Lighting=game:GetService("Lighting")
 local Catalog=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseCatalog"))
 local dynasty=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseDynastyCatalog"))
 local folder=ReplicatedStorage:FindFirstChild("EclipseEvents") or Instance.new("Folder")
@@ -24,6 +26,10 @@ local unicornSpawned=false
 local unicornClaimed=false
 local unicornRollPassed=false
 local dragonInvaded=false
+local bloodSwordRollPassed=false
+local bloodSwordSpawned=false
+local meteorBabyRollPassed=false
+local meteorBabySpawned=false
 
 local eventNames={
     NightOfDead="A Noite dos Mortos",
@@ -136,6 +142,145 @@ local function spawnDragonBoss()
     CollectionService:AddTag(model,"EclipseMonster");CollectionService:AddTag(model,"EclipseBoss")
     return model
 end
+local function spawnBloodSword()
+    if not liveFolder or bloodSwordSpawned then return end
+    bloodSwordSpawned=true
+    local base=worldPositionNearPlayer(620)
+    local ground=Workspace:Raycast(base+Vector3.new(0,150,0),Vector3.new(0,-360,0))
+    local pos=ground and ground.Position or base
+    local altar=Instance.new("Model");altar.Name="AltarOfTheRedMoon";altar.Parent=liveFolder
+    local plinth=Instance.new("Part");plinth.Name="BloodMoonAltar";plinth.Size=Vector3.new(8,3,8)
+    plinth.Position=pos+Vector3.new(0,1.5,0);plinth.Anchored=true;plinth.Material=Enum.Material.Slate
+    plinth.Color=Color3.fromRGB(49,28,39);plinth.Parent=altar
+    local rune=Instance.new("Part");rune.Name="BloodRune";rune.Shape=Enum.PartType.Cylinder
+    rune.Size=Vector3.new(0.25,9,9);rune.CFrame=plinth.CFrame*CFrame.new(0,1.7,0)*CFrame.Angles(0,0,math.rad(90))
+    rune.Anchored=true;rune.CanCollide=false;rune.Material=Enum.Material.Neon;rune.Color=Color3.fromRGB(181,33,58);rune.Parent=altar
+    local sword=Instance.new("Part");sword.Name="BloodMoonSwordDisplay";sword.Size=Vector3.new(0.32,5.5,0.5)
+    sword.CFrame=plinth.CFrame*CFrame.new(0,5.3,0)*CFrame.Angles(0,0,math.rad(-12))
+    sword.Anchored=true;sword.CanCollide=false;sword.Material=Enum.Material.Neon;sword.Color=Color3.fromRGB(184,35,61);sword.Parent=altar
+    local aura=Instance.new("PointLight");aura.Color=Color3.fromRGB(255,43,67);aura.Range=34;aura.Brightness=2.4;aura.Parent=sword
+    local sparks=Instance.new("Sparkles");sparks.SparkleColor=Color3.fromRGB(255,100,122);sparks.Parent=sword
+    local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Reivindicar lâmina";prompt.ObjectText="Lâmina da Lua Sangrenta"
+    prompt.HoldDuration=3;prompt.MaxActivationDistance=12;prompt.RequiresLineOfSight=false;prompt.Parent=plinth
+    local claimed=false
+    prompt.Triggered:Connect(function(player)
+        if claimed or not prompt.Enabled then return end
+        local profile=_G.EclipseProfileService
+        if not profile or not profile.AddItem then return end
+        if profile.AddItem(player,"BloodMoonEdge",1) then
+            claimed=true;prompt.Enabled=false
+            broadcast(player.Name.." encontrou a Lâmina da Lua Sangrenta!")
+            altar:Destroy()
+        end
+    end)
+    broadcast("Uma antiga lâmina vermelha foi vista em algum lugar do mundo. Procurem o altar!")
+end
+local function spawnBloodMoonGhost()
+    if not liveFolder then return end
+    local pos=worldPositionNearPlayer(520)
+    local hit=Workspace:Raycast(pos+Vector3.new(0,120,0),Vector3.new(0,-280,0))
+    if hit then pos=hit.Position end
+    local ghost=Instance.new("Model");ghost.Name="Mira • Eco da Lua";ghost.Parent=liveFolder
+    local root=Instance.new("Part");root.Name="GhostRoot";root.Size=Vector3.new(2,3,1.3)
+    root.Position=pos+Vector3.new(0,2,0);root.Anchored=true;root.CanCollide=false
+    root.Transparency=0.38;root.Material=Enum.Material.Glass;root.Color=Color3.fromRGB(155,194,220);root.Parent=ghost;ghost.PrimaryPart=root
+    local head=Instance.new("Part");head.Name="GhostFace";head.Shape=Enum.PartType.Ball;head.Size=Vector3.new(1.4,1.4,1.4)
+    head.Position=root.Position+Vector3.new(0,2,0);head.Anchored=true;head.CanCollide=false
+    head.Transparency=0.25;head.Material=Enum.Material.Glass;head.Color=Color3.fromRGB(198,224,242);head.Parent=ghost
+    local cloth=Instance.new("Part");cloth.Name="SpectralVeil";cloth.Size=Vector3.new(3.4,2.7,0.3)
+    cloth.CFrame=root.CFrame*CFrame.new(0,-0.4,0.7);cloth.Anchored=true;cloth.CanCollide=false
+    cloth.Transparency=0.5;cloth.Material=Enum.Material.ForceField;cloth.Color=Color3.fromRGB(105,149,190);cloth.Parent=ghost
+    local light=Instance.new("PointLight");light.Color=Color3.fromRGB(129,190,230);light.Range=24;light.Brightness=1.8;light.Parent=head
+    local particles=Instance.new("Sparkles");particles.SparkleColor=Color3.fromRGB(176,218,255);particles.Parent=root
+    local tag=Instance.new("BillboardGui");tag.Size=UDim2.fromOffset(300,58);tag.StudsOffset=Vector3.new(0,3.4,0);tag.AlwaysOnTop=true;tag.Parent=head
+    local label=Instance.new("TextLabel");label.Size=UDim2.fromScale(1,1);label.BackgroundTransparency=1
+    label.Text="MIRA • A ÚLTIMA TESTEMUNHA";label.TextColor3=Color3.fromRGB(189,222,255)
+    label.TextStrokeTransparency=0.2;label.Font=Enum.Font.GothamBlack;label.TextSize=13;label.Parent=tag
+    local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Ouvir a lembrança";prompt.ObjectText="Mira, espírito errante"
+    prompt.HoldDuration=1.8;prompt.MaxActivationDistance=13;prompt.RequiresLineOfSight=false;prompt.Parent=root
+    local used:{[number]:boolean}={}
+    prompt.Triggered:Connect(function(player)
+        if used[player.UserId] then return end
+        used[player.UserId]=true
+        notice:FireClient(player,"Mira: “Meu irmão Kael era o guardião desta vila. Quando a praga chegou, ele me colocou a salvo e voltou para buscar os outros. A lua ficou vermelha... e ele nunca mais voltou.”")
+        task.wait(4)
+        notice:FireClient(player,"Mira: “Ele ainda está preso à promessa de proteger todos. Por favor... encontre-o e diga que eu esperei por ele.”")
+        task.wait(3)
+        local ok,err=pcall(function()
+            local code=TeleportService:ReserveServerAsync(game.PlaceId)
+            local options=Instance.new("TeleportOptions");options.ReservedServerAccessCode=code
+            options:SetTeleportData({EclipseBloodMoonArena=true,Story="KaelTheLastPromise",ReturnPlaceId=game.PlaceId})
+            TeleportService:TeleportAsync(game.PlaceId,{player},options)
+        end)
+        if not ok then
+            used[player.UserId]=nil
+            notice:FireClient(player,"A passagem espectral falhou. Tente falar com Mira novamente.")
+            warn("[ECLIPSE] Blood Moon teleport failed: "..tostring(err))
+        end
+    end)
+    broadcast("Um NPC fantasma apareceu em algum ponto do mundo. Procurem a alma que conhece a história da Lua Vermelha.")
+end
+local function spawnMeteorBaby()
+    if not liveFolder or meteorBabySpawned then return end
+    meteorBabySpawned=true
+    local pos=worldPositionNearPlayer(680)
+    local hit=Workspace:Raycast(pos+Vector3.new(0,160,0),Vector3.new(0,-360,0))
+    if hit then pos=hit.Position end
+    local model=Instance.new("Model");model.Name="Filhote Meteórico";model.Parent=liveFolder
+    local core=Instance.new("Part");core.Name="MeteorBabyCore";core.Shape=Enum.PartType.Ball
+    core.Size=Vector3.new(3.1,2.7,3.1);core.Position=pos+Vector3.new(0,2,0)
+    core.Anchored=true;core.CanCollide=true;core.Material=Enum.Material.Slate
+    core.Color=Color3.fromRGB(60,53,70);core.Parent=model;model.PrimaryPart=core
+    local function shard(name:string,size:Vector3,offset:Vector3,color:Color3,material:Enum.Material)
+        local p=Instance.new("Part");p.Name=name;p.Size=size;p.Position=core.Position+offset
+        p.Anchored=true;p.CanCollide=false;p.Material=material;p.Color=color;p.Parent=model;return p
+    end
+    local eyeL=shard("MeteorEyeL",Vector3.new(0.22,0.22,0.12),Vector3.new(-0.55,0.25,-1.42),Color3.fromRGB(255,188,98),Enum.Material.Neon)
+    local eyeR=shard("MeteorEyeR",Vector3.new(0.22,0.22,0.12),Vector3.new(0.55,0.25,-1.42),Color3.fromRGB(255,188,98),Enum.Material.Neon)
+    for i=1,4 do
+        local crystal=shard("BabyMeteorCrystal",Vector3.new(0.55,1.0,0.55),Vector3.new(math.cos(i*math.pi/2)*1.7,1.0,math.sin(i*math.pi/2)*1.7),Color3.fromRGB(255,118,66),Enum.Material.Neon)
+        crystal.CFrame=crystal.CFrame*CFrame.Angles(0,0,math.rad(i*18))
+    end
+    local fire=Instance.new("Fire");fire.Name="BabyMeteorAura";fire.Color=Color3.fromRGB(255,112,61);fire.SecondaryColor=Color3.fromRGB(255,206,112)
+    fire.Size=4;fire.Heat=4;fire.Parent=core
+    local light=Instance.new("PointLight");light.Color=Color3.fromRGB(255,130,79);light.Range=24;light.Brightness=2;light.Parent=core
+    local sparkle=Instance.new("Sparkles");sparkle.SparkleColor=Color3.fromRGB(255,198,123);sparkle.Parent=core
+    local requirements={}
+    local options={"IronOre","Moonpetal","SilverCarp","VoidShard","HealingHerb","BeastCore","CherryPetal","RiverFish"}
+    for i=1,3 do
+        local id=options[rng:NextInteger(1,#options)]
+        while requirements[id] do id=options[rng:NextInteger(1,#options)] end
+        requirements[id]=rng:NextInteger(3,7)
+    end
+    local tag=Instance.new("BillboardGui");tag.Size=UDim2.fromOffset(320,72);tag.StudsOffset=Vector3.new(0,3.8,0);tag.AlwaysOnTop=true;tag.Parent=core
+    local label=Instance.new("TextLabel");label.Size=UDim2.fromScale(1,1);label.BackgroundTransparency=1
+    local lines={};for id,amount in pairs(requirements) do table.insert(lines,amount.."x "..id) end
+    label.Text="✧ FILHOTE METEÓRICO ✧\nAlimente e conquiste: "..table.concat(lines," • ")
+    label.TextColor3=Color3.fromRGB(255,220,176);label.TextStrokeTransparency=0.18
+    label.Font=Enum.Font.GothamBlack;label.TextSize=12;label.TextWrapped=true;label.Parent=tag
+    local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Acalmar e domar";prompt.ObjectText="Filhote Meteórico"
+    prompt.HoldDuration=5;prompt.MaxActivationDistance=12;prompt.RequiresLineOfSight=false;prompt.Parent=core
+    local claimed=false
+    prompt.Triggered:Connect(function(player)
+        if claimed then return end
+        local inventory=_G.EclipseProfileService
+        if not inventory or not inventory.GetItemAmount or not inventory.RemoveItem then return end
+        for id,amount in pairs(requirements) do
+            if inventory.GetItemAmount(player,id)<amount then
+                notice:FireClient(player,"O filhote ainda está assustado. Ele precisa de "..amount.."x "..id..".")
+                return
+            end
+        end
+        for id,amount in pairs(requirements) do if not inventory.RemoveItem(player,id,amount) then return end end
+        claimed=true
+        local dynastyAPI=_G.EclipseDynastyService
+        if dynastyAPI and dynastyAPI.OwnMount then dynastyAPI.OwnMount(player,"MeteorBaby") end
+        notice:FireAllClients(player.Name.." encontrou e domou o raro Filhote Meteórico! Apenas uma pessoa poderia conquistá-lo.")
+        model:Destroy()
+    end)
+    broadcast("☄ Uma pequena criatura caiu com um meteoro! O Filhote Meteórico apareceu em algum lugar do mapa.")
+end
+
 local function spawnMeteor()
     local pos=worldPositionNearPlayer(90)+Vector3.new(0,120,0)
     local meteor=Instance.new("Part");meteor.Name="EclipseMeteor";meteor.Shape=Enum.PartType.Ball
@@ -298,7 +443,12 @@ local function startEvent(id:string,duration:number)
     if liveFolder then liveFolder:Destroy() end
     liveFolder=Instance.new("Folder");liveFolder.Name="EclipseLiveEvent";liveFolder.Parent=Workspace
     activeId=id;expiresAt=os.time()+math.clamp(math.floor(duration),60,7200)
+    if activeId=="CherryFestival" then setCherryTrees(false) end
+    Workspace:SetAttribute("EclipseDoubleXP",false);Workspace:SetAttribute("EclipseBloodMoon",false)
     unicornSpawned=false;unicornClaimed=false;dragonInvaded=false
+    bloodSwordSpawned=false;meteorBabySpawned=false
+    bloodSwordRollPassed=id=="BloodMoon" and rng:NextInteger(1,100)==1
+    meteorBabyRollPassed=id=="MeteorShower" and rng:NextInteger(1,100)==1
     unicornRollPassed=id=="CherryFestival" and rng:NextInteger(1,1000000)==1
     stateRemote:FireAllClients(id,eventNames[id],expiresAt)
     broadcast("✦ EVENTO INICIADO: "..eventNames[id].."! Duração: "..math.floor(duration/60).." minutos.")
@@ -309,7 +459,11 @@ local function startEvent(id:string,duration:number)
     elseif id=="NightOfDead" then
         spawnHeadlessRider()
     elseif id=="DoubleXP" then Workspace:SetAttribute("EclipseDoubleXP",true)
-    elseif id=="BloodMoon" then Workspace:SetAttribute("EclipseBloodMoon",true) end
+    elseif id=="BloodMoon" then
+        Workspace:SetAttribute("EclipseBloodMoon",true)
+        spawnBloodMoonGhost()
+        if bloodSwordRollPassed then task.delay(12,spawnBloodSword) end
+    end
     task.spawn(function()
         local lastSpawn=0
         while token==eventToken and os.time()<expiresAt do
@@ -327,6 +481,10 @@ local function startEvent(id:string,duration:number)
                 lastSpawn=now;for _=1,2 do spawnUndead(rng:NextInteger(1,999)) end
             elseif id=="MeteorShower" and now-lastSpawn>9 then
                 lastSpawn=now;spawnMeteor()
+                if meteorBabyRollPassed and not meteorBabySpawned then
+                    meteorBabyRollPassed=false
+                    task.delay(14,spawnMeteorBaby)
+                end
             elseif id=="GoldRush" and now-lastSpawn>26 then
                 lastSpawn=now;spawnGoldChest()
             elseif id=="CherryFestival" and unicornRollPassed and not unicornSpawned then
@@ -356,6 +514,34 @@ control.Event:Connect(function(action:string,id:string,duration:number)
         if liveFolder then liveFolder:Destroy();liveFolder=nil end
         if activeId then broadcast("O evento "..eventNames[activeId].." foi encerrado pelo administrador.") end
         activeId=nil;expiresAt=0;stateRemote:FireAllClients(nil,"",0)
+    end
+end)
+-- One game day lasts one real hour. Each new day performs one deterministic event roll.
+local scheduledDay=-1
+task.spawn(function()
+    while true do
+        task.wait(2)
+        local dayIndex=math.floor(os.time()/3600)
+        if dayIndex~=scheduledDay then
+            scheduledDay=dayIndex
+            if not activeId then
+                local daily=Random.new(dayIndex+game.PlaceId)
+                local ticket=daily:NextInteger(1,1000000)
+                local eventId=nil
+                if ticket<=150000 then eventId="GoldRush"
+                elseif ticket<=300000 then eventId="DoubleXP"
+                elseif ticket<=400000 then eventId="MeteorShower"
+                elseif ticket<=450000 then eventId="BloodMoon"
+                elseif ticket<=460000 then eventId="CherryFestival"
+                elseif ticket<=460010 then eventId="NightOfDead" end
+                if eventId then
+                    broadcast("O novo dia do mundo começou. Um evento foi atraído pelo destino...")
+                    startEvent(eventId,900)
+                else
+                    broadcast("Um novo dia começou em ECLIPSE. Hoje o mundo está tranquilo... por enquanto.")
+                end
+            end
+        end
     end
 end)
 Players.PlayerAdded:Connect(function(player)
