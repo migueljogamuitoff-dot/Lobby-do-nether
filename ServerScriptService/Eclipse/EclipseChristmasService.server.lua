@@ -422,7 +422,7 @@ local function spawnBoss(parent:Instance,definition:any,position:Vector3)
             if rng:NextNumber()<0.035*(1+luck) then inventory.AddItem(killer,"CandyCane",1) end
         end
         local drops={}
-        local christmasPetIds={SnowGolem="SnowGolemPet",Krampus="KrampusPet",Nutcracker="ToyGeneralPet",Santa="SantaPet"}
+        local christmasPetIds={SnowGolem="SnowGolemPet",Elf="ElfPet",Krampus="KrampusPet",Nutcracker="ToyGeneralPet",Santa="SantaPet"}
         local christmasPetId=christmasPetIds[definition.Id]
         local christmasPet=christmasPetId and Catalog.Pets and Catalog.Pets[christmasPetId]
         if christmasPet and inventory and inventory.AddItem and rng:NextNumber()<=math.min(0.25,christmasPet.Chance*(1+luck)) then
