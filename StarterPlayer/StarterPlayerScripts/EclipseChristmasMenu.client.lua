@@ -89,7 +89,7 @@ renderCalendar=function()
     clear()
     local day=tonumber(status.Day) or 0
     heading("DIÁRIO DE NATAL • DIA "..day.." DE 25")
-    paragraph("Ganhe um presente por dia real até 25 de dezembro. As recompensas não precisam ser obtidas em sequência; cada dia libera o presente correspondente.",54)
+    paragraph("Entre uma vez por dia real para pegar o presente liberado naquele dia. O diário encerra em 25 de dezembro.",54)
     paragraph("Suas moedas: "..tostring(status.Gingerbread or 0).." biscoitos • "..tostring(status.SnowflakeCoin or 0)..
         " flocos • "..tostring(status.CandyCane or 0).." bengalas doces",48)
     local eventTime=tonumber(status.NextEventAt) or 0
