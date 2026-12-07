@@ -131,7 +131,7 @@ local function applyStats(player:Player)
     local classStats={Archer={Damage=1,AbilityDamage=1.08,Range=1.25,Defense=1},Warrior={Damage=1.08,AbilityDamage=1.08,Range=1,Defense=1},Tank={Damage=0.92,AbilityDamage=0.92,Range=1,Defense=0.72},Mage={Damage=1,AbilityDamage=1.08,Range=1.2,Defense=1},Necromancer={Damage=1,AbilityDamage=1.04,Range=1.1,Defense=1},Assassin={Damage=1,AbilityDamage=1.05,Range=1,Defense=1.05}}
     local class=classStats[d.Class] or {Damage=1,AbilityDamage=1,Range=1,Defense=1}
     if owner then class={Damage=1.16,AbilityDamage=1.16,Range=1.25,Defense=0.72} end
-    if d.Class=="Assassin" then class={Damage=1.10,AbilityDamage=1.05,Range=1,Defense=1.05} end
+    if not owner and d.Class=="Assassin" then class={Damage=1,AbilityDamage=1.05,Range=1,Defense=1.05} end
     player:SetAttribute("EclipseClassDamageMultiplier",class.Damage)
     player:SetAttribute("EclipseClassAbilityDamageMultiplier",class.AbilityDamage*(1+math.clamp(stats.Intelligence,0,100)*0.003))
     player:SetAttribute("EclipseClassRangeMultiplier",class.Range)
@@ -143,7 +143,7 @@ local function applyStats(player:Player)
     player:SetAttribute("EclipseDefense",stats.Defense)
     player:SetAttribute("EclipseVitality",stats.Vitality)
     player:SetAttribute("EclipseStaminaStat",stats.Stamina)
-    player:SetAttribute("EclipseClassWeaponBonus",d.Class=="Warrior" and "Sword" or d.Class=="Archer" and "Bow" or d.Class=="Tank" and "Shield" or d.Class=="Mage" and "Staff" or d.Class=="Necromancer" and "Grimoire" or d.Class=="Assassin" and "Daggers" or "All")
+    player:SetAttribute("EclipseClassWeaponBonus",owner and "All" or d.Class=="Warrior" and "Sword" or d.Class=="Archer" and "Bow" or d.Class=="Tank" and "Shield" or d.Class=="Mage" and "Staff" or d.Class=="Necromancer" and "Grimoire" or d.Class=="Assassin" and "Daggers" or "All")
     player:SetAttribute("EclipseClan",d.Clan)
     player:SetAttribute("EclipseArmor",d.Armor)
     player:SetAttribute("EclipseCarryWeight",weight)
