@@ -23,13 +23,13 @@ local function make(name:string,text:string,order:number,callback:()->(),hold:bo
  else b.Activated:Connect(callback) end
  buttons[name]=b;return b
 end
-make("Parry","PARRY  •  F",1,function() action:FireServer("ParryStart") end)
+make("Parry","PARRY  •  E",1,function() action:FireServer("ParryStart") end)
 make("Shield","ESCUDO  •  G",2,function() action:FireServer("ShieldStart") end,true)
 make("Throw","ARREMESSAR ESPADA  •  T",3,function() action:FireServer("ThrowSword") end)
 make("Arrow","ARCO  •  B",4,function() action:FireServer("ShootArrow") end)
-make("Fire","FOGO  •  Z",5,function() action:FireServer("CastSpell","Fire") end)
-make("Frost","GELO  •  X",6,function() action:FireServer("CastSpell","Frost") end)
-make("Arcane","ARCANO  •  C",7,function() action:FireServer("CastSpell","Arcane") end)
+make("Fire","FOGO  •  4",5,function() action:FireServer("CastSpell","Fire") end)
+make("Frost","GELO  •  5",6,function() action:FireServer("CastSpell","Frost") end)
+make("Arcane","ARCANO  •  6",7,function() action:FireServer("CastSpell","Arcane") end)
 make("Summon","INVOCAR  •  V",8,function() action:FireServer("Summon") end)
 local function refresh()
  local class=player:GetAttribute("EclipseOwner")==true and "Owner" or tostring(player:GetAttribute("EclipseClass") or "")
@@ -51,22 +51,26 @@ UserInputService.InputBegan:Connect(function(input,processed)
  elseif input.KeyCode==Enum.KeyCode.G then action:FireServer("ShieldStart")
  elseif input.KeyCode==Enum.KeyCode.T then action:FireServer("ThrowSword")
  elseif input.KeyCode==Enum.KeyCode.B then action:FireServer("ShootArrow")
- elseif input.KeyCode==Enum.KeyCode.Z then action:FireServer("CastSpell","Fire")
- elseif input.KeyCode==Enum.KeyCode.X then action:FireServer("CastSpell","Frost")
- elseif input.KeyCode==Enum.KeyCode.C then action:FireServer("CastSpell","Arcane")
+ elseif input.KeyCode==Enum.KeyCode.Four then action:FireServer("CastSpell","Fire")
+ elseif input.KeyCode==Enum.KeyCode.Five then action:FireServer("CastSpell","Frost")
+ elseif input.KeyCode==Enum.KeyCode.Six then action:FireServer("CastSpell","Arcane")
  elseif input.KeyCode==Enum.KeyCode.V then action:FireServer("Summon") end
 end)
 UserInputService.InputEnded:Connect(function(input)
  if input.KeyCode==Enum.KeyCode.G then action:FireServer("ShieldEnd") end
 end)
-feedback.OnClientEvent:Connect(function(kind:any,value:any)
+feedback.OnClientEvent:Connect(function(kind:any,value:any,remaining:any)
  if kind=="ParrySuccess" then
   local old=buttons.Parry.Text;buttons.Parry.Text="PARRY PERFEITO!";buttons.Parry.BackgroundColor3=Color3.fromRGB(49,139,105)
   task.delay(0.8,function() if buttons.Parry.Parent then buttons.Parry.Text=old;buttons.Parry.BackgroundColor3=Color3.fromRGB(62,45,86) end end)
  elseif kind=="Cooldown" then
-  local map={Throw="Throw",Arrow="Arrow",Spell="Fire",Summon="Summon",Parry="Parry"}
+  local map={ThrowSword="Throw",Arrow="Arrow",Spell="Fire",Summon="Summon",Parry="Parry"}
   local id=map[tostring(value)]
-  if id and buttons[id] then buttons[id].Text="RECARGA..." end
+  if id and buttons[id] then
+   local b=buttons[id];local original=({Throw="ARREMESSAR ESPADA  •  T",Arrow="ARCO  •  B",Fire="FOGO  •  4",Summon="INVOCAR  •  V",Parry="PARRY  •  E"})[id] or b.Text
+   local seconds=math.max(0,tonumber(remaining) or 0);b.Text="RECARGA "..math.ceil(seconds).."s"
+   task.spawn(function() local untilAt=os.clock()+seconds;while b.Parent and os.clock()<untilAt do task.wait(0.2);b.Text="RECARGA "..math.ceil(math.max(0,untilAt-os.clock())).."s" end;if b.Parent then b.Text=original end end)
+  end
  elseif kind=="Ability" then
   local old=title.Text;title.Text=tostring(value);task.delay(1.3,function() if title.Parent then title.Text=old end end)
  elseif kind=="SummonLimit" then title.Text="LIMITE: 2 SERVOS";task.delay(1.4,function() if title.Parent then title.Text="HABILIDADES" end end)
