@@ -81,7 +81,7 @@ local function toggleWorldStatus(player:Player,on:boolean)
     local stroke=Instance.new("UIStroke");stroke.Color=Color3.fromRGB(157,119,211);stroke.Thickness=1.5;stroke.Parent=frame
     local title=Instance.new("TextLabel");title.Size=UDim2.new(1,-18,0,32);title.Position=UDim2.fromOffset(9,7);title.BackgroundTransparency=1
     title.Text="✦ STATUS DO AVENTUREIRO ✦";title.TextColor3=Color3.fromRGB(235,210,255);title.Font=Enum.Font.GothamBlack;title.TextSize=16;title.Parent=frame
-    local names={Archer="ARQUEIRO",Warrior="GUERREIRO",Tank="TANQUE",Mage="MAGO",Necromancer="NECROMANTE",Assassin="ASSASSINO",Owner="DONO"}
+    local names={Archer="ARQUEIRO",Warrior="GUERREIRO",Tank="TANQUE",Mage="MAGO",Necromancer="NECROMANTE",Assassin="ASSASSINO",Medic="MÉDICO",Miner="MINERADOR",BeastTamer="DOMADOR",Owner="DONO"}
     local s=d.Stats;local profile=_G.EclipseProfileService and _G.EclipseProfileService.GetProfile(player)
     local body=Instance.new("TextLabel");body.Size=UDim2.new(1,-24,1,-52);body.Position=UDim2.fromOffset(12,43);body.BackgroundTransparency=1
     body.TextXAlignment=Enum.TextXAlignment.Left;body.TextYAlignment=Enum.TextYAlignment.Top;body.TextColor3=Color3.fromRGB(235,231,245)
