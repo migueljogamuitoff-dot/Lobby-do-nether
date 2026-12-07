@@ -143,7 +143,7 @@ local function bossAreaAttack()
                 local parried=parryUntil>os.clock() and towardBoss.Magnitude>0 and pr.CFrame.LookVector:Dot(towardBoss.Unit)>0.05
                 if parried then
                     char:SetAttribute("EclipseParryUntil",0)
-                    humanoid:TakeDamage(damage*1.35);boss:SetAttribute("LastDamagerUserId",p.UserId)
+                    humanoid:TakeDamage(damage*1.35);boss:SetAttribute("LastDamagerUserId",p.UserId);boss:SetAttribute("EclipseStunnedUntil",os.clock()+1.25)
                     local classCombat=game:GetService("ReplicatedStorage"):FindFirstChild("EclipseClassCombat")
                     local classFeedback=classCombat and classCombat:FindFirstChild("Feedback")
                     if classFeedback and classFeedback:IsA("RemoteEvent") then classFeedback:FireClient(p,"ParrySuccess") end
@@ -162,7 +162,7 @@ task.spawn(function()
     local nextAttack=os.clock()+10
     while boss.Parent and humanoid.Health>0 do
         task.wait(0.35)
-        if os.clock()>=nextAttack then
+        if os.clock()>=nextAttack and (boss:GetAttribute("EclipseStunnedUntil") or 0)<=os.clock() then
             nextAttack=os.clock()+(phase==3 and 7 or 10)
             task.spawn(bossAreaAttack)
         end
