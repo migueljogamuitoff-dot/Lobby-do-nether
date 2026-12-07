@@ -736,17 +736,47 @@ local function spawnSantaWave(token:number)
                 task.wait(38)
                 if not active or not santa.Parent or humanoid.Health<=0 or token~=eventToken then break end
                 local center=santa:GetPivot().Position
+                -- Skill 1: the Christmas Guard summons three muscular elf champions.
                 for n=1,3 do
                     local def={Id="Elf",Name="Elfo Bombado",Title="Guarda do Espírito Natalino",Health=72000,Damage=145,Speed=18,XP=1400,Color=Color3.fromRGB(40,137,75),Material="ClockworkGear",MaterialMin=1,MaterialMax=2}
                     local angle=n*math.pi*2/3
                     local elf=spawnBoss(eventFolder,def,center+Vector3.new(math.cos(angle)*15,0,math.sin(angle)*15))
                     if elf then elf:SetAttribute("EclipseChristmasAdd",true);elf:SetAttribute("EclipseBossLevel",500) end
                 end
+                -- Skill 2: a radiant spirit pulse punishes anyone standing too close.
                 local burst=Instance.new("Part");burst.Name="SantaSpiritBurst";burst.Shape=Enum.PartType.Ball
                 burst.Size=Vector3.new(2,2,2);burst.Position=center+Vector3.new(0,5,0);burst.Anchored=true
                 burst.CanCollide=false;burst.Material=Enum.Material.Neon;burst.Color=Color3.fromRGB(255,224,139);burst.Parent=eventFolder
-                TweenService:Create(burst,TweenInfo.new(1.2),{Size=Vector3.new(42,42,42),Transparency=1}):Play()
+                TweenService:Create(burst,TweenInfo.new(1.2),{Size=Vector3.new(48,48,48),Transparency=1}):Play()
                 game:GetService("Debris"):AddItem(burst,1.5)
+                for _,target in ipairs(Players:GetPlayers()) do
+                    local character=target.Character;local targetRoot=character and character:FindFirstChild("HumanoidRootPart")
+                    local targetHum=character and character:FindFirstChildOfClass("Humanoid")
+                    if targetRoot and targetHum and targetHum.Health>0 and (targetRoot.Position-center).Magnitude<22 then
+                        targetHum:TakeDamage(260)
+                    end
+                end
+                -- Skill 3: falling star candies rain down on random adventurers.
+                for n=1,5 do
+                    local candidates=Players:GetPlayers()
+                    if #candidates>0 then
+                        local victim=candidates[rng:NextInteger(1,#candidates)]
+                        local char=victim.Character;local victimRoot=char and char:FindFirstChild("HumanoidRootPart")
+                        if victimRoot then
+                            local meteor=Instance.new("Part");meteor.Name="FallingStarCandy";meteor.Shape=Enum.PartType.Ball
+                            meteor.Size=Vector3.new(2.2,2.2,2.2);meteor.Position=victimRoot.Position+Vector3.new(rng:NextInteger(-7,7),38,rng:NextInteger(-7,7))
+                            meteor.Anchored=false;meteor.CanCollide=false;meteor.Material=Enum.Material.Neon
+                            meteor.Color=Color3.fromRGB(255,91,116);meteor.Parent=eventFolder
+                            meteor.AssemblyLinearVelocity=Vector3.new(0,-95,0)
+                            meteor.Touched:Connect(function(hit)
+                                local model=hit:FindFirstAncestorOfClass("Model")
+                                local h=model and model:FindFirstChildOfClass("Humanoid")
+                                if h and model~=santa and h.Health>0 then h:TakeDamage(180);meteor:Destroy() end
+                            end)
+                            game:GetService("Debris"):AddItem(meteor,4)
+                        end
+                    end
+                end
             end
         end)
     end
