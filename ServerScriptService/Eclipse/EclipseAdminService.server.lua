@@ -29,7 +29,7 @@ local tagOptions={
     ["Apoiador"]="APOIADOR",
     ["Caçador de Chefes"]="CAÇADOR DE CHEFES",
 }
-local eventOptions={NightOfDead=true,CherryFestival=true,BloodMoon=true,MeteorShower=true,GoldRush=true,DoubleXP=true,DragonInvasion=true}
+local eventOptions={NightOfDead=true,CherryFestival=true,BloodMoon=true,MeteorShower=true,GoldRush=true,DoubleXP=true,DragonInvasion=true,ChristmasFestival=true}
 local cooldowns:{[number]:number}={}
 local function isOwner(player:Player)
     return player.Name:lower()==Dynasty.Owner.Username:lower()
