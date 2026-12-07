@@ -17,7 +17,10 @@ local function nearestTarget(root:BasePart,range:number)
         local targetRoot=char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
         if hum and hum.Health>0 and targetRoot then
             local distance=(targetRoot.Position-root.Position).Magnitude
-            if distance<bestDistance then best=player;bestDistance=distance end
+            local stealth=math.clamp((player:GetAttribute("EclipseStealth") or 0)/100,0,0.65)
+            local stealthActive=player:GetAttribute("EclipseSprinting")~=true and char:GetAttribute("EclipseAttackWindup")~=true
+            local effectiveRange=range*(stealthActive and (1-stealth*0.68) or 1)
+            if distance<effectiveRange and distance<bestDistance then best=player;bestDistance=distance end
         end
     end
     return best,bestDistance
@@ -164,7 +167,8 @@ local function register(model:Instance)
             local adventure=_G.EclipseAdventureService
             if adventure then adventure.AdvanceQuest(killer,"Kill",model:GetAttribute("MonsterId") or "AshWolf",1) end
             for _,dropId in ipairs(profile.DropTable or {}) do
-                if random:NextNumber()<=0.38 then service.AddItem(killer,dropId,1) end
+                local luck=math.clamp(killer:GetAttribute("EclipseLuckDropBonus") or 0,0,0.4)
+                if random:NextNumber()<=math.min(0.85,0.38*(1+luck)) then service.AddItem(killer,dropId,1) end
             end
         end
         task.delay(5,function() if model.Parent then model:Destroy() end end)
