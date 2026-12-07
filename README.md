@@ -368,3 +368,43 @@ Mascotes raríssimos podem cair de monstros e chefes. Eles flutuam ao lado do do
 O menu **VISUAL** tem duas opções locais: esconder somente a própria armadura ou esconder as armaduras de todos os outros jogadores. Essas opções mudam apenas a aparência na sua tela, sem remover armaduras para os demais.
 
 O botão **PVP** ativa ou desativa o PvP voluntário. O combate entre jogadores só acontece quando ambos ativaram a opção; defesa, bloqueio e bônus de classe são aplicados também nesse modo.
+
+
+## Atualização de classes, status, cosméticos e companheiros
+
+### Instalação obrigatória dos sistemas recentes
+
+**ModuleScripts — ReplicatedStorage/Shared**
+- `EclipseCatalog.lua` — catálogo principal; exige `EclipseCosmeticCatalog.lua` como ModuleScript irmão.
+- `EclipseCosmeticCatalog.lua` — 100 cosméticos (95 normais e 5 natalinos) e catálogo de pets.
+
+**Scripts — ServerScriptService/Eclipse**
+- `CharacterProgressionService.server.lua` — seleção permanente das seis classes, atributos, furtividade, sorte, PvP e painel de status no mundo.
+- `ClassCombatService.server.lua` — parry, escudo, espada, arco, magias, habilidades do Assassino e invocação.
+- `InventorySkillService.server.lua` — entrega dos equipamentos iniciais, inventário, equipamento de cosméticos e pets.
+- `EclipseNecromancyService.server.lua` — almas, extração e coleção de sombras.
+- `EclipsePetCompanionService.server.lua` — mascotes flutuantes e interação.
+- `SettingsService.server.lua` — preferências locais de visibilidade de armadura.
+- `MonsterBrain.server.lua` e `BossDirector.server.lua` — IA, detecção por furtividade, recompensas e integração de sombras/pets.
+- `EclipseChristmasService.server.lua` — recompensas e pets raros dos chefes de Natal.
+
+**LocalScripts — StarterPlayer/StarterPlayerScripts**
+- `ClassSelection.client.lua` — escolha inicial de classe.
+- `ClassCombatController.client.lua` — controles mobile e teclado das habilidades.
+- `WorldStatusPanel.client.lua` — botão que abre/fecha o painel 3D de status no mundo.
+- `NecromancerCollection.client.lua` — coleção de almas e súditos.
+- `InventorySkillMenu.client.lua` — inventário e ações de equipar armas, cosméticos e pets.
+- `CosmeticVisibilitySettings.client.lua` — esconder a própria armadura ou a armadura dos outros, somente na visão local.
+- `PvPToggle.client.lua` — ativação voluntária de PvP.
+
+### Equipamentos iniciais por classe
+- Arqueiro: Arco de Treino.
+- Guerreiro: Lâmina de Treino.
+- Tanque: Escudo de Treino e Lâmina de Treino.
+- Mago: Cajado de Aprendiz.
+- Necromante: Grimório de Almas.
+- Assassino: Adagas de Treino.
+- Criador: arsenal inicial de todas as classes e acesso a todas as habilidades.
+
+### Importante antes de publicar
+Coloque cada arquivo no serviço e no tipo indicados. Não crie todos como Script: arquivos `.client.lua` são LocalScripts e arquivos da pasta Shared são ModuleScripts. O painel de status é um BillboardGui criado pelo servidor e fica no mundo, não é um menu que cobre a tela. A sincronização do GitHub não altera automaticamente um Place já publicado. Ainda é necessário testar no Rustudio/Roblox, principalmente DataStores, rigs, ferramentas, animações, PvP e teleporte.
