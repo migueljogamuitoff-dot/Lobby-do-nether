@@ -27,7 +27,7 @@ end
 local function sanitize(data:any)
     local p=defaultProfile()
     if typeof(data)~="table" then return p end
-    p.Level=math.clamp(math.floor(tonumber(data.Level) or 1),1,1000)
+    p.Level=math.clamp(math.floor(tonumber(data.Level) or 1),1,2500)
     p.XP=math.max(0,math.floor(tonumber(data.XP) or 0))
     p.SkillPoints=math.max(0,math.floor(tonumber(data.SkillPoints) or 0))
     p.Gold=math.max(0,math.floor(tonumber(data.Gold) or 0))
@@ -89,7 +89,7 @@ local function addXP(player:Player,amount:number)
     local p=profiles[player.UserId];if not p then return end
     p.XP+=math.max(0,math.floor(amount))
     local function needed(level:number) return math.floor(100+level*level*22) end
-    while p.Level<1000 and p.XP>=needed(p.Level) do
+    while p.Level<2500 and p.XP>=needed(p.Level) do
         p.XP-=needed(p.Level);p.Level+=1;p.SkillPoints+=1
     end
     local adventure=_G.EclipseAdventureService
@@ -188,6 +188,25 @@ local function makeWeaponTool(player:Player,id:string)
 end
 local API={}
 function API.AddItem(player:Player,id:string,amount:number) return addItem(player,id,amount) end
+function API.GetItemAmount(player:Player,id:string)
+    local p=profiles[player.UserId];if not p then return 0 end
+    local total=0;for _,entry in ipairs(p.Inventory) do if entry.Id==id then total+=entry.Amount end end
+    return total
+end
+function API.RemoveItem(player:Player,id:string,amount:number)
+    local p=profiles[player.UserId];amount=math.max(0,math.floor(amount))
+    if not p or amount<=0 then return false end
+    local total=API.GetItemAmount(player,id);if total<amount then return false end
+    local remaining=amount
+    for i=#p.Inventory,1,-1 do
+        local entry=p.Inventory[i]
+        if entry.Id==id and remaining>0 then
+            local take=math.min(entry.Amount,remaining);entry.Amount-=take;remaining-=take
+            if entry.Amount<=0 then table.remove(p.Inventory,i) end
+        end
+    end
+    publish(player);task.spawn(save,player);return true
+end
 function API.AddXP(player:Player,amount:number) addXP(player,amount) end
 function API.GetProfile(player:Player) return profiles[player.UserId] end
 function API.Save(player:Player) task.spawn(save,player) end
