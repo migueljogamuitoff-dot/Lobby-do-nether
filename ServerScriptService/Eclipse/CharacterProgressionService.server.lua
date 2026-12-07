@@ -308,7 +308,7 @@ task.spawn(function()
                     local character=player.Character
                     local equipped=character and character:FindFirstChildOfClass("Tool")
                     local weaponType=equipped and (equipped:GetAttribute("EclipseWeaponSet") or equipped:GetAttribute("EclipseWeaponType") or equipped:GetAttribute("WeaponType"))
-                    if weaponType=="Heavy" or weaponType=="Axe" or weaponType=="Hammer" then
+                    if weaponType=="Heavy" or weaponType=="Axe" or weaponType=="Hammer" or weaponType=="Greatsword" or weaponType=="Scythe" or weaponType=="Mace" then
                         climbMultiplier=2.05
                     elseif weaponType=="Sword" or weaponType=="Light" or weaponType=="Spear" or weaponType=="Pickaxe" then
                         climbMultiplier=1.42
