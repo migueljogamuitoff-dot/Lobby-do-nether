@@ -57,7 +57,7 @@ C.Bosses={
     {Id="SnowGolem",Name="Guardião do Boneco de Neve",Title="O Coração da Nevasca",Material="SnowHeart",MaterialMin=2,MaterialMax=4,Health=260000,Damage=180,Speed=15,XP=9500,Color=Color3.fromRGB(177,218,239),Kind="SnowGolem"},
     {Id="Krampus",Name="Krampus, o Quebra-Presentes",Title="O Terror da Véspera",Material="KrampusHorn",MaterialMin=1,MaterialMax=3,Health=420000,Damage=260,Speed=21,XP=18000,Color=Color3.fromRGB(105,36,48),Kind="Krampus"},
     {Id="Nutcracker",Name="General Quebra-Nozes",Title="O Último Brinquedo",Material="ClockworkGear",MaterialMin=2,MaterialMax=5,Health=350000,Damage=225,Speed=17,XP=14500,Color=Color3.fromRGB(152,43,47),Kind="Nutcracker"},
-    {Id="Santa",Name="Papai Noel Corrompido",Title="O Guardião do Último Presente",Material="SantaStar",MaterialMin=2,MaterialMax=4,Health=1450000,Damage=680,Speed=19,XP=65000,Color=Color3.fromRGB(145,38,48),Kind="Santa"},
+    {Id="Santa",Name="Papai Noel, Guardião do Polo Norte",Title="O Guardião do Último Presente",Material="SantaStar",MaterialMin=2,MaterialMax=4,Health=1450000,Damage=680,Speed=19,XP=65000,Color=Color3.fromRGB(145,38,48),Kind="Santa"},
 }
 C.SantaDrops={
     ArmorChance=25,
