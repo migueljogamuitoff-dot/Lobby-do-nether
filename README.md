@@ -493,3 +493,12 @@ O dash tem cooldown validado no servidor, impulso direcional, botão touch e ata
 - `EclipseDashEffects.client.lua` — rastro, partículas e slot de SFX do dash.
 
 O NPC `PotionVendor` é criado por `NPCQuestShopService.server.lua`; as poções e preços ficam no catálogo compartilhado.
+
+
+### Importação no Rustudio (Android)
+
+O arquivo `main.zip` é o **código-fonte do jogo**, não é um modelo 3D. Não use o importador gITF/GLB/FBX/OBJ. Extraia o ZIP com o gerenciador de arquivos e transfira os scripts para os serviços/pastas correspondentes no projeto do Rustudio. Os arquivos `.server.lua` são Scripts; `.client.lua` são LocalScripts; módulos compartilhados são ModuleScripts. O ZIP não é um projeto Roblox Studio pronto para abrir diretamente como um único arquivo place.
+
+### HUD mobile atualizado
+
+O HUD de combate mobile foi reorganizado para reduzir a obstrução da tela: ataque, dash, esquiva e defesa ficam como controles compactos e discretos; habilidades secundárias e ataque forte ficam recolhidos no botão **HAB.** e aparecem somente quando o jogador abre o painel. O painel de status e o botão de configurações receberam transparência e bordas mais suaves. O dash permanece acessível diretamente no HUD.
