@@ -224,7 +224,7 @@ local function spawnDragonBoss()
     if not model or not hum or not root then return nil end
     model:SetAttribute("MonsterId","RuinKnight");model:SetAttribute("MaxHealth",1800000)
     model:SetAttribute("Damage",950);model:SetAttribute("Speed",21);model:SetAttribute("XPReward",12000)
-    model:SetAttribute("AttackDelay",1.4);model:SetAttribute("EclipseDragonBoss",true);model:SetAttribute("EclipseBossMaterial","DragonHeart")
+    model:SetAttribute("AttackDelay",1.4);model:SetAttribute("EclipseDragonBoss",true);model:SetAttribute("EclipseBossMaterial","DragonHeart");model:SetAttribute("EclipseBossBonusMaterial","DragonScale");model:SetAttribute("EclipseBossBonusChance",1);model:SetAttribute("EclipseBossBonusMin",2);model:SetAttribute("EclipseBossBonusMax",4)
     hum.DisplayName="DRAGÃO INVASOR • LV. 1200"
     local body=addWeld(model,root,"DragonChest",Vector3.new(3.8,3.2,7.2),CFrame.new(0,-0.3,0.4),Color3.fromRGB(71,32,38),Enum.Material.Slate)
     addWeld(model,root,"DragonNeck",Vector3.new(2.0,2.8,3.4),CFrame.new(0,0.9,-3.9)*CFrame.Angles(math.rad(-18),0,0),Color3.fromRGB(99,42,40),Enum.Material.Slate)
