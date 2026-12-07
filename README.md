@@ -233,3 +233,51 @@ O animador procedural desativa o `Animate` padrão e gera poses de locomoção, 
 Os IDs definitivos de animações publicadas ainda precisam ser criados/preenchidos no `AnimationManifest.lua`. Os slots de áudio no `AudioManifest.lua` também precisam de IDs de SFX publicados e autorizados para a experiência; não há IDs de som inventados neste projeto.
 
 **Importante:** os arquivos foram atualizados no GitHub, mas esta revisão não executou o jogo dentro do Roblox Studio/Rustudio nem publicou a experiência. Os serviços de DataStore, TeleportService, os rigs R15 e a integração de cada script precisam ser testados em um servidor publicado. A geração de cidades, montarias, chefes e efeitos ainda é majoritariamente procedural e pode ser refinada depois com modelos e animações finais.
+
+
+## Temporada de Natal — ECLIPSE Christmas Festival
+
+A temporada natalina usa o fuso de São Paulo (UTC−3) e fica ativa de **1º a 25 de dezembro**, todos os anos.
+
+### Eventos e chefes
+- Um Festival de Natal começa automaticamente a cada **3 horas** e dura **25 minutos**. O criador também pode iniciá-lo manualmente pelo painel administrativo.
+- Os quatro chefes surgem em Noelheim: **Guardião do Boneco de Neve**, **Krampus**, **General Quebra-Nozes** e **Papai Noel Corrompido**.
+- Cada chefe entrega seu material exclusivo ao jogador que deu o golpe final. O serviço universal também dá materiais aos demais chefes do jogo.
+- As recompensas máximas do Papai Noel têm rolagens independentes: **Armadura do Papai Noel 25%**, **Espada Estrela do Inverno 5%** e **Trenó com duas renas 0,5%**. O trenó é a recompensa mais rara e é uma montaria voadora Mythic.
+
+### Moedas, loja e forja
+- **Gingerbread** — moeda mais comum, obtida dos chefes e do Diário.
+- **SnowflakeCoin** — moeda intermediária, com chance de cair nos chefes.
+- **CandyCane** — moeda mais rara, com chance pequena de cair nos chefes e presença em recompensas especiais.
+- Durante cada aparição do evento, três NPCs temporários surgem em Noelheim: **Tília** (loja), **Mestre Elo** (forja) e **Nina** (diário). Loja e forja ficam fechadas fora do evento.
+- Os materiais exclusivos dos chefes de Natal e de outros eventos podem ser transformados em armas e armaduras nas receitas da forja temporária do Polo Norte.
+
+### Diário de Natal
+- O calendário tem **25 presentes**, um resgate por dia real, de 1º até 25 de dezembro. O presente corresponde ao dia atual e não exige uma sequência de login.
+- O progresso e o resgate usam o DataStore `EclipseChristmasDaily_v1`. Presentes pendentes são recuperados quando o jogador retorna, caso uma falha de inventário impeça a primeira entrega.
+
+### Noelheim, neve e lobby
+- **Noelheim — Vila da Estrela do Norte** é o quinto reino, com capital, casas, mercado, igreja, NPCs civis e pontos de rotina.
+- Durante toda a temporada há neve caindo, iluminação de inverno, névoa fria e aurora boreal durante os eventos. Pinheiros decorados, presentes, bonecos de neve, ornamentos e neve nos telhados aparecem no lobby inicial, nos povoados e nas capitais.
+- Um portal temporário no lobby inicial leva a Noelheim; outro portal permite retornar ao spawn.
+- O botão natalino do HUD abre o Diário, a Loja e a Forja pelo celular.
+
+### Linhagens sazonais
+O catálogo de rerrol inclui a raça **Frostborn**, o sangue raro **NorthStarBlood**, o clã **HollyWatch**, os **ReindeerRiders**, a família **WinterKin**, a religião **GuidingStarChurch** e a **ChurchOfWinterStar**. Noelheim também está disponível na seleção de reinos.
+
+### Arquivos da temporada
+
+**ModuleScript — ReplicatedStorage/Shared**
+- `EclipseChristmasCatalog.lua` — calendário, moedas, lojas, receitas, quatro chefes e chances de drop.
+
+**Scripts — ServerScriptService/Eclipse**
+- `EclipseChristmasService.server.lua` — agenda de 3 horas, NPCs temporários, bosses, recompensas, diário, loja, forja, neve, iluminação, aurora e portais.
+- `EclipseBossMaterialService.server.lua` — entrega materiais exclusivos de todos os chefes.
+
+**LocalScripts — StarterPlayer/StarterPlayerScripts**
+- `EclipseChristmasMenu.client.lua` — interface mobile do Diário, Loja e Forja.
+- `EclipseChristmasSnow.client.lua` — neve caindo para cada jogador.
+
+DataStore adicional: `EclipseChristmasDaily_v1`.
+
+**Instalação e teste:** os arquivos acima precisam ser colocados nos serviços correspondentes, a experiência precisa estar publicada e os serviços de API/DataStore habilitados. A temporada e os portais ainda precisam ser verificados em um servidor Roblox real; a alteração no GitHub, por si só, não instala os scripts em um Place já publicado.
