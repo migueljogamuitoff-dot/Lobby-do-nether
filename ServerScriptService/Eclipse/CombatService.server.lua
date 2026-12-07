@@ -135,6 +135,20 @@ actionRemote.OnServerEvent:Connect(function(player,action,skillSlot)
     local root=char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
     if not char or not hum or hum.Health<=0 or not root then return end
     local s=getState(player);local now=os.clock();local weapon=getWeapon(player)
+    if action=="Dash" then
+        local dashCooldown=1.35-math.clamp((player:GetAttribute("EclipseAgility") or 0)*0.004,0,0.35)
+        if now-(s.Cooldowns.Dash or 0)<dashCooldown then feedback:FireClient(player,"Cooldown","Dash",dashCooldown-(now-(s.Cooldowns.Dash or 0)));return end
+        if char:GetAttribute("EclipseBlocking")==true or char:GetAttribute("EclipseStatusOpen")==true then return end
+        s.Cooldowns.Dash=now
+        local direction=hum.MoveDirection
+        if direction.Magnitude<0.1 then direction=root.CFrame.LookVector end
+        char:SetAttribute("LastCombatAction","Dash");char:SetAttribute("LastCombatActionAt",now)
+        char:SetAttribute("EclipseDashActive",true)
+        root.AssemblyLinearVelocity=Vector3.new(direction.X*68,math.max(root.AssemblyLinearVelocity.Y,2),direction.Z*68)
+        task.delay(0.32,function() if char.Parent then char:SetAttribute("EclipseDashActive",false) end end)
+        feedback:FireClient(player,"Dash",dashCooldown)
+        return
+    end
     if action=="BlockStart" then
         char:SetAttribute("LastCombatAction","Block");char:SetAttribute("LastCombatActionAt",now)
         setBlocking(player,true);return
