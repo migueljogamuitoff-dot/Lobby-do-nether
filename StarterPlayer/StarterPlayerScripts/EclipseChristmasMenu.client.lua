@@ -163,14 +163,12 @@ state.OnClientEvent:Connect(function(newState)
         if panel.Visible then render() end
     end
 end)
-if status.Active then open.Visible=true end
+refresh()
+open.Visible=status.Active==true or status.EventActive==true
 task.spawn(function()
     while gui.Parent do
         refresh()
         open.Visible=status.Active==true or status.EventActive==true
-        if panel.Visible then
-            local was=tab;render()
-        end
         task.wait(60)
     end
 end)
