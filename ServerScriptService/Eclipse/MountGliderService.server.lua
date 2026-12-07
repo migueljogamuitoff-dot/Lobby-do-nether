@@ -48,7 +48,7 @@ local function createMount(player:Player,mountId:string)
     if not root or not hum or hum.Health<=0 then return end
     if activeMounts[player.UserId] then activeMounts[player.UserId]:Destroy();activeMounts[player.UserId]=nil;return end
 
-    local model=Instance.new("Model");model.Name=mountId;model:SetAttribute("OwnerUserId",player.UserId)
+    local model=Instance.new("Model");model.Name=mountId;model:SetAttribute("OwnerUserId",player.UserId);model:SetAttribute("EclipseMountSpeed",def.Speed or 34)
     local growthService=_G.EclipseMountGrowthService
     local growth=growthService and growthService.GetGrowth and growthService.GetGrowth(player,mountId) or nil
     local growthStage=growth and growth.Stage or "Baby"
