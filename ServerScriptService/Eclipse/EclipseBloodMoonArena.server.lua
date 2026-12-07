@@ -3,6 +3,7 @@
 local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local Workspace=game:GetService("Workspace")
+local ARENA_OFFSET=Vector3.new(10000,0,0)
 local Lighting=game:GetService("Lighting")
 local CollectionService=game:GetService("CollectionService")
 local TeleportService=game:GetService("TeleportService")
@@ -39,7 +40,7 @@ local cc=Instance.new("ColorCorrectionEffect");cc.Name="BloodMoonArenaGrade";cc.
 cc.Contrast=0.28;cc.Saturation=-0.2;cc.Brightness=-0.08;cc.Parent=Lighting
 local bloom=Instance.new("BloomEffect");bloom.Name="BloodMoonArenaBloom";bloom.Intensity=1.1;bloom.Size=44;bloom.Threshold=0.85;bloom.Parent=Lighting
 local function part(name:string,size:Vector3,cf:CFrame,color:Color3,material:Enum.Material)
-    local p=Instance.new("Part");p.Name=name;p.Size=size;p.CFrame=cf;p.Color=color;p.Material=material
+    local p=Instance.new("Part");p.Name=name;p.Size=size;p.CFrame=cf+ARENA_OFFSET;p.Color=color;p.Material=material
     p.Anchored=true;p.TopSurface=Enum.SurfaceType.Smooth;p.BottomSurface=Enum.SurfaceType.Smooth
     p.Parent=arena;return p
 end
@@ -73,7 +74,7 @@ desc.LeftLegColor=Color3.fromRGB(35,30,43);desc.RightLegColor=Color3.fromRGB(35,
 desc.BodyTypeScale=0.45;desc.ProportionScale=0.35
 local ok,boss=pcall(function() return Players:CreateHumanoidModelFromDescriptionAsync(desc,Enum.HumanoidRigType.R15) end)
 if not ok or not boss or not boss:IsA("Model") then warn("[ECLIPSE] Could not build Blood Moon boss.");return end
-boss.Name="Kael • O Último Juramento";boss.Parent=arena;CollectionService:AddTag(boss,"EclipseVFX");boss:PivotTo(CFrame.new(0,6,5))
+boss.Name="Kael • O Último Juramento";boss.Parent=arena;CollectionService:AddTag(boss,"EclipseVFX");boss:PivotTo(CFrame.new(0,6,5)+ARENA_OFFSET)
 boss:SetAttribute("MonsterId","RuinKnight");boss:SetAttribute("MaxHealth",1850000)
 boss:SetAttribute("Damage",950);boss:SetAttribute("Speed",19);boss:SetAttribute("XPReward",75000)
 boss:SetAttribute("AttackDelay",1.35);boss:SetAttribute("EclipseBloodMoonBoss",true)
@@ -127,7 +128,7 @@ humanoid.HealthChanged:Connect(function(health)
     end
 end)
 local function bossAreaAttack()
-    local telegraph=part("OathTelegraph",Vector3.new(0.35,42,42),CFrame.new(root.Position-Vector3.new(0,2,0))*CFrame.Angles(0,0,math.rad(90)),Color3.fromRGB(235,54,91),Enum.Material.Neon)
+    local telegraph=part("OathTelegraph",Vector3.new(0.35,42,42),(CFrame.new(root.Position-Vector3.new(0,2,0))-ARENA_OFFSET)*CFrame.Angles(0,0,math.rad(90)),Color3.fromRGB(235,54,91),Enum.Material.Neon)
     telegraph.Shape=Enum.PartType.Cylinder;telegraph.Transparency=0.72;telegraph.CanCollide=false
     task.wait(2.1)
     if boss.Parent and humanoid.Health>0 then
@@ -176,7 +177,7 @@ humanoid.Died:Connect(function()
     end
 end)
 task.delay(2,function()
-    if player and player.Parent then player:PivotTo(CFrame.new(0,8,-84)) end
+    if player and player.Parent then player:PivotTo(CFrame.new(0,8,-84)+ARENA_OFFSET) end
     notice:FireClient(player,"Mira: “Meu irmão Kael... ele era a pessoa mais gentil desta vila. Quando a praga tomou nossas casas, ele me levou até a ponte e voltou para salvar os outros. Eu o vi desaparecer na luz vermelha da lua.”")
     task.wait(8)
     notice:FireClient(player,"Mira: “Por anos, ouvi a espada dele ecoar nessa arena. Ele continua lutando, não por ódio... mas porque acredita que ainda está protegendo a todos.”")
