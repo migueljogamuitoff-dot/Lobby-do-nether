@@ -440,6 +440,31 @@ Action.OnServerEvent:Connect(function(player,action,value)
         if not entry or entry.Amount<1 or not def or def.Type~="Consumable" then return end
         local character=player.Character;local hum=character and character:FindFirstChildOfClass("Humanoid")
         if hum and def.Heal then hum.Health=math.min(hum.MaxHealth,hum.Health+def.Heal) end
+        if hum and typeof(def.Buff)=="table" then
+            local token=(player:GetAttribute("EclipsePotionBuffToken") or 0)+1
+            player:SetAttribute("EclipsePotionBuffToken",token)
+            local duration=math.clamp(tonumber(def.Duration) or 60,5,600)
+            for stat,bonus in pairs(def.Buff) do
+                if stat=="XP" then player:SetAttribute("EclipsePotionXPBonus",tonumber(bonus) or 0)
+                elseif stat=="Speed" then player:SetAttribute("EclipsePotionSpeedBonus",tonumber(bonus) or 0)
+                elseif stat=="MaxHealth" then player:SetAttribute("EclipsePotionHealthBonus",tonumber(bonus) or 0)
+                else player:SetAttribute("EclipsePotion"..stat.."Bonus",tonumber(bonus) or 0) end
+            end
+            if def.Buff.MaxHealth then hum.MaxHealth+=def.Buff.MaxHealth;hum.Health=math.min(hum.MaxHealth,hum.Health+def.Buff.MaxHealth) end
+            if def.Buff.Speed then hum.WalkSpeed=math.min(32,hum.WalkSpeed+def.Buff.Speed) end
+            task.delay(duration,function()
+                if player.Parent and player:GetAttribute("EclipsePotionBuffToken")==token then
+                    for stat in pairs(def.Buff) do
+                        if stat=="XP" then player:SetAttribute("EclipsePotionXPBonus",0)
+                        elseif stat=="Speed" then player:SetAttribute("EclipsePotionSpeedBonus",0)
+                        elseif stat=="MaxHealth" then player:SetAttribute("EclipsePotionHealthBonus",0)
+                        else player:SetAttribute("EclipsePotion"..stat.."Bonus",0) end
+                    end
+                    if hum.Parent and def.Buff.MaxHealth then hum.MaxHealth=math.max(100,hum.MaxHealth-def.Buff.MaxHealth);hum.Health=math.min(hum.Health,hum.MaxHealth) end
+                    if hum.Parent and def.Buff.Speed then hum.WalkSpeed=16 end
+                end
+            end)
+        end
         entry.Amount-=1
         if entry.Amount<=0 then table.remove(p.Inventory,table.find(p.Inventory,entry)) end
     else return end
