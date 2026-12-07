@@ -228,7 +228,16 @@ local function rarityPick(category:string)
         list=eligible
     end
     if #list==0 then return nil end
-    return list[math.random(1,#list)]
+    local totalWeight=0
+    for _,entry in ipairs(list) do totalWeight+=math.max(0,tonumber(entry.RollWeight) or 1) end
+    if totalWeight<=0 then return list[math.random(1,#list)] end
+    local ticket=math.random()*totalWeight
+    local cumulative=0
+    for _,entry in ipairs(list) do
+        cumulative+=math.max(0,tonumber(entry.RollWeight) or 1)
+        if ticket<=cumulative then return entry end
+    end
+    return list[#list]
 end
 local function announce(player:Player,message:string)
     Notice:FireClient(player,message)
