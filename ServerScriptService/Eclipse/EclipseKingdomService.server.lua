@@ -36,6 +36,8 @@ local function save()
     local ok,err=pcall(function() store:SetAsync("world",snapshot) end)
     if not ok then warn("[ECLIPSE] Kingdom save failed: "..tostring(err)) end
 end
+-- Load the realm registry before processing the first joining player.
+load()
 local function publish(player:Player,message:string?)
     if message then Notice:FireClient(player,message) end
     GetData:SetAttribute("Revision", (GetData:GetAttribute("Revision") or 0)+1)
@@ -150,7 +152,6 @@ Players.PlayerAdded:Connect(function(player)
 end)
 Players.PlayerRemoving:Connect(function(player) save() end)
 task.spawn(function()
-    load()
     while true do
         task.wait(15)
         local changed=false
@@ -168,7 +169,16 @@ task.spawn(function()
         if changed then save() end
     end
 end)
-_G.EclipseKingdomAPI={GetRole=role,GetKingdom=getKingdom,AddWarScore=function(player:Player,kills:number)
+local function getTax(player:Player)
+    local id=getKingdom(player)
+    return id and math.clamp(tonumber(kingdoms[id].TaxRate) or 0,0,15) or 0
+end
+local function collectTax(player:Player,amount:number)
+    local id=getKingdom(player);amount=math.max(0,math.floor(amount))
+    if not id or amount<=0 then return end
+    kingdoms[id].Treasury=math.min(999999999,(kingdoms[id].Treasury or 0)+amount)
+end
+_G.EclipseKingdomAPI={GetRole=role,GetKingdom=getKingdom,GetTax=getTax,CollectTax=collectTax,AddWarScore=function(player:Player,kills:number)
     local id=getKingdom(player);if not id then return end
     for realm,state in pairs(kingdoms) do
         local war=state.War
