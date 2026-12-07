@@ -28,6 +28,7 @@ if not dungeonId then
 end
 local def=dungeonId and defs[dungeonId]
 if not def then return end
+Workspace:SetAttribute("EclipsePrivateInstance",true)
 if Workspace:FindFirstChild("EclipseDungeonInstance") then return end
 local arena=Instance.new("Folder");arena.Name="EclipseDungeonInstance";arena.Parent=Workspace
 arena:SetAttribute("DungeonId",dungeonId);arena:SetAttribute("DungeonReady",false)
