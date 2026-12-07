@@ -138,6 +138,8 @@ local function applyBuffs(player:Player)
     end
     local isOwner=player.Name:lower()==Catalog.Owner.Username:lower()
     if d.Blessed or isOwner then dominantRarity="Archangel" end
+    player:SetAttribute("EclipseDominantRarity",dominantRarity)
+    player:SetAttribute("EclipseRarityPerk",(Catalog.RarityPerks[dominantRarity] or Catalog.RarityPerks.Common).Perk)
     local combatPerk=Catalog.RarityCombatPerks[dominantRarity] or Catalog.RarityCombatPerks.Common
     player:SetAttribute("EclipseRarityDamageMultiplier",isOwner and 100 or combatPerk.Damage)
     player:SetAttribute("EclipseRarityEnergyRegen",isOwner and 100 or combatPerk.EnergyRegen)
