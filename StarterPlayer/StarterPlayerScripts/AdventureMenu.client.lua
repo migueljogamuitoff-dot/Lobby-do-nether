@@ -61,6 +61,9 @@ local render
 local function renderCharacter()
     clear()
     heading("STATUS DO AVENTUREIRO")
+    local classNames={Archer="Arqueiro",Warrior="Guerreiro",Tank="Tanque",Mage="Mago",Necromancer="Necromante"}
+    local currentClass=player:GetAttribute("EclipseOwner")==true and "Dono • todas as classes" or classNames[data.Class] or "Não escolhida"
+    row("Classe: "..currentClass,"A classe escolhida é permanente e define suas habilidades.","",function() end)
     row("Nível "..profile.Level,"XP: "..profile.XP.."  •  Ouro: "..profile.Gold.."  •  Pontos: "..profile.SkillPoints,"ATUALIZAR",function()
         data=getData:InvokeServer();profile=getProfile:InvokeServer();render()
     end)
