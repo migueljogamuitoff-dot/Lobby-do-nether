@@ -15,6 +15,7 @@ local root:BasePart?
 local motors:{[string]:Motor6D}={}
 local weaponType="Fists"
 local weaponDrawn=false
+local activeCombatStyle=""
 local sprinting=false
 local attackKind=""
 local attackStarted=0
@@ -68,6 +69,8 @@ local function bind(model:Model)
     motors.RightKnee=motor(model,"RightKnee")
     motors.LeftKnee=motor(model,"LeftKnee")
     weaponType,weaponDrawn=findWeapon(model)
+    activeCombatStyle=tostring(model:GetAttribute("EclipseCombatStyle") or "")
+    model:GetAttributeChangedSignal("EclipseCombatStyle"):Connect(function() activeCombatStyle=tostring(model:GetAttribute("EclipseCombatStyle") or "") end)
     seed=os.clock()%100
     model.ChildAdded:Connect(function(child)
         if child:IsA("Tool") then
@@ -151,6 +154,43 @@ RunService:BindToRenderStep(bindName,Enum.RenderPriority.Character.Value+1,funct
         rArm=CFrame.Angles(math.rad(-7),0,math.rad(8))
         lArm=CFrame.Angles(math.rad(-7),0,math.rad(-8))
     end
+    -- Each rare combat lineage has its own unmistakable idle silhouette.
+    if activeCombatStyle=="Aurelia" then
+        rArm=CFrame.Angles(math.rad(-72),math.rad(5),math.rad(12))
+        lArm=CFrame.Angles(math.rad(-18),math.rad(-12),math.rad(-32))
+        rElbow=CFrame.Angles(math.rad(-18),0,0);lElbow=CFrame.Angles(math.rad(-28),0,0)
+        waist*=CFrame.Angles(math.rad(-4),math.rad(-8),0)
+    elseif activeCombatStyle=="Elyon" then
+        rArm=CFrame.Angles(math.rad(-34),math.rad(20),math.rad(42))
+        lArm=CFrame.Angles(math.rad(-34),math.rad(-20),math.rad(-42))
+        rElbow=CFrame.Angles(math.rad(-18),0,0);lElbow=CFrame.Angles(math.rad(-18),0,0)
+        waist*=CFrame.Angles(0,math.rad(8),0)
+    elseif activeCombatStyle=="DemonKingBlood" then
+        rArm=CFrame.Angles(math.rad(-74),math.rad(4),math.rad(42))
+        lArm=CFrame.Angles(math.rad(-52),math.rad(-10),math.rad(-34))
+        rElbow=CFrame.Angles(math.rad(-48),0,0);lElbow=CFrame.Angles(math.rad(-36),0,0)
+        waist*=CFrame.Angles(math.rad(8),math.rad(-9),0)
+    elseif activeCombatStyle=="Hellflame" then
+        rArm=CFrame.Angles(math.rad(-28),0,math.rad(58))
+        lArm=CFrame.Angles(math.rad(-28),0,math.rad(-58))
+        rElbow=CFrame.Angles(math.rad(-55),0,0);lElbow=CFrame.Angles(math.rad(-55),0,0)
+        waist*=CFrame.Angles(math.rad(4),0,0)
+    elseif activeCombatStyle=="AbyssDevourer" then
+        rArm=CFrame.Angles(math.rad(-18),math.rad(8),math.rad(50))
+        lArm=CFrame.Angles(math.rad(-18),math.rad(-8),math.rad(-50))
+        rElbow=CFrame.Angles(math.rad(-42),0,0);lElbow=CFrame.Angles(math.rad(-42),0,0)
+        waist*=CFrame.Angles(math.rad(6),0,0)
+    elseif activeCombatStyle=="NightmareBorn" then
+        rArm=CFrame.Angles(math.rad(-30),math.rad(18),math.rad(62))
+        lArm=CFrame.Angles(math.rad(-30),math.rad(-18),math.rad(-62))
+        rElbow=CFrame.Angles(math.rad(-25),0,0);lElbow=CFrame.Angles(math.rad(-25),0,0)
+        waist*=CFrame.Angles(0,math.rad(-12),0)
+    elseif activeCombatStyle=="DreadSeraph" then
+        rArm=CFrame.Angles(math.rad(-65),math.rad(14),math.rad(28))
+        lArm=CFrame.Angles(math.rad(-12),math.rad(-12),math.rad(-50))
+        rElbow=CFrame.Angles(math.rad(-40),0,0);lElbow=CFrame.Angles(math.rad(-18),0,0)
+        waist*=CFrame.Angles(math.rad(4),math.rad(10),0)
+    end
 
     if humanoid.SeatPart then
         rArm=CFrame.Angles(math.rad(-58),0,math.rad(8))
@@ -219,6 +259,37 @@ RunService:BindToRenderStep(bindName,Enum.RenderPriority.Character.Value+1,funct
             rArm*=CFrame.Angles(math.rad(28*p),0,math.rad(-18*p))
         elseif attackKind=="Dodge" then
             rootPose*=CFrame.new(0,-0.14,0);waist*=CFrame.Angles(math.rad(-26),0,math.rad(18))
+        elseif attackKind=="StyleSkill" then
+            if activeCombatStyle=="Aurelia" then
+                rArm*=CFrame.Angles(math.rad(-112*anticipation+145*hit),0,math.rad(52*recovery))
+                lArm*=CFrame.Angles(math.rad(-62*anticipation+76*hit),0,math.rad(-24))
+                waist*=CFrame.Angles(math.rad(28*hit),math.rad(-18*hit),0)
+            elseif activeCombatStyle=="Elyon" then
+                rArm*=CFrame.Angles(math.rad(-75*anticipation-85*hit),math.rad(28*hit),math.rad(65*hit))
+                lArm*=CFrame.Angles(math.rad(-75*anticipation-85*hit),math.rad(-28*hit),math.rad(-65*hit))
+                waist*=CFrame.Angles(0,math.rad(26*hit),0)
+            elseif activeCombatStyle=="DemonKingBlood" then
+                rArm*=CFrame.Angles(math.rad(-125*anticipation+155*hit),0,math.rad(90*hit))
+                lArm*=CFrame.Angles(math.rad(-70*anticipation+80*hit),0,math.rad(-55*hit))
+                rootPose*=CFrame.new(0,-0.2*hit,0)
+            elseif activeCombatStyle=="Hellflame" then
+                rArm*=CFrame.Angles(math.rad(-45*anticipation-105*hit),0,math.rad(35*hit))
+                lArm*=CFrame.Angles(math.rad(-45*anticipation-105*hit),0,math.rad(-35*hit))
+                waist*=CFrame.Angles(math.rad(-18*hit),0,0)
+            elseif activeCombatStyle=="AbyssDevourer" then
+                rArm*=CFrame.Angles(math.rad(-40*anticipation-95*hit),0,math.rad(75*hit))
+                lArm*=CFrame.Angles(math.rad(-40*anticipation-95*hit),0,math.rad(-75*hit))
+                waist*=CFrame.Angles(0,math.rad(-30*hit),0)
+            elseif activeCombatStyle=="NightmareBorn" then
+                rootPose*=CFrame.new(0,0,math.sin(p*math.pi)*-0.35)
+                rArm*=CFrame.Angles(math.rad(-35*anticipation-115*hit),math.rad(35*hit),math.rad(70*hit))
+                lArm*=CFrame.Angles(math.rad(-35*anticipation-115*hit),math.rad(-35*hit),math.rad(-70*hit))
+                waist*=CFrame.Angles(0,math.rad(45*hit),0)
+            elseif activeCombatStyle=="DreadSeraph" then
+                rArm*=CFrame.Angles(math.rad(-140*anticipation+155*hit),0,math.rad(88*hit))
+                lArm*=CFrame.Angles(math.rad(-25*anticipation-65*hit),0,math.rad(-58*hit))
+                waist*=CFrame.Angles(math.rad(15*hit),math.rad(-34*hit),0)
+            end
         elseif attackKind=="Heavy" then
             rArm*=CFrame.Angles(math.rad(-85*anticipation+110*hit),0,math.rad(72*recovery))
             lArm*=CFrame.Angles(math.rad(-40*anticipation+55*hit),0,math.rad(-28*recovery))
@@ -276,6 +347,8 @@ if feedback and feedback:IsA("RemoteEvent") then
             attackKind="Dodge";attackStarted=os.clock();attackDuration=0.36
         elseif kind=="Skill" then
             attackKind="Heavy";attackStarted=os.clock();attackDuration=0.9
+        elseif kind=="StyleSkill" then
+            attackKind="StyleSkill";attackStarted=os.clock();attackDuration=0.95
         end
     end)
 end
