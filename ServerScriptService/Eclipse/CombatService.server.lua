@@ -88,6 +88,7 @@ local function damageInFront(player:Player,radius:number,damage:number,effect:st
                     if (model:GetAttribute("EclipseRadiantMarkUntil") or 0)>os.clock() and effect=="Radiance" then finalDamage*=1.35 end
                     local styleBoost=player:GetAttribute("EclipseStyleDamageBoost") or 1
                     finalDamage*=styleBoost
+                    finalDamage*=player:GetAttribute("EclipseClassDamageMultiplier") or 1
                     finalDamage*=player:GetAttribute("EclipseRarityDamageMultiplier") or 1
                     if model:GetAttribute("IsGuarding")==true then
                         local poise=player:GetAttribute("EclipsePoiseDamage") or 1
@@ -144,6 +145,7 @@ actionRemote.OnServerEvent:Connect(function(player,action,skillSlot)
         task.delay(0.22,function() if char.Parent then char:SetAttribute("EclipseAttackWindup",false) end end)
         local comboScale=style and style.Combo and style.Combo[s.Combo] or 1
         local reach=style and style.Reach or weapon.Reach
+        if player:GetAttribute("EclipseClass")=="Warrior" then reach*=1.08 end
         local baseDamage=style and style.Damage or 1
         local attackDamage=weapon.Damage*(action=="Heavy" and 1.8 or 1)*baseDamage
         if action=="Heavy" then attackDamage*=1.15 end
