@@ -73,6 +73,7 @@ local function grantAll(target:Player)
         for _,tier in pairs(Dynasty.Mounts) do
             for _,mount in ipairs(tier) do dynasty.OwnMount(target,mount.Id) end
         end
+        for id in pairs(Dynasty.EventMounts or {}) do dynasty.OwnMount(target,id) end
     end
     target:SetAttribute("EclipseAdminGrantedAll",true)
 end
