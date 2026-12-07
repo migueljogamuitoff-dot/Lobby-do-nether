@@ -128,7 +128,7 @@ local function windGrassPatch(at: Vector3, scale: number)
     for bladeIndex = 1, 4 do
         local angle = rng:NextNumber(0, math.pi * 2)
         local offset = Vector3.new(math.cos(angle) * rng:NextNumber(0.4, 2.2) * scale, 0.65 * scale, math.sin(angle) * rng:NextNumber(0.4, 2.2) * scale)
-        local blade = part(patch, "GrassBlade", Vector3.new(0.16, rng:NextNumber(0.8, 1.45) * scale, 0.13) * scale,
+        local blade = part(patch, "GrassBlade", Vector3.new(0.16, rng:NextNumber(0.8, 1.45), 0.13) * scale,
             CFrame.new(at + offset) * CFrame.Angles(math.rad(rng:NextNumber(-12, 12)), angle, math.rad(rng:NextNumber(-8, 8))),
             bladeIndex % 2 == 0 and Color3.fromRGB(67, 105, 66) or Color3.fromRGB(83, 126, 72), Enum.Material.Grass)
         blade.CanCollide = false
