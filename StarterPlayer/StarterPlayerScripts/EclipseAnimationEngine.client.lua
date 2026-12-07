@@ -99,7 +99,18 @@ local function bind(model:Model)
 end
 local function apply(name:string,target:CFrame,alpha:number)
     local m=motors[name]
-    if m then m.Transform=m.Transform:Lerp(target,alpha) end
+    if not m then return end
+    -- Pose values are authored in the anatomical parent-part frame. R15 shoulder,
+    -- elbow, wrist, hip and knee Motor6D C0 frames are rotated differently; convert
+    -- through each joint's actual C0 basis before writing Transform. This prevents
+    -- mirrored/backwards limb axes on standard R15 rigs.
+    if name=="RightShoulder" or name=="LeftShoulder" or name=="RightElbow" or name=="LeftElbow"
+        or name=="RightWrist" or name=="LeftWrist" or name=="RightHip" or name=="LeftHip"
+        or name=="RightKnee" or name=="LeftKnee" then
+        local basis=m.C0.Rotation
+        target=basis:Inverse()*target*basis
+    end
+    m.Transform=m.Transform:Lerp(target,alpha)
 end
 
 local bindName="EclipseAnimationEngine"
