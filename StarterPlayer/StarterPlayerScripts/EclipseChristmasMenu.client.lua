@@ -105,7 +105,7 @@ renderCalendar=function()
         action:FireServer("ClaimDaily");afterAction()
     end,not status.Active or day<1 or day>25 or status.ClaimedToday)
 end
-function renderShop()
+renderShop=function()
     clear()
     heading("LOJA DO POLO NORTE")
     paragraph("Gengibre é a moeda mais comum. Flocos são mais difíceis de conseguir e bengalas doces são a moeda mais rara.",45)
@@ -113,10 +113,10 @@ function renderShop()
         " • Bengalas: "..tostring(status.CandyCane or 0),40)
     for id,item in pairs(status.Shop or {}) do
         paragraph(item.Name.."\n"..item.Description.."\nPreço: "..costText(item.Costs),64)
-        button("COMPRAR • "..item.Name,function() action:FireServer("Buy",id);afterAction() end,not status.Active)
+        button("COMPRAR • "..item.Name,function() action:FireServer("Buy",id);afterAction() end,not status.EventActive)
     end
 end
-function renderForge()
+renderForge=function()
     clear()
     heading("OFICINA DOS ELFOS")
     paragraph("Os quatro chefes deixam materiais exclusivos. Traga os materiais até Mestre Elo para transformar as lembranças das batalhas em equipamentos.",52)
