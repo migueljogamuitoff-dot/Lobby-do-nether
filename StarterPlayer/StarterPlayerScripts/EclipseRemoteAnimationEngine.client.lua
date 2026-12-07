@@ -112,18 +112,41 @@ RunService:BindToRenderStep("EclipseRemoteAnimationEngine",Enum.RenderPriority.C
             left=CFrame.Angles(math.rad(-7),0,math.rad(-8))
         end
         if humanoid.SeatPart then
-            right=CFrame.Angles(math.rad(-58),0,math.rad(8))
-            left=CFrame.Angles(math.rad(-58),0,math.rad(-8))
-            if drawn then
-                right=CFrame.Angles(math.rad(-42),math.rad(8),math.rad(38))
-                left=CFrame.Angles(math.rad(-62),0,math.rad(-8))
-                if weaponType=="Heavy" or weaponType=="Axe" or weaponType=="Hammer" then
-                    right=CFrame.Angles(math.rad(-34),math.rad(12),math.rad(48))
-                    left=CFrame.Angles(math.rad(-60),0,math.rad(-8))
-                end
+            -- Remote rider pose mirrors the owner's controller without taking over the mount.
+            local seat=humanoid.SeatPart
+            local mount=seat:FindFirstAncestorOfClass("Model")
+            local mountRoot=(mount and (mount.PrimaryPart or mount:FindFirstChild("HumanoidRootPart"))) or seat
+            local turn=math.clamp(mountRoot.AssemblyAngularVelocity.Y*0.22,-1,1)
+            local verticalSpeed=mountRoot.AssemblyLinearVelocity.Y
+            local function mountNumber(attribute:string,default:number)
+                local value=seat:GetAttribute(attribute)
+                if typeof(value)~="number" and mount then value=mount:GetAttribute(attribute) end
+                return typeof(value)=="number" and value or default
             end
-            hipR=CFrame.Angles(math.rad(-68),0,0);hipL=CFrame.Angles(math.rad(-68),0,0)
-            waist=CFrame.Angles(math.rad(-4),0,0)
+            local spread=math.rad(math.clamp(mountNumber("EclipseRiderLegSpread",24),0,48))
+            local lean=math.clamp(mountNumber("EclipseRiderLeanScale",1),0,2)
+            local pitch=math.clamp(-verticalSpeed*0.45,-12,12)
+            hipR=CFrame.Angles(math.rad(-68),0,spread)
+            hipL=CFrame.Angles(math.rad(-68),0,-spread)
+            kneeR=CFrame.Angles(math.rad(12),0,0);kneeL=CFrame.Angles(math.rad(12),0,0)
+            waist=CFrame.Angles(math.rad(-4+pitch*0.35),0,math.rad(-turn*13*lean))
+            neck=CFrame.Angles(math.rad(-pitch*0.2),math.rad(-turn*5),math.rad(turn*3))
+            if not drawn then
+                local hasReins=mountNumber("EclipseHasReins",1)>0
+                local armPitch=hasReins and -58 or -42
+                right=CFrame.Angles(math.rad(armPitch),0,math.rad(8))
+                left=CFrame.Angles(math.rad(armPitch),0,math.rad(-8))
+            elseif weaponType=="Bow" or weaponType=="Crossbow" or weaponType=="Staff"
+                or weaponType=="Spear" or weaponType=="Lance" or weaponType=="Heavy"
+                or weaponType=="Axe" or weaponType=="Hammer" or weaponType=="Greatsword"
+                or weaponType=="Scythe" or weaponType=="Mace" then
+                -- Keep the weapon family's two-handed pose; no generic rider override.
+            else
+                -- Keep the weapon arm and use the free hand to stabilize the rider.
+                left=CFrame.Angles(math.rad(-58),0,math.rad(-8))
+            end
+            right*=CFrame.Angles(0,math.rad(turn*4),math.rad(turn*3))
+            left*=CFrame.Angles(0,math.rad(turn*4),math.rad(turn*3))
         elseif character:GetAttribute("EclipsePlanting")==true then
             local plantWave=math.sin(t*5.2)
             waist=CFrame.Angles(math.rad(24+plantWave*3),0,0)
