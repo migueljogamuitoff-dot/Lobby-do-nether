@@ -1,4 +1,3 @@
-loadstring([=[
 
 local ServerStorage = game:GetService("ServerStorage")
 
@@ -58,360 +57,268 @@ local function weaponProfile(name)
 end
 
 local function clipPose(slot, t, profile, phase)
-    local w=profile.weight
-    local r=profile.reach
-    local style=profile.style
-    local cycle=math.sin(PI2*t)
-    local cycle2=math.sin(PI2*t*2)
-    local pulse=math.sin(math.pi*t)
-    local lift=math.max(0,pulse)
-    local anticipation=clamp(t/0.28,0,1)
-    local strike=math.sin(math.pi*clamp((t-0.22)/0.5,0,1))
-    local recovery=clamp((t-0.72)/0.28,0,1)
-    local side=(style%2==0) and -1 or 1
-    local root,waist,neck=cf(),cf(),cf()
-    local ls,rs,le,re,lw,rw=cf(),cf(),cf(),cf(),cf(),cf()
-    local lh,rh,lk,rk,la,ra=cf(),cf(),cf(),cf(),cf(),cf()
-    local name=profile.name
-    local heavy=profile.twoHand and w>=1.2
-    local isBlade=name=="Sword" or name=="Katana" or name=="Dagger" or name=="Light" or name=="Sickle"
-    local isHeavy=name=="Greatsword" or name=="Heavy" or name=="Axe" or name=="Hammer" or name=="Mace" or name=="Scythe" or name=="Pickaxe"
-    local isPole=name=="Spear" or name=="Lance" or name=="Staff"
-    local isRanged=name=="Bow" or name=="Crossbow"
-    local isMagic=name=="Grimoire"
-    local isDual=name=="Dual" or name=="Claws"
+    local w = profile.weight
+    local r = profile.reach
+    local s = SIN(PI2*t)
+    local c = COS(PI2*t)
+    local fast = SIN(PI2*t*2)
+    local pulse = math.max(0,SIN(math.pi*t))
+    local root, waist, neck = cf(),cf(),cf()
+    local ls,rs = cf(),cf()
+    local le,re = cf(),cf()
+    local lw,rw = cf(),cf()
+    local lh,rh = cf(),cf()
+    local lk,rk = cf(),cf()
+    local la,ra = cf(),cf()
 
-    if slot=="Idle" or slot=="PlantIdle" then
-        root=cf(0,0.018*cycle,0,1.1*cycle,0.7*cycle,0)
-        waist=cf(0,0,0,1.5*cycle,1.2*cycle,0.8*cycle)
-        neck=cf(0,0,0,-1.2*cycle,0.5*cycle,0)
-        if isBlade then
-            rs=cf(0,0,0,-17+2*cycle,0,24)
-            re=cf(0,0,0,-38,0,0)
-            ls=cf(0,0,0,-4,0,-13)
-        elseif isDual then
-            ls=cf(0,0,0,-18+2*cycle,0,-23)
-            rs=cf(0,0,0,-18-2*cycle,0,23)
-            le=cf(0,0,0,-30,0,0); re=cf(0,0,0,-30,0,0)
-        elseif isHeavy then
-            root=cf(0,-0.018,0,3+cycle,0,0)
-            ls=cf(0,0,0,-28,0,-27); rs=cf(0,0,0,-34,0,29)
-            le=cf(0,0,0,-34,0,0); re=cf(0,0,0,-36,0,0)
-        elseif isPole then
-            ls=cf(0,0,0,-26,0,-22); rs=cf(0,0,0,-38,0,24)
-            le=cf(0,0,0,-18,0,0); re=cf(0,0,0,-22,0,0)
-            waist=waist*cf(0,0,0,0,8,0)
-        elseif isRanged then
-            ls=cf(0,0,0,-15,0,-23); rs=cf(0,0,0,-22,0,29)
-            le=cf(0,0,0,-18,0,0); re=cf(0,0,0,-24,0,0)
-        elseif name=="Shield" then
-            ls=cf(0,0,0,-52,0,-34); le=cf(0,0,0,-44,0,0)
-            rs=cf(0,0,0,-8,0,12)
-        elseif isMagic then
-            ls=cf(0,0,0,-30,0,-31); rs=cf(0,0,0,-24,0,28)
-            le=cf(0,0,0,-24,0,0); re=cf(0,0,0,-18,0,0)
-        elseif name=="Whip" then
-            rs=cf(0,0,0,-22,0,38); re=cf(0,0,0,-22,0,0)
-            ls=cf(0,0,0,-7,0,-10)
-        elseif name=="FishingRod" then
-            rs=cf(0,0,0,-34,0,28); re=cf(0,0,0,-42,0,0)
-            ls=cf(0,0,0,-8,0,-12)
-        else
-            ls=cf(0,0,0,-8,0,-10); rs=cf(0,0,0,-12,0,12)
+    if slot=="MountIdle" then
+        root=cf(0,0.015*s,-0.035,4+1.2*s,0.5*s,0)
+        waist=cf(0,0,0,5+1.5*s,0,0)
+        neck=cf(0,0,0,-3,0,0)
+        ls=cf(0,0,0,-58,0,-18); le=cf(0,0,0,-42,0,0)
+        rs=cf(0,0,0,-32,0,24); re=cf(0,0,0,-38,0,0)
+        if profile.twoHand then
+            ls=cf(0,0,0,-48,0,-24); rs=cf(0,0,0,-48,0,24)
+            le=cf(0,0,0,-32,0,0); re=cf(0,0,0,-32,0,0)
+        elseif profile.ranged then
+            rs=cf(0,0,0,-42,0,30); re=cf(0,0,0,-50,0,0)
         end
-        if slot=="PlantIdle" then
-            root=cf(0,-0.08,0,12,0,0)
-            ls=cf(0,0,0,-42,0,-18); rs=cf(0,0,0,-48,0,18)
+        lh=cf(0,0,0,18,0,0); rh=cf(0,0,0,18,0,0)
+    elseif slot=="Idle" or slot=="PlantIdle" then
+        root=cf(0,0.025* s,0,1.2*s,0.8*s,0)
+        waist=cf(0,0,0,2*s,1.5*s,1.2*s)
+        neck=cf(0,0,0,-1.5*s,0.8*s,0)
+        ls=cf(0,0,0, -5,0,-8-3*s)
+        rs=cf(0,0,0, -5,0,8+3*s)
+        le=cf(0,0,0,-12,0,0); re=cf(0,0,0,-12,0,0)
+        if profile.twoHand then
+            rs=cf(0,0,0,-20,0,18); ls=cf(0,0,0,-18,0,-18)
+        elseif profile.ranged then
+            rs=cf(0,0,0,-12,0,25); ls=cf(0,0,0,-8,0,-12)
         end
-    elseif slot=="Walk" or slot=="Run" or slot=="Sprint" then
-        local amp=slot=="Walk" and 24 or slot=="Run" and 38 or 48
-        local bounce=slot=="Walk" and 0.035 or 0.075
-        root=cf(0,bounce*math.abs(cycle),0,(slot=="Walk" and 3 or 7)*cycle,0,0)
-        waist=cf(0,0,0,3*cycle,2*cycle,2*cycle)
-        lh=cf(0,0,0,amp*cycle,0,0); rh=cf(0,0,0,amp*math.sin(PI2*t+math.pi),0,0)
-        lk=cf(0,0,0,math.max(0,slot=="Walk" and 25 or 40)*math.sin(PI2*t+math.pi),0,0)
-        rk=cf(0,0,0,math.max(0,slot=="Walk" and 25 or 40)*math.sin(PI2*t),0,0)
-        ls=cf(0,0,0,amp*math.sin(PI2*t+math.pi),0,-8)
-        rs=cf(0,0,0,amp*cycle,0,8)
-        if isBlade then
-            rs=cf(0,0,0,-18+10*cycle,0,22)
-            re=cf(0,0,0,-38,0,0)
-            ls=cf(0,0,0,-4+amp*0.25*math.sin(PI2*t+math.pi),0,-14)
-        elseif isDual then
-            ls=cf(0,0,0,-22+9*cycle,0,-24)
-            rs=cf(0,0,0,-22-9*cycle,0,24)
-            le=cf(0,0,0,-30,0,0); re=cf(0,0,0,-30,0,0)
-        elseif isHeavy then
-            root=cf(0,bounce*math.abs(cycle),0,10*cycle,0,0)
-            waist=cf(0,0,0,7*cycle,5*cycle,0)
-            ls=cf(0,0,0,-32+8*cycle,0,-30)
-            rs=cf(0,0,0,-38-8*cycle,0,32)
-            le=cf(0,0,0,-38,0,0); re=cf(0,0,0,-40,0,0)
-        elseif isPole then
-            ls=cf(0,0,0,-30+7*cycle,0,-24)
-            rs=cf(0,0,0,-42-7*cycle,0,26)
-            waist=waist*cf(0,0,0,0,10,0)
-        elseif isRanged then
-            ls=cf(0,0,0,-18+6*cycle,0,-25)
-            rs=cf(0,0,0,-26-6*cycle,0,30)
-        elseif name=="Shield" then
-            ls=cf(0,0,0,-58+4*cycle,0,-36)
-            rs=cf(0,0,0,-8+amp*0.2*cycle,0,12)
-            le=cf(0,0,0,-46,0,0)
-        elseif isMagic then
-            ls=cf(0,0,0,-35+8*cycle,0,-34)
-            rs=cf(0,0,0,-28-8*cycle,0,31)
-            waist=waist*cf(0,0,0,-3,8,0)
-        elseif name=="Whip" then
-            rs=cf(0,0,0,-20+14*cycle,0,38+8*cycle)
-            rw=cf(0,0,0,0,0,18*cycle)
+    elseif slot=="MountWalk" or slot=="MountRun" then
+        local a=PI2*t
+        local stride=slot=="MountRun" and 16 or 9
+        root=cf(0,0.025*math.abs(SIN(a)),-0.025,3*SIN(a),0,0)
+        waist=cf(0,0,0,5+2*SIN(a),0,0)
+        ls=cf(0,0,0,-58+2*SIN(a),0,-18); le=cf(0,0,0,-42,0,0)
+        rs=cf(0,0,0,-32+2*SIN(a),0,24); re=cf(0,0,0,-38,0,0)
+        if profile.twoHand then
+            ls=cf(0,0,0,-48,0,-24); rs=cf(0,0,0,-48,0,24)
+            le=cf(0,0,0,-32,0,0); re=cf(0,0,0,-32,0,0)
         end
+        lh=cf(0,0,0,stride*SIN(a),0,0); rh=cf(0,0,0,stride*SIN(a+math.pi),0,0)
+    elseif slot=="Walk" or slot=="ClimbUp" then
+        local a=PI2*t
+        root=cf(0,0.04*math.abs(SIN(a)),0,3*SIN(a),0,0)
+        waist=cf(0,0,0,2*SIN(a),0,2*SIN(a))
+        ls=cf(0,0,0,18*SIN(a+math.pi),0,-8)
+        rs=cf(0,0,0,18*SIN(a),0,8)
+        lh=cf(0,0,0,28*SIN(a),0,0); rh=cf(0,0,0,28*SIN(a+math.pi),0,0)
+        lk=cf(0,0,0,math.max(0,32*SIN(a)),0,0); rk=cf(0,0,0,math.max(0,32*SIN(a+math.pi)),0,0)
+        if slot=="ClimbUp" then
+            root=cf(0,0,0,12,0,0); ls=cf(0,0,0,-105,0,-18); rs=cf(0,0,0,-105,0,18)
+            lh=cf(0,0,0,35,0,0); rh=cf(0,0,0,35,0,0)
+        end
+    elseif slot=="Run" or slot=="Sprint" or slot=="ClimbFast" then
+        local a=PI2*t
+        local amp=slot=="Sprint" and 38 or 31
+        root=cf(0,0.08*math.abs(SIN(a)),0,8*SIN(a),0,0)
+        waist=cf(0,0,0,5*SIN(a),0,3*SIN(a))
+        ls=cf(0,0,0,amp*SIN(a+math.pi),0,-12)
+        rs=cf(0,0,0,amp*SIN(a),0,12)
+        lh=cf(0,0,0,42*SIN(a),0,0); rh=cf(0,0,0,42*SIN(a+math.pi),0,0)
+        lk=cf(0,0,0,math.max(0,48*SIN(a)),0,0); rk=cf(0,0,0,math.max(0,48*SIN(a+math.pi)),0,0)
+        if slot=="ClimbFast" then ls=cf(0,0,0,-120,0,-20); rs=cf(0,0,0,-120,0,20) end
     elseif slot=="Jump" or slot=="MountJump" then
-        root=cf(0,0.1*lift,0,-16*lift,0,0)
-        waist=cf(0,0,0,-5*lift,0,0)
-        ls=cf(0,0,0,-68*lift,0,-26); rs=cf(0,0,0,-68*lift,0,26)
-        lh=cf(0,0,0,28*lift,0,0); rh=cf(0,0,0,28*lift,0,0)
-        lk=cf(0,0,0,-38*lift,0,0); rk=cf(0,0,0,-38*lift,0,0)
-        if isHeavy then
-            ls=cf(0,0,0,-48*lift,0,-35); rs=cf(0,0,0,-52*lift,0,38)
-        end
+        root=cf(0,0.12*pulse,0,-12*pulse,0,0)
+        ls=cf(0,0,0,-65*pulse,0,-25); rs=cf(0,0,0,-65*pulse,0,25)
+        lh=cf(0,0,0,25*pulse,0,0); rh=cf(0,0,0,25*pulse,0,0)
+        lk=cf(0,0,0,-35*pulse,0,0); rk=cf(0,0,0,-35*pulse,0,0)
     elseif slot=="Fall" or slot=="MountFall" then
-        root=cf(0,0,0,22,0,0); waist=cf(0,0,0,-12,0,0)
-        ls=cf(0,0,0,-88,0,-42); rs=cf(0,0,0,-88,0,42)
-        lh=cf(0,0,0,24,0,0); rh=cf(0,0,0,24,0,0)
-        lk=cf(0,0,0,18,0,0); rk=cf(0,0,0,18,0,0)
-        if isHeavy then
-            rs=cf(0,0,0,-45,0,50); re=cf(0,0,0,-20,0,0)
-        end
+        root=cf(0,0,0,18,0,0); waist=cf(0,0,0,-8,0,0)
+        ls=cf(0,0,0,-78,0,-35); rs=cf(0,0,0,-78,0,35)
+        lh=cf(0,0,0,18,0,0); rh=cf(0,0,0,18,0,0)
     elseif slot=="Land" or slot=="RecoveryLand" then
-        root=cf(0,-0.16*lift,0,34*lift,0,0)
-        waist=cf(0,0,0,-16*lift,0,0)
-        ls=cf(0,0,0,-34*lift,0,-34); rs=cf(0,0,0,-34*lift,0,34)
-        lh=cf(0,0,0,-38*lift,0,0); rh=cf(0,0,0,-38*lift,0,0)
-        lk=cf(0,0,0,62*lift,0,0); rk=cf(0,0,0,62*lift,0,0)
-        if slot=="RecoveryLand" then
-            root=root*cf(0,0,-0.12*lift,8*lift,side*12*lift,0)
-            ls=ls*cf(0,0,0,-12,0,-20); rs=rs*cf(0,0,0,-12,0,20)
-        end
+        root=cf(0,-0.12*pulse,0,28*pulse,0,0)
+        waist=cf(0,0,0,-12*pulse,0,0)
+        ls=cf(0,0,0,-25*pulse,0,-28); rs=cf(0,0,0,-25*pulse,0,28)
+        lh=cf(0,0,0,-35*pulse,0,0); rh=cf(0,0,0,-35*pulse,0,0)
+        lk=cf(0,0,0,58*pulse,0,0); rk=cf(0,0,0,58*pulse,0,0)
     elseif slot=="Equip" or slot=="Unequip" then
-        local p=slot=="Equip" and lift or (1-lift)
-        root=cf(0,0,0,0,side*10*p,0)
-        waist=cf(0,0,0,-6*p,-side*14*p,0)
-        if isHeavy then
-            ls=cf(0,0,0,-42*p,0,-38*p); rs=cf(0,0,0,-68*p,0,42*p)
-            le=cf(0,0,0,-48*p,0,0); re=cf(0,0,0,-62*p,0,0)
-        elseif isRanged then
-            ls=cf(0,0,0,-38*p,0,-28*p); rs=cf(0,0,0,-96*p,0,34*p)
-            le=cf(0,0,0,-38*p,0,0); re=cf(0,0,0,-64*p,0,0)
-        elseif isPole then
-            ls=cf(0,0,0,-66*p,0,-24*p); rs=cf(0,0,0,-88*p,0,30*p)
-            le=cf(0,0,0,-36*p,0,0); re=cf(0,0,0,-44*p,0,0)
-        elseif isDual then
-            ls=cf(0,0,0,-92*p,0,-34*p); rs=cf(0,0,0,-92*p,0,34*p)
-            le=cf(0,0,0,-32*p,0,0); re=cf(0,0,0,-32*p,0,0)
-        elseif isMagic then
-            ls=cf(0,0,0,-52*p,0,-38*p); rs=cf(0,0,0,-58*p,0,42*p)
-        else
-            rs=cf(0,0,0,-108*p,0,34*p)
-            re=cf(0,0,0,-72*p,0,0)
-            rw=cf(0,0,0,0,0,18*p)
-        end
-    elseif slot=="ClimbIdle" or slot=="ClimbUp" or slot=="ClimbFast" or slot=="ClimbHeavy" or slot=="ClimbFail" then
-        local climbing=slot~="ClimbFail"
-        local movement=(slot=="ClimbFast" and 1.35) or (slot=="ClimbUp" and 1) or 0.3
-        root=cf(0,0,0,10,0,0)
-        waist=cf(0,0,0,-5,0,0)
-        ls=cf(0,0,0,-105+18*movement*cycle,0,-22)
-        rs=cf(0,0,0,-105-18*movement*cycle,0,22)
-        lh=cf(0,0,0,24*movement*cycle,0,0)
-        rh=cf(0,0,0,24*movement*math.sin(PI2*t+math.pi),0,0)
-        if isBlade then
-            rs=cf(0,0,0,-42,0,42)
-            re=cf(0,0,0,-20,0,0)
-            ls=cf(0,0,0,-112+18*movement*cycle,0,-20)
-        elseif isHeavy then
-            rs=cf(0,0,0,-34,0,48)
-            re=cf(0,0,0,-24,0,0)
-            ls=cf(0,0,0,-88+12*movement*cycle,0,-20)
-            root=cf(0,0,-0.06,16,0,0)
-        elseif isRanged or isPole then
-            ls=cf(0,0,0,-92+14*movement*cycle,0,-28)
-            rs=cf(0,0,0,-92-14*movement*cycle,0,28)
-        end
-        if slot=="ClimbFail" then
-            root=cf(0,-0.08,0,48,0,0)
-            ls=cf(0,0,0,32,0,-72); rs=cf(0,0,0,38,0,78)
-            lh=cf(0,0,0,36,0,0); rh=cf(0,0,0,36,0,0)
-        end
-    elseif slot=="MountIdle" or slot=="MountWalk" or slot=="MountRun" then
-        local gait=slot=="MountIdle" and 0 or slot=="MountWalk" and 8 or 16
-        root=cf(0,0.02*math.abs(cycle),-0.035,4+gait*0.15*cycle,0.5*cycle,0)
-        waist=cf(0,0,0,5+2*cycle,0,0)
-        ls=cf(0,0,0,-58+gait*0.12*cycle,0,-18)
-        rs=cf(0,0,0,-34-gait*0.1*cycle,0,24)
-        le=cf(0,0,0,-42,0,0); re=cf(0,0,0,-38,0,0)
-        lh=cf(0,0,0,gait*cycle,0,0); rh=cf(0,0,0,gait*math.sin(PI2*t+math.pi),0,0)
-        if isBlade or isDual then
-            rs=cf(0,0,0,-42,0,28); re=cf(0,0,0,-38,0,0)
-            ls=cf(0,0,0,-58,0,-18)
-        elseif isHeavy then
-            ls=cf(0,0,0,-48,0,-22); rs=cf(0,0,0,-48,0,22)
-            le=cf(0,0,0,-34,0,0); re=cf(0,0,0,-34,0,0)
-        elseif isRanged then
-            ls=cf(0,0,0,-50,0,-24); rs=cf(0,0,0,-40,0,30)
-        end
+        local sign=slot=="Equip" and 1 or -1
+        root=cf(0,0,0,0,sign*8*pulse,0)
+        rs=cf(0,0,0,-75*pulse,0,sign*28*pulse)
+        re=cf(0,0,0,-70*pulse,0,0)
+        rw=cf(0,0,0,0,0,sign*18*pulse)
+        if profile.twoHand then ls=cf(0,0,0,-45*pulse,0,-25*pulse) end
+    elseif slot=="ClimbIdle" or slot=="ClimbHeavy" or slot=="ClimbFail" then
+        root=cf(0,0,0,8,0,0)
+        ls=cf(0,0,0,-100,0,-20); rs=cf(0,0,0,-100,0,20)
+        lh=cf(0,0,0,28,0,0); rh=cf(0,0,0,28,0,0)
+        if slot=="ClimbHeavy" or w>1.3 then rs=cf(0,0,0,-48,0,45); rw=cf(0,0,0,0,0,30) end
+        if slot=="ClimbFail" then root=cf(0,0,0,38,0,0); ls=cf(0,0,0,35,0,-65); rs=cf(0,0,0,35,0,65) end
+    elseif slot=="MountWalk" or slot=="MountRun" then
+        rs=cf(0,0,0,-30,0,25); ls=cf(0,0,0,-30,0,-25)
     elseif slot=="Block" or slot=="Parry" then
-        local p=slot=="Block" and 1 or lift
-        root=cf(0,0,-0.05*p,4*p,-side*8*p,0)
-        waist=cf(0,0,0,-10*p,-side*12*p,0)
-        if name=="Shield" then
-            ls=cf(0,0,0,-100*p,0,-48*p); le=cf(0,0,0,-48*p,0,0)
-            rs=cf(0,0,0,-34*p,0,28*p)
-        elseif isHeavy then
-            ls=cf(0,0,0,-70*p,0,-35*p); rs=cf(0,0,0,-76*p,0,42*p)
-            le=cf(0,0,0,-38*p,0,0); re=cf(0,0,0,-42*p,0,0)
-        else
-            ls=cf(0,0,0,-84*p,0,-38*p); rs=cf(0,0,0,-74*p,0,42*p)
-            le=cf(0,0,0,-40*p,0,0); re=cf(0,0,0,-42*p,0,0)
-        end
+        local k=slot=="Parry" and pulse or 1
+        root=cf(0,0,0,0,-10*k,0); waist=cf(0,0,0,-8*k,0,0)
+        ls=cf(0,0,0,-85*k,0,-35*k); rs=cf(0,0,0,-70*k,0,45*k)
+        le=cf(0,0,0,-40*k,0,0); re=cf(0,0,0,-45*k,0,0)
     elseif slot=="Dodge" or slot=="WallKick" or slot=="FlashStep1" or slot=="FlashStep2" or slot=="FlashStep3" then
-        local direction=slot=="FlashStep2" and -1 or 1
-        local strength=slot=="Dodge" and 1 or slot=="WallKick" and 1.25 or 1.5
-        root=cf(0,0.08*lift,-0.28*lift*strength,-16*lift,direction*24*lift,direction*18*lift)
-        waist=cf(0,0,0,12*lift,direction*30*lift,0)
-        ls=cf(0,0,0,-52*lift,0,-42); rs=cf(0,0,0,-52*lift,0,42)
-        lh=cf(0,0,0,34*lift,0,0); rh=cf(0,0,0,-28*lift,0,0)
-        if slot=="FlashStep3" then
-            root=cf(0,-0.08*lift,-0.1*lift,26*lift,0,0)
-            ls=cf(0,0,0,-28*lift,0,-58); rs=cf(0,0,0,-28*lift,0,58)
-        end
+        local dir=slot=="FlashStep2" and -1 or 1
+        root=cf(0,0.06*pulse,-0.2*pulse, -12*pulse,dir*18*pulse,dir*18*pulse)
+        waist=cf(0,0,0,8*pulse,dir*22*pulse,0)
+        ls=cf(0,0,0,-45*pulse,0,-35); rs=cf(0,0,0,-45*pulse,0,35)
+        lh=cf(0,0,0,30*pulse,0,0); rh=cf(0,0,0,30*pulse,0,0)
     elseif slot=="Aim" or slot=="Shoot" then
-        if isRanged then
-            ls=cf(0,0,0,-88,0,-34); rs=cf(0,0,0,-92,0,38)
-            le=cf(0,0,0,-56,0,0); re=cf(0,0,0,-38,0,0)
-            waist=cf(0,0,0,-3,side*8,0)
-        elseif isMagic then
-            ls=cf(0,0,0,-58,0,-42); rs=cf(0,0,0,-82,0,48)
-            le=cf(0,0,0,-28,0,0); re=cf(0,0,0,-34,0,0)
-        else
-            rs=cf(0,0,0,-70,0,34); re=cf(0,0,0,-38,0,0)
-            ls=cf(0,0,0,-30,0,-24)
-        end
-        if slot=="Shoot" then
-            root=cf(0,0,-0.08*lift,-8*lift,0,0)
-            rs=rs*cf(0,0,0,-18*lift,0,0)
-            rw=cf(0,0,0,0,0,8*lift)
-        end
+        ls=cf(0,0,0,-78,0,-28); rs=cf(0,0,0,-82,0,32)
+        le=cf(0,0,0,-55,0,0); re=cf(0,0,0,-35,0,0)
+        if slot=="Shoot" then rs=cf(0,0,0,-95*pulse,0,35); re=cf(0,0,0,-65*pulse,0,0) end
     elseif slot=="Cast" or slot=="Skill1" or slot=="Skill2" or slot=="Skill3" then
-        local skill=slot=="Skill1" and 1 or slot=="Skill2" and 2 or slot=="Skill3" and 3 or 0
-        local spread=skill==1 and 1 or skill==2 and -1 or skill==3 and 1.4 or 1
-        root=cf(0,0.025*lift,-0.04*lift,-12*lift,side*18*lift*spread,0)
-        waist=cf(0,0,0,-18*lift,side*24*lift*spread,0)
-        if isMagic or name=="Staff" then
-            ls=cf(0,0,0,-98*lift,0,-48*lift); rs=cf(0,0,0,-105*lift,0,52*lift)
-            le=cf(0,0,0,-42*lift,0,0); re=cf(0,0,0,-46*lift,0,0)
-        elseif isRanged then
-            ls=cf(0,0,0,-72*lift,0,-34); rs=cf(0,0,0,-84*lift,0,38)
-        else
-            ls=cf(0,0,0,-64*lift,0,-38*spread); rs=cf(0,0,0,-88*lift,0,42*spread)
-        end
+        local n=slot=="Skill1" and 1 or (slot=="Skill2" and 2 or (slot=="Skill3" and 3 or 0))
+        root=cf(0,0,0,-8*pulse,12*n*pulse,0)
+        waist=cf(0,0,0,-12*pulse,18*n*pulse,0)
+        ls=cf(0,0,0,-85*pulse,0,-38*pulse); rs=cf(0,0,0,-95*pulse,0,38*pulse)
+        le=cf(0,0,0,-45*pulse,0,0); re=cf(0,0,0,-45*pulse,0,0)
     elseif slot=="Light1" or slot=="Light2" or slot=="Light3" or slot=="Light4" or slot=="Heavy" then
-        local combo=slot=="Light1" and 1 or slot=="Light2" and 2 or slot=="Light3" and 3 or slot=="Light4" and 4 or 5
-        local direction=(combo==2 or combo==4) and -1 or 1
-        local power=slot=="Heavy" and 1.55 or 1
-        local wind=clamp(t/0.25,0,1)
-        local hit=math.max(0,math.sin(math.pi*clamp((t-0.24)/0.48,0,1)))
-        local returnPose=clamp((t-0.72)/0.28,0,1)
-        if isRanged then
-            ls=cf(0,0,0,-82-8*hit,0,-34)
-            rs=cf(0,0,0,-96+18*hit,0,40)
-            re=cf(0,0,0,-62-20*hit,0,0)
-            root=cf(0,0,-0.04*hit,-4*hit,0,0)
-        elseif isPole then
-            root=cf(0,0,-0.16*hit,-8*hit,0,0)
-            waist=cf(0,0,0,-8*hit,direction*12*hit,0)
-            ls=cf(0,0,0,-62-22*hit,0,-26)
-            rs=cf(0,0,0,-72-34*hit,0,32)
-            le=cf(0,0,0,-34,0,0); re=cf(0,0,0,-26-24*hit,0,0)
-        elseif isHeavy then
-            root=cf(0,-0.08*hit,-0.18*hit,24*hit*power,direction*14*hit,0)
-            waist=cf(0,0,0,22*hit*power,direction*34*hit,0)
-            ls=cf(0,0,0,-82-34*hit*power,0,-48)
-            rs=cf(0,0,0,-88-52*hit*power,0,54)
-            le=cf(0,0,0,-48,0,0); re=cf(0,0,0,-62-18*hit,0,0)
-        elseif name=="Whip" then
-            root=cf(0,0,-0.06*hit,-10*hit,direction*24*hit,direction*16*hit)
-            waist=cf(0,0,0,-12*hit,direction*52*hit,direction*18*hit)
-            rs=cf(0,0,0,-28-94*hit,0,direction*86*hit)
-            re=cf(0,0,0,-22-48*hit,0,0)
-            rw=cf(0,0,0,0,0,direction*42*hit)
-            ls=cf(0,0,0,-24-26*hit,0,-direction*24)
-        elseif name=="Shield" then
-            root=cf(0,0,-0.18*hit,18*hit,0,0)
-            ls=cf(0,0,0,-98-24*hit,0,-48)
-            rs=cf(0,0,0,-34-58*hit,0,34)
-            le=cf(0,0,0,-48,0,0)
-        elseif isMagic then
-            root=cf(0,0,0,-12*hit,side*18*hit,0)
-            waist=cf(0,0,0,-18*hit,side*26*hit,0)
-            ls=cf(0,0,0,-92-16*hit,0,-52)
-            rs=cf(0,0,0,-104-22*hit,0,56)
-            le=cf(0,0,0,-42,0,0); re=cf(0,0,0,-44,0,0)
-        elseif isDual then
-            root=cf(0,0,-0.08*hit,-12*hit,direction*18*hit,0)
-            waist=cf(0,0,0,-8*hit,direction*32*hit,0)
-            ls=cf(0,0,0,-30-82*hit,0,-direction*58)
-            rs=cf(0,0,0,-30-92*hit,0,direction*62)
-            le=cf(0,0,0,-38-28*hit,0,0); re=cf(0,0,0,-38-32*hit,0,0)
-        elseif isBlade then
-            root=cf(0,0,-0.1*hit,-12*hit,direction*22*hit,direction*10*hit)
-            waist=cf(0,0,0,-8*hit,direction*(34+combo*3)*hit,direction*12*hit)
-            rs=cf(0,0,0,-34-76*hit,0,direction*(58+combo*3)*hit)
-            re=cf(0,0,0,-28-42*hit,0,0)
-            rw=cf(0,0,0,0,0,direction*24*hit)
-            ls=cf(0,0,0,-22-24*hit,0,-direction*28)
-        else
-            root=cf(0,0,-0.1*hit,-14*hit,direction*18*hit,0)
-            waist=cf(0,0,0,-8*hit,direction*30*hit,0)
-            rs=cf(0,0,0,-28-86*hit,0,direction*54*hit)
-            re=cf(0,0,0,-24-48*hit,0,0)
-            ls=cf(0,0,0,-24-28*hit,0,-direction*28)
-        end
-        if slot=="Heavy" then
-            root=root*cf(0,-0.08*hit,0,12*hit,0,0)
-            waist=waist*cf(0,0,0,12*hit,0,0)
-        end
+        local n=slot=="Light1" and 1 or slot=="Light2" and 2 or slot=="Light3" and 3 or slot=="Light4" and 4 or 5
+        local wind=clamp(t*3,0,1)
+        local strike=math.max(0,SIN(math.pi*clamp((t-0.25)*2,0,1)))
+        local recover=clamp((t-0.65)*3,0,1)
+        local side=(n%2==0) and -1 or 1
+        local power=slot=="Heavy" and 1.65 or 1
+        root=cf(0,0,-0.08*strike*power, -8*wind+18*strike*power,side*25*strike,side*12*strike)
+        waist=cf(0,0,0,-5*wind+12*strike*power,side*40*strike,side*18*strike)
+        rs=cf(0,0,0,-35*wind-65*strike*power,0,side*65*strike)
+        re=cf(0,0,0,-25*wind-35*strike,0,0)
+        rw=cf(0,0,0,0,0,side*18*strike)
+        ls=cf(0,0,0,-20*wind,0,-side*25*strike)
+        if profile.twoHand then ls=cf(0,0,0,-40*wind-30*strike,0,-side*35*strike) end
+        lh=cf(0,0,0,-8*strike,0,0); rh=cf(0,0,0,8*strike,0,0)
     elseif slot=="PlantDig" or slot=="PlantWater" or slot=="PlantHarvest" then
-        root=cf(0,-0.12*lift,0,28*lift,0,0)
-        waist=cf(0,0,0,-10*lift,0,0)
-        if slot=="PlantDig" then
-            rs=cf(0,0,0,-82*lift,0,22); re=cf(0,0,0,-58*lift,0,0)
-            ls=cf(0,0,0,-52*lift,0,-20)
-        elseif slot=="PlantWater" then
-            rs=cf(0,0,0,-62*lift,0,32); ls=cf(0,0,0,-68*lift,0,-30)
-            re=cf(0,0,0,-32*lift,0,0); le=cf(0,0,0,-32*lift,0,0)
-        else
-            rs=cf(0,0,0,-92*lift,0,34); re=cf(0,0,0,-42*lift,0,0)
-            ls=cf(0,0,0,-38*lift,0,-24)
-        end
-        lh=cf(0,0,0,18*lift,0,0); rh=cf(0,0,0,18*lift,0,0)
-        lk=cf(0,0,0,32*lift,0,0); rk=cf(0,0,0,32*lift,0,0)
+        root=cf(0,-0.1*pulse,0,25*pulse,0,0)
+        ls=cf(0,0,0,-65*pulse,0,-22); rs=cf(0,0,0,-75*pulse,0,22)
+        le=cf(0,0,0,-40*pulse,0,0); re=cf(0,0,0,-40*pulse,0,0)
     elseif slot=="WallCatch" then
-        root=cf(0,0,-0.12*lift,-24*lift,0,0)
-        ls=cf(0,0,0,-132*lift,0,-34); rs=cf(0,0,0,-132*lift,0,34)
-        le=cf(0,0,0,-24*lift,0,0); re=cf(0,0,0,-24*lift,0,0)
-        lh=cf(0,0,0,24*lift,0,0); rh=cf(0,0,0,24*lift,0,0)
+        root=cf(0,0,0,-20*pulse,0,0); ls=cf(0,0,0,-125*pulse,0,-28); rs=cf(0,0,0,-125*pulse,0,28)
     end
 
-    if profile.guard>0 and (slot=="Idle" or slot=="Walk" or slot=="Run") then
-        ls=ls*cf(0,0,0,-10,0,-12)
+    local style=profile.style
+    local familyPulse=math.max(0,SIN(math.pi*t))
+    if slot=="Idle" or slot=="Walk" or slot=="Run" or slot=="Sprint" then
+        local stance=style-4
+        waist=waist*cf(0,0,0,stance*1.4,stance*1.8,stance)
+        if profile.name=="Fists" or profile.name=="Claws" then
+            ls=cf(0,0,0,-12,0,-16); rs=cf(0,0,0,-24,0,18)
+            le=cf(0,0,0,-34,0,0); re=cf(0,0,0,-42,0,0)
+        elseif profile.name=="Sword" or profile.name=="Katana" or profile.name=="Dagger" or profile.name=="Light" then
+            rs=cf(0,0,0,-18,0,22); re=cf(0,0,0,-38,0,0)
+            ls=cf(0,0,0,-6,0,-14)
+        elseif profile.name=="Dual" then
+            ls=cf(0,0,0,-22,0,-24); rs=cf(0,0,0,-22,0,24)
+            le=cf(0,0,0,-32,0,0); re=cf(0,0,0,-32,0,0)
+        elseif profile.name=="Bow" or profile.name=="Crossbow" then
+            ls=cf(0,0,0,-16,0,-22); rs=cf(0,0,0,-22,0,28)
+        elseif profile.name=="Spear" or profile.name=="Lance" or profile.name=="Staff" then
+            ls=cf(0,0,0,-28,0,-22); rs=cf(0,0,0,-36,0,24)
+            waist=waist*cf(0,0,0,0,9,0)
+        elseif profile.name=="Shield" then
+            ls=cf(0,0,0,-54,0,-36); le=cf(0,0,0,-46,0,0)
+        elseif profile.name=="Grimoire" then
+            ls=cf(0,0,0,-34,0,-30); rs=cf(0,0,0,-42,0,32)
+        elseif profile.twoHand then
+            ls=cf(0,0,0,-28,0,-26); rs=cf(0,0,0,-34,0,28)
+            le=cf(0,0,0,-34,0,0); re=cf(0,0,0,-34,0,0)
+        end
     end
+    if slot=="Light1" or slot=="Light2" or slot=="Light3" or slot=="Light4" or slot=="Heavy" then
+        local strike=math.max(0,SIN(math.pi*clamp((t-0.18)*1.55,0,1)))
+        local side=(slot=="Light2" or slot=="Light4") and -1 or 1
+        if profile.name=="Bow" or profile.name=="Crossbow" then
+            ls=cf(0,0,0,-78-18*familyPulse,0,-28)
+            rs=cf(0,0,0,-88+18*familyPulse,0,32)
+            re=cf(0,0,0,-42-24*strike,0,0)
+        elseif profile.name=="Spear" or profile.name=="Lance" then
+            root=cf(0,0,-0.16*strike,-5*strike,0,0)
+            waist=cf(0,0,0,-8*strike,0,0)
+            ls=cf(0,0,0,-48-30*strike,0,-18)
+            rs=cf(0,0,0,-55-48*strike,0,18)
+            le=cf(0,0,0,-35,0,0); re=cf(0,0,0,-22-24*strike,0,0)
+        elseif profile.name=="Axe" or profile.name=="Hammer" or profile.name=="Greatsword" or profile.name=="Heavy" or profile.name=="Mace" or profile.name=="Scythe" or profile.name=="Pickaxe" then
+            root=cf(0,0,-0.12*strike,22*strike,0,0)
+            waist=cf(0,0,0,18*strike,side*14*strike,0)
+            ls=cf(0,0,0,-75-35*strike,0,-42)
+            rs=cf(0,0,0,-80-55*strike,0,48)
+            le=cf(0,0,0,-42,0,0); re=cf(0,0,0,-58-20*strike,0,0)
+        elseif profile.name=="Whip" then
+            root=cf(0,0,-0.06*strike,-12*strike,side*30*strike,side*20*strike)
+            waist=cf(0,0,0,-8*strike,side*48*strike,side*14*strike)
+            rs=cf(0,0,0,-30-85*strike,0,side*82*strike)
+            re=cf(0,0,0,-18-52*strike,0,0)
+        elseif profile.name=="Shield" then
+            root=cf(0,0,-0.18*strike,16*strike,0,0)
+            ls=cf(0,0,0,-92-25*strike,0,-42)
+            rs=cf(0,0,0,-35-55*strike,0,35)
+            le=cf(0,0,0,-48,0,0)
+        elseif profile.name=="Staff" or profile.name=="Grimoire" then
+            root=cf(0,0,0,-8*strike,style*5*strike,0)
+            waist=cf(0,0,0,-12*strike,style*8*strike,0)
+            ls=cf(0,0,0,-82-22*strike,0,-38)
+            rs=cf(0,0,0,-88-28*strike,0,38)
+        elseif profile.name=="Fists" or profile.name=="Claws" then
+            root=cf(0,0,-0.12*strike,-10*strike,side*18*strike,0)
+            rs=cf(0,0,0,-22-92*strike,0,side*24)
+            re=cf(0,0,0,-20-55*strike,0,0)
+            ls=cf(0,0,0,-18-35*strike,0,-side*18)
+        else
+            root=cf(0,0,-0.1*strike,-10*strike,side*(18+style*2)*strike,side*10*strike)
+            waist=cf(0,0,0,-4*strike,side*(32+style*2)*strike,side*12*strike)
+            rs=cf(0,0,0,-35-70*strike,0,side*(52+style*2)*strike)
+            re=cf(0,0,0,-25-42*strike,0,0)
+            ls=cf(0,0,0,-22-18*strike,0,-side*24)
+        end
+    end
+    if slot=="Equip" then
+        root=cf(0,0,0,0,10*familyPulse,0)
+        waist=cf(0,0,0,0,-12*familyPulse,0)
+        if profile.twoHand then
+            ls=cf(0,0,0,-72*familyPulse,0,-32*familyPulse)
+            rs=cf(0,0,0,-88*familyPulse,0,38*familyPulse)
+            le=cf(0,0,0,-48*familyPulse,0,0)
+            re=cf(0,0,0,-62*familyPulse,0,0)
+        elseif profile.ranged then
+            ls=cf(0,0,0,-28*familyPulse,0,-24*familyPulse)
+            rs=cf(0,0,0,-96*familyPulse,0,34*familyPulse)
+            re=cf(0,0,0,-72*familyPulse,0,0)
+        else
+            rs=cf(0,0,0,-105*familyPulse,0,28*familyPulse)
+            re=cf(0,0,0,-78*familyPulse,0,0)
+            rw=cf(0,0,0,0,0,20*familyPulse)
+        end
+    elseif slot=="Unequip" then
+        root=cf(0,0,0,0,-8*familyPulse,0)
+        rs=cf(0,0,0,-90*(1-familyPulse),0,24*(1-familyPulse))
+        re=cf(0,0,0,-62*(1-familyPulse),0,0)
+    end
+    if profile.asym~=0 then
+        rs=rs*cf(0,0,0,0,0,profile.asym*10)
+        rw=rw*cf(0,0,0,0,0,profile.asym*14)
+    end
+    if profile.guard>0 and (slot=="Idle" or slot=="Walk" or slot=="Run") then
+        ls=ls*cf(0,0,0,-8,0,-12)
+    end
+    if profile.twoHand and (slot=="Idle" or slot=="Walk" or slot=="Run" or slot=="Sprint") then
+        ls=cf(0,0,0,-24,0,-22); rs=cf(0,0,0,-28,0,22)
+        le=cf(0,0,0,-28,0,0); re=cf(0,0,0,-28,0,0)
+    end
+
     return {
-        Root=root,Waist=waist,Neck=neck,
-        LeftShoulder=ls,RightShoulder=rs,
-        LeftElbow=le,RightElbow=re,LeftWrist=lw,RightWrist=rw,
-        LeftHip=lh,RightHip=rh,LeftKnee=lk,RightKnee=rk,
-        LeftAnkle=la,RightAnkle=ra,
+        Root=root, Waist=waist, Neck=neck,
+        LeftShoulder=ls, RightShoulder=rs,
+        LeftElbow=le, RightElbow=re, LeftWrist=lw, RightWrist=rw,
+        LeftHip=lh, RightHip=rh, LeftKnee=lk, RightKnee=rk,
+        LeftAnkle=la, RightAnkle=ra,
     }
 end
 
@@ -497,14 +404,14 @@ local function generateSet(setName)
             local t=frame/(SAMPLE_COUNT-1)
             local keyframe=buildKeyframe(slot,t*duration,profile,t)
             keyframe.Parent=seq
-            frame = frame + KEY_STEP
+            frame+=KEY_STEP
         end
         if (SAMPLE_COUNT-1)%KEY_STEP~=0 then
             local keyframe=buildKeyframe(slot,duration,profile,1)
             keyframe.Parent=seq
         end
         seq.Parent=setFolder
-        made = made + 1
+        made+=1
     end
     local actual=#setFolder:GetChildren()
     assert(actual==#SLOTS,"Falha em "..setName..": "..actual.." de "..#SLOTS)
@@ -524,11 +431,9 @@ end
 local total=0
 for _,setName in ipairs(SETS) do
     local f=rootFolder:FindFirstChild(setName)
-    if f then total = total + #f:GetChildren() end
+    if f then total+=#f:GetChildren() end
 end
 assert(total==#SETS*#SLOTS,"Pacote incompleto: "..total.." animações")
 print("ECLIPSE FINALIZADO: "..total.." animações")
 print("Local: "..rootFolder:GetFullName())
 print("Duração e coreografia ajustadas por tipo de movimento e família.")
-
-]=])()
