@@ -88,15 +88,17 @@ end
 local function makeMinion(p:Player,index:number):Model?
  local char=p.Character;local root=char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
  if not root then return nil end
- local m=Instance.new("Model");m.Name="Servo Espectral";m:SetAttribute("EclipseSummon",true);m:SetAttribute("SummonerUserId",p.UserId)
+ local shadowId=tostring(p:GetAttribute("EclipseEquippedShadow") or "AshWolf")
+ local shadowStats=({AshWolf={Health=180,PvE=22,PvP=100,Color=Color3.fromRGB(67,55,75)},HollowStalker={Health=230,PvE=30,PvP=150,Color=Color3.fromRGB(55,73,105)},RuinKnight={Health=320,PvE=42,PvP=220,Color=Color3.fromRGB(92,78,67)},AshenWarden={Health=420,PvE=58,PvP=500,Color=Color3.fromRGB(133,92,63)},DeathKnight={Health=460,PvE=62,PvP=500,Color=Color3.fromRGB(65,59,76)},Krampus={Health=430,PvE=60,PvP=480,Color=Color3.fromRGB(125,48,54)},Santa={Health=480,PvE=65,PvP=500,Color=Color3.fromRGB(164,49,58)}})[shadowId] or {Health=180,PvE=22,PvP=100,Color=Color3.fromRGB(67,55,75)}
+ local m=Instance.new("Model");m.Name="Súdito • "..shadowId;m:SetAttribute("EclipseSummon",true);m:SetAttribute("SummonerUserId",p.UserId);m:SetAttribute("SummonPvPDamage",shadowStats.PvP)
  local function body(name:string,size:Vector3,pos:Vector3,color:Color3)
   local part=Instance.new("Part");part.Name=name;part.Size=size;part.Position=pos;part.Color=color;part.Material=Enum.Material.Slate;part.CanCollide=false;part.Parent=m
   return part
  end
  local pos=root.Position+root.CFrame.RightVector*(index==1 and -4 or 4)+Vector3.new(0,1,0)
  local hrp=body("HumanoidRootPart",Vector3.new(2,2,1),pos,Color3.fromRGB(35,28,48));hrp.Transparency=1
- local torso=body("Torso",Vector3.new(2,2,1),pos,Color3.fromRGB(57,43,77))
- local head=body("Head",Vector3.new(1.2,1.2,1.2),pos+Vector3.new(0,1.6,0),Color3.fromRGB(145,105,190));head.Shape=Enum.PartType.Ball
+ local torso=body("Torso",Vector3.new(2,2,1),pos,shadowStats.Color)
+ local head=body("Head",Vector3.new(1.2,1.2,1.2),pos+Vector3.new(0,1.6,0),shadowStats.Color:Lerp(Color3.new(1,1,1),0.35));head.Shape=Enum.PartType.Ball
  local armL=body("Left Arm",Vector3.new(0.65,1.8,0.65),pos+Vector3.new(-1.3,0,0),Color3.fromRGB(65,48,86))
  local armR=body("Right Arm",Vector3.new(0.65,1.8,0.65),pos+Vector3.new(1.3,0,0),Color3.fromRGB(65,48,86))
  local legL=body("Left Leg",Vector3.new(0.75,1.5,0.75),pos+Vector3.new(-0.5,-1.6,0),Color3.fromRGB(40,34,54))
@@ -107,7 +109,7 @@ local function makeMinion(p:Player,index:number):Model?
  joint(hrp,torso,CFrame.new(),CFrame.new());joint(torso,head,CFrame.new(0,1.5,0),CFrame.new())
  joint(torso,armL,CFrame.new(-1.2,0.3,0),CFrame.new(0,0.2,0));joint(torso,armR,CFrame.new(1.2,0.3,0),CFrame.new(0,0.2,0))
  joint(torso,legL,CFrame.new(-0.5,-1.2,0),CFrame.new(0,0.4,0));joint(torso,legR,CFrame.new(0.5,-1.2,0),CFrame.new(0,0.4,0))
- local hum=Instance.new("Humanoid");hum.MaxHealth=180;hum.Health=180;hum.WalkSpeed=19;hum.DisplayName="Servo Espectral";hum.Parent=m
+ local hum=Instance.new("Humanoid");hum.MaxHealth=shadowStats.Health;hum.Health=shadowStats.Health;hum.WalkSpeed=19;hum.DisplayName="Súdito";hum.Parent=m
  m.PrimaryPart=hrp;m.Parent=workspace
  pcall(function() hrp:SetNetworkOwner(nil) end)
  CollectionService:AddTag(m,"EclipseSummon")
@@ -130,7 +132,7 @@ local function makeMinion(p:Player,index:number):Model?
    end
    if target then
     local tr=target:FindFirstChild("HumanoidRootPart") :: BasePart?
-    if tr then hum:MoveTo(tr.Position);if best<5 and os.clock()-last>1.4 then last=os.clock();hit(p,target,22,"Shadow") end end
+    if tr then hum:MoveTo(tr.Position);if best<5 and os.clock()-last>1.8 then last=os.clock();hit(p,target,shadowStats.PvE,"Shadow") end end
    else hum:MoveTo(ownerRoot.Position+ownerRoot.CFrame.RightVector*(index==1 and -3 or 3)-ownerRoot.CFrame.LookVector*3) end
   end
  end)
