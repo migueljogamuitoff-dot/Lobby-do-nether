@@ -318,6 +318,8 @@ local function spawnBoss(parent:Instance,definition:any,position:Vector3)
     model:SetAttribute("AttackDelay",definition.Id=="Santa" and 1.2 or 1.5)
     model:SetAttribute("EclipseBossLevel",definition.Id=="Santa" and 1600 or 850)
     model:SetAttribute("EclipseBossMaterial",definition.Material)
+    model:SetAttribute("EclipseBossMaterialMin",definition.MaterialMin)
+    model:SetAttribute("EclipseBossMaterialMax",definition.MaterialMax)
     model:SetAttribute("EclipseChristmasBoss",true)
     model:SetAttribute("EclipseChristmasBossId",definition.Id)
     for _,part in ipairs(model:GetDescendants()) do
