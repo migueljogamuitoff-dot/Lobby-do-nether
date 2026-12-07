@@ -53,6 +53,27 @@ button(scroll,"DAR TODOS OS ITENS E MONTARIAS",function() action:FireServer("Gra
 heading("TAGS • ATRIBUIÇÃO MANUAL")
 local tagName=input(scroll,"Tag: Criador de Conteúdo / Ajudante / Moderador / VIP / Lenda / Apoiador / Caçador de Chefes / Nenhuma")
 button(scroll,"APLICAR TAG",function() action:FireServer("SetTag",{Target=target.Text,Tag=tagName.Text}) end)
+heading("CAVALEIRO SEM CABEÇA • INVOCAÇÃO MANUAL")
+local spawnLocations={
+    {label="Na minha frente",id="Front"},
+    {label="Lugar aleatório do mapa",id="Random"},
+    {label="Cidadela das Brasas • Emberfall",id="Emberfall"},
+    {label="Aurora Dourada • Luminara",id="Luminara"},
+    {label="Fortaleza Sombria • Noxvale",id="Noxvale"},
+    {label="Bosque-Coroa • Sylvaris",id="Sylvaris"},
+    {label="Vila Cinzafria",id="Greywatch"},
+    {label="Aldeia do Carvalho",id="Oakgrove"},
+    {label="Vila do Lago",id="Lakefall"},
+    {label="Porto das Cinzas",id="Ashport"},
+}
+local selectedSpawn=2
+local chooseSpawn=button(scroll,"LOCAL: "..spawnLocations[selectedSpawn].label.."  ◀▶",function()
+    selectedSpawn=selectedSpawn%#spawnLocations+1
+    chooseSpawn.Text="LOCAL: "..spawnLocations[selectedSpawn].label.."  ◀▶"
+end,44)
+button(scroll,"INVOCAR CAVALEIRO SEM CABEÇA",function()
+    action:FireServer("SpawnHeadlessRider",{Location=spawnLocations[selectedSpawn].id})
+end,48)
 heading("EVENTOS DO MUNDO")
 local eventDuration=input(scroll,"Duração em segundos","900")
 local list={
