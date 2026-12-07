@@ -6,7 +6,7 @@ O repositório reaproveita o antigo projeto `Lobby-do-nether`. O conteúdo do lo
 
 ## Visão geral
 
-- Mundo aberto com Vale das Cinzas, quatro capitais de reinos, vilas, ruínas, florestas, rios, igrejas, mercados, castelos e plantações.
+- Mundo aberto com Vale das Cinzas, cinco capitais de reinos, vilas, ruínas, florestas, rios, igrejas, mercados, castelos e plantações.
 - Progressão até o **nível 2.500**, atributos, inventário, economia, armas, armaduras e árvores de habilidades.
 - Sete estilos raros de combate exclusivos: dois Arcanjos e cinco Demônios, com armas, posturas, combos e três habilidades próprias por estilo.
 - Rerrol de raça, clã, família, religião e montaria, com probabilidades controladas pelo servidor.
