@@ -139,6 +139,8 @@ local function register(model:Instance)
         local killer=typeof(killerId)=="number" and Players:GetPlayerByUserId(killerId)
         if killer and service then
             service.AddXP(killer,profile.XP)
+            local kingdomAPI=_G.EclipseKingdomAPI
+            if kingdomAPI and kingdomAPI.AddWarScore then kingdomAPI.AddWarScore(killer,1) end
             local adventure=_G.EclipseAdventureService
             if adventure then adventure.AdvanceQuest(killer,"Kill",model:GetAttribute("MonsterId") or "AshWolf",1) end
             for _,dropId in ipairs(profile.DropTable or {}) do
