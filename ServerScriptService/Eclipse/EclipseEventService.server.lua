@@ -46,6 +46,7 @@ local bloodSwordRollPassed=false
 local bloodSwordSpawned=false
 local meteorBabyRollPassed=false
 local meteorBabySpawned=false
+local activeHeadlessRider:Model?=nil
 
 local eventNames={
     NightOfDead="A Noite dos Mortos",
@@ -74,6 +75,47 @@ local function worldPositionNearPlayer(radius:number)
     local distance=rng:NextNumber(radius*0.55,radius)
     return root.Position+Vector3.new(math.cos(angle)*distance,0,math.sin(angle)*distance)
 end
+local function terrainPosition(x:number,z:number)
+    local params=RaycastParams.new()
+    params.FilterType=Enum.RaycastFilterType.Include
+    params.FilterDescendantsInstances={Workspace.Terrain}
+    local hit=Workspace:Raycast(Vector3.new(x,650,z),Vector3.new(0,-1300,0),params)
+    return hit and hit.Position or Vector3.new(x,10,z)
+end
+local function randomMapPosition()
+    for _=1,24 do
+        local x=rng:NextNumber(-820,820)
+        local z=rng:NextNumber(-820,820)
+        local point=terrainPosition(x,z)
+        if point.Y<340 then return point end
+    end
+    return terrainPosition(0,0)
+end
+local specialSettlements={
+    Greywatch=Vector3.new(0,0,165),
+    Oakgrove=Vector3.new(-280,0,300),
+    Lakefall=Vector3.new(280,0,300),
+    Ashport=Vector3.new(0,0,-350),
+}
+local function headlessSpawnPosition(location:string?,admin:Player?)
+    if location=="Front" then
+        local root=admin and admin.Character and admin.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+        if root then
+            local target=root.Position+root.CFrame.LookVector*72
+            return terrainPosition(target.X,target.Z)
+        end
+    elseif location=="Random" or location==nil or location=="" then
+        return randomMapPosition()
+    end
+    local realm=dynasty.Kingdoms[location]
+    if realm and typeof(realm.Position)=="Vector3" then
+        return terrainPosition(realm.Position.X,realm.Position.Z)
+    end
+    local settlement=specialSettlements[location]
+    if settlement then return terrainPosition(settlement.X,settlement.Z) end
+    return randomMapPosition()
+end
+
 local function makeHumanoidModel(name:string,color:Color3,position:Vector3)
     local desc=Instance.new("HumanoidDescription")
     desc.HeadColor=Color3.fromRGB(87,73,77);desc.TorsoColor=color
@@ -110,9 +152,17 @@ local function addWeld(parent:Model,root:BasePart,name:string,size:Vector3,offse
     local w=Instance.new("WeldConstraint");w.Part0=root;w.Part1=p;w.Parent=p
     return p
 end
-local function spawnHeadlessRider()
-    local model,hum,root=makeHumanoidModel("CAVALEIRO SEM CABEÇA • NÍVEL 2000",Color3.fromRGB(24,22,30),worldPositionNearPlayer(120))
-    if not model or not hum or not root then return end
+local function spawnHeadlessRider(position:Vector3?)
+    if activeHeadlessRider and activeHeadlessRider.Parent then
+        local activeHumanoid=activeHeadlessRider:FindFirstChildOfClass("Humanoid")
+        if activeHumanoid and activeHumanoid.Health>0 then return activeHeadlessRider end
+        activeHeadlessRider=nil
+    end
+    local spawnAt=position or randomMapPosition()
+    local model,hum,root=makeHumanoidModel("CAVALEIRO SEM CABEÇA • NÍVEL 2000",Color3.fromRGB(24,22,30),spawnAt)
+    if not model or not hum or not root then return nil end
+    activeHeadlessRider=model
+    model:SetAttribute("EclipseHeadlessKnight",true)
     model:SetAttribute("MonsterId","RuinKnight");model:SetAttribute("MaxHealth",2500000)
     model:SetAttribute("Damage",2000);model:SetAttribute("Speed",26);model:SetAttribute("XPReward",30000)
     model:SetAttribute("AttackDelay",1.25);model:SetAttribute("EclipseBossLevel",2000);model:SetAttribute("EclipseUndeadBoss",true)
@@ -142,9 +192,10 @@ local function spawnHeadlessRider()
     text.TextStrokeTransparency=0.2;text.Font=Enum.Font.GothamBlack;text.TextSize=15;text.Parent=label
     CollectionService:AddTag(model,"EclipseUndead");CollectionService:AddTag(model,"EclipseMonster");CollectionService:AddTag(model,"EclipseBoss")
     hum.Died:Connect(function()
+        if activeHeadlessRider==model then activeHeadlessRider=nil end
         local killerId=model:GetAttribute("LastDamagerUserId")
         local killer=typeof(killerId)=="number" and Players:GetPlayerByUserId(killerId)
-        if not killer then return end
+        if not killer then Debris:AddItem(model,25);return end
         local dropRng=Random.new()
         local adventure=_G.EclipseAdventureService
         local dynastyAPI=_G.EclipseDynastyService
@@ -161,6 +212,7 @@ local function spawnHeadlessRider()
             dynastyAPI.OwnMount(killer,"DeathKnightHorse")
             notice:FireAllClients("O Corcel do Cavaleiro Sem Cabeça foi domado por "..killer.Name.."! (0,001%)")
         end
+        Debris:AddItem(model,25)
     end)
     return model
 end
@@ -571,7 +623,8 @@ local function startEvent(id:string,duration:number)
         for i=1,12 do spawnCherryPetalNode(i) end
         broadcast("🌸 Festival Cherry: as árvores floresceram! Coelhinhos podem ser domados.")
     elseif id=="NightOfDead" then
-        spawnHeadlessRider()
+        local knight=spawnHeadlessRider(randomMapPosition())
+        if knight then broadcast("☠ O Cavaleiro Sem Cabeça foi avistado em uma região aleatória do mundo. Caçadores, encontrem-no!") end
     elseif id=="DoubleXP" then Workspace:SetAttribute("EclipseDoubleXP",true)
     elseif id=="BloodMoon" then
         Workspace:SetAttribute("EclipseBloodMoon",true)
@@ -619,8 +672,18 @@ local function startEvent(id:string,duration:number)
         end
     end)
 end
-control.Event:Connect(function(action:string,id:string,duration:number)
-    if action=="Start" then startEvent(id,math.clamp(tonumber(duration) or 900,60,7200))
+control.Event:Connect(function(action:string,id:any,duration:any,admin:Player?)
+    if action=="SpawnHeadlessRider" then
+        local spawnId=typeof(id)=="string" and id or "Random"
+        local position=headlessSpawnPosition(spawnId,admin)
+        local knight=spawnHeadlessRider(position)
+        if knight then
+            local label=spawnId=="Front" and "à sua frente" or spawnId=="Random" and "em lugar aleatório" or "em "..spawnId
+            broadcast("☠ O criador invocou o Cavaleiro Sem Cabeça "..label.."!")
+        elseif admin then
+            notice:FireClient(admin,"O Cavaleiro Sem Cabeça já está vivo no mapa.")
+        end
+    elseif action=="Start" then startEvent(id,math.clamp(tonumber(duration) or 900,60,7200))
     elseif action=="Stop" then
         eventToken+=1
         if activeId=="CherryFestival" then setCherryTrees(false) end
