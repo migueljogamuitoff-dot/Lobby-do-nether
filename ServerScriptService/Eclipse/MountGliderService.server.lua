@@ -51,8 +51,8 @@ local function createMount(player:Player,mountId:string)
     local model=Instance.new("Model");model.Name=mountId;model:SetAttribute("OwnerUserId",player.UserId)
     local growthService=_G.EclipseMountGrowthService
     local growth=growthService and growthService.GetGrowth and growthService.GetGrowth(player,mountId) or nil
-    local growthStage=growth and growth.Stage or "Adult"
-    local growthScale=growth and growth.Scale or 1
+    local growthStage=growth and growth.Stage or "Baby"
+    local growthScale=growth and growth.Scale or 0.48
     model:SetAttribute("MountGrowthStage",growthStage)
     model:SetAttribute("MountGrowthPercent",growth and math.floor(growth.Progress*100) or 100)
     model:SetAttribute("MountGrowthRarity",growth and growth.Rarity or "Owner")
