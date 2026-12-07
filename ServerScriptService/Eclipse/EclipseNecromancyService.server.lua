@@ -16,8 +16,8 @@ end
 local GetData=remote("GetData","RemoteFunction") :: RemoteFunction
 local Action=remote("Action","RemoteEvent") :: RemoteEvent
 local Feedback=remote("Feedback","RemoteEvent") :: RemoteEvent
-local prices={AshWolf=0,HollowStalker=45,RuinKnight=120,AshenWarden=350,SnowGolem=400,DeathKnight=500,Krampus=600,Nutcracker=650,Santa=800}
-local names={AshWolf="Lobo das Cinzas",HollowStalker="Perseguidor Oco",RuinKnight="Cavaleiro da Ruína",AshenWarden="Sentinela das Cinzas",SnowGolem="Guardião do Boneco de Neve",DeathKnight="Cavaleiro Sem Cabeça",Krampus="Krampus",Santa="Papai Noel",Nutcracker="General Quebra-Nozes"}
+local prices={AshWolf=0,HollowStalker=45,RuinKnight=120,AshenWarden=350,SnowGolem=400,DeathKnight=500,Krampus=600,Nutcracker=650,Dragon=700,Santa=800}
+local names={AshWolf="Lobo das Cinzas",HollowStalker="Perseguidor Oco",RuinKnight="Cavaleiro da Ruína",AshenWarden="Sentinela das Cinzas",SnowGolem="Guardião do Boneco de Neve",DeathKnight="Cavaleiro Sem Cabeça",Krampus="Krampus",Santa="Papai Noel",Nutcracker="General Quebra-Nozes",Dragon="Dragão Invasor"}
 local function validClass(p:Player) return p:GetAttribute("EclipseClass")=="Necromancer" or p:GetAttribute("EclipseOwner")==true end
 local function save(p:Player)
  local d=dataByUser[p.UserId];if not d then return end
@@ -28,7 +28,7 @@ local function publish(p:Player)
  local d=dataByUser[p.UserId];if not d then return end
  p:SetAttribute("EclipseSouls",d.Souls)
  p:SetAttribute("EclipseEquippedShadow",d.Equipped)
- local tier=((d.Equipped=="AshenWarden" or d.Equipped=="SnowGolem" or d.Equipped=="DeathKnight" or d.Equipped=="Santa" or d.Equipped=="Krampus" or d.Equipped=="Nutcracker") and 5) or (d.Equipped=="RuinKnight" and 3) or (d.Equipped=="HollowStalker" and 2) or 1
+ local tier=((d.Equipped=="AshenWarden" or d.Equipped=="SnowGolem" or d.Equipped=="DeathKnight" or d.Equipped=="Santa" or d.Equipped=="Krampus" or d.Equipped=="Nutcracker" or d.Equipped=="Dragon") and 5) or (d.Equipped=="RuinKnight" and 3) or (d.Equipped=="HollowStalker" and 2) or 1
  p:SetAttribute("EclipseShadowTier",tier)
  Feedback:FireClient(p,"Data",d)
 end
