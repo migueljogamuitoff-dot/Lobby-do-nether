@@ -297,14 +297,15 @@ DataStore adicional: `EclipseChristmasDaily_v1`.
 
 ## Classes permanentes e combate por especialidade
 
-A primeira entrada apresenta cinco classes. A escolha é gravada no perfil de aventura e o servidor recusa uma segunda escolha:
-- **Arqueiro:** arco visual persistente, flechas de longo alcance, +8% de dano nas habilidades de arqueiro e +25% de alcance.
-- **Guerreiro:** +16% de dano corpo a corpo, combos e arremesso de espada (recarga de 8 s).
-- **Tanque:** recebe 28% menos dano, causa 8% menos dano e pode erguer um escudo físico; o escudo reduz fortemente o dano enquanto está levantado.
-- **Mago:** fogo, nova de gelo e raio arcano; +8% de dano mágico e +20% de alcance. Fogo aplica dano contínuo e gelo interrompe inimigos por 2 s.
-- **Necromante:** invoca até dois Servos Espectrais que seguem o jogador e atacam monstros e chefes; +4% de dano nas habilidades e +10% de alcance.
+A primeira entrada apresenta seis classes. A escolha é gravada no perfil de aventura e o servidor recusa uma segunda escolha:
+- **Arqueiro:** recebe Arco de Treino; +25% de alcance e bônus de dano com flechas.
+- **Guerreiro:** recebe Lâmina de Treino; +8% de dano geral e bônus adicional com espadas, parry e arremesso (recarga de 8 s).
+- **Tanque:** recebe Escudo de Treino; recebe 28% menos dano, causa 8% menos dano e pode erguer um escudo físico.
+- **Mago:** recebe Cajado de Aprendiz; fogo, nova de gelo e raio arcano, +8% de dano mágico e +20% de alcance.
+- **Necromante:** recebe Grimório de Almas; coleta almas, extrai sombras e invoca até dois súditos; +4% de dano nas habilidades e +10% de alcance.
+- **Assassino:** recebe Adagas de Treino; bônus com adagas, furtividade natural e habilidades Passo Sombrio, Véu das Sombras e Execução Sombria.
 
-O **Dono** (conta Roblox `miguelff7_83738`) recebe a classe especial Owner: acesso às habilidades das cinco classes e os melhores bônus combinados. A classe Owner não é selecionável por jogadores comuns.
+O **Dono** (conta Roblox `miguelff7_83738`) recebe a classe especial Owner: acesso às habilidades das seis classes e os melhores bônus combinados. A classe Owner não é selecionável por jogadores comuns.
 
 ### Controles de combate
 - **E:** parry (janela de 0,34 s; acerto frontal devolve um contra-golpe e interrompe o inimigo).
@@ -312,7 +313,8 @@ O **Dono** (conta Roblox `miguelff7_83738`) recebe a classe especial Owner: aces
 - **T:** arremessar a espada equipada (Guerreiro e Dono).
 - **B:** disparar flecha (Arqueiro e Dono).
 - **4 / 5 / 6:** Bola de Fogo / Nova Glacial / Raio Arcano (Mago e Dono).
-- **V:** invocar Servo Espectral (Necromante e Dono).
+- **V:** invocar súdito (Necromante e Dono).
+- **7 / 8 / 9:** Passo Sombrio / Véu das Sombras / Execução Sombria (Assassino e Dono).
 - No celular, os mesmos comandos aparecem em botões de habilidade na tela. Parry está disponível para todas as classes.
 
 As habilidades e seus alvos são validados no servidor; os tempos de recarga também são controlados no servidor. O parry foi integrado aos ataques da IA comum, chefes e chefe da Lua de Sangue. O escudo e o bônus defensivo da classe são aplicados aos ataques dessas fontes.
