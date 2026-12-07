@@ -170,6 +170,16 @@ local function register(model:Instance)
                 local luck=math.clamp(killer:GetAttribute("EclipseLuckDropBonus") or 0,0,0.4)
                 if random:NextNumber()<=math.min(0.85,0.38*(1+luck)) then service.AddItem(killer,dropId,1) end
             end
+            local necromancy=_G.EclipseNecromancyService
+            if necromancy and necromancy.OnMonsterDefeated then necromancy.OnMonsterDefeated(killer,model,profile,false) end
+            local monsterId=tostring(model:GetAttribute("MonsterId") or "AshWolf")
+            local pet=Catalog.Pets and Catalog.Pets[monsterId.."Pet"]
+            if pet and random:NextNumber()<=pet.Chance then service.AddItem(killer,pet.Id,1) end
+            if Catalog.Cosmetics and random:NextNumber()<=0.0025 then
+                local available={}
+                for cosmeticId,cosmetic in pairs(Catalog.Cosmetics) do if not cosmetic.Seasonal then table.insert(available,cosmeticId) end end
+                if #available>0 then service.AddItem(killer,available[random:NextInteger(1,#available)],1) end
+            end
         end
         task.delay(5,function() if model.Parent then model:Destroy() end end)
     end)
