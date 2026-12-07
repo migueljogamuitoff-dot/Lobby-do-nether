@@ -250,7 +250,7 @@ action.OnServerEvent:Connect(function(p:Player,move:any,spell:any)
    local sphere=Instance.new("Part");sphere.Shape=Enum.PartType.Ball;sphere.Size=Vector3.new(18,18,18);sphere.CFrame=CFrame.new(center);sphere.Anchored=true;sphere.CanCollide=false;sphere.Transparency=0.55;sphere.Material=Enum.Material.Neon;sphere.Color=Color3.fromRGB(105,215,255);sphere.Parent=workspace;Debris:AddItem(sphere,0.35)
    local affected={}
    local radius=9*(p:GetAttribute("EclipseClassRangeMultiplier") or 1)
-   for _,part in ipairs(workspace:GetPartBoundsInRadius(center,radius)) do local model=part:FindFirstAncestorOfClass("Model");if model and enemy(model) and not affected[model] then affected[model]=true;hit(p,model,68,"Frost");model:SetAttribute("EclipseFrozenUntil",os.clock()+2) end end
+   for _,part in ipairs(workspace:GetPartBoundsInRadius(center,radius)) do local model=part:FindFirstAncestorOfClass("Model");local targetPlayer=model and Players:GetPlayerFromCharacter(model);local pvpAllowed=targetPlayer and targetPlayer~=p and p:GetAttribute("EclipsePvPEnabled")==true and targetPlayer:GetAttribute("EclipsePvPEnabled")==true;if model and (enemy(model) or pvpAllowed) and not affected[model] then affected[model]=true;hit(p,model,68,"Frost");if enemy(model) then model:SetAttribute("EclipseFrozenUntil",os.clock()+2) end end end
    feedback:FireClient(p,"Ability","Nova Glacial")
   elseif spell=="Arcane" then
    rayDamage(p,root.Position+Vector3.new(0,1,0),root.CFrame.LookVector,160,55,"Arcane");feedback:FireClient(p,"Ability","Raio Arcano")
