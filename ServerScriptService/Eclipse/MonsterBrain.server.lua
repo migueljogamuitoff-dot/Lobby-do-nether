@@ -108,7 +108,25 @@ local function engage(brain:any,target:Player,distance:number)
         local damage=brain.Profile.Damage
         if brain.Profile.Behavior=="PackHunter" and distance<8 then damage*=1.2 end
         if char:GetAttribute("EclipseInvulnerable")==true then return end
-        if char:GetAttribute("EclipseBlocking")==true then damage*=0.32 end
+        local parryUntil=char:GetAttribute("EclipseParryUntil") or 0
+        if parryUntil>now then
+            local facing=targetRoot.CFrame.LookVector:Dot((brain.Root.Position-targetRoot.Position).Unit)
+            if facing>0.05 then
+                char:SetAttribute("EclipseParryUntil",0)
+                brain.Model:SetAttribute("EclipseStunnedUntil",now+1.25)
+                brain.Model:SetAttribute("LastDamagerUserId",player.UserId)
+                brain.Humanoid:TakeDamage(math.max(12,damage*1.35))
+                local classCombat=game:GetService("ReplicatedStorage"):FindFirstChild("EclipseClassCombat")
+                local classFeedback=classCombat and classCombat:FindFirstChild("Feedback")
+                if classFeedback and classFeedback:IsA("RemoteEvent") then classFeedback:FireClient(player,"ParrySuccess") end
+                return
+            end
+        end
+        if char:GetAttribute("EclipseBlocking")==true then
+            damage*=char:GetAttribute("EclipseShieldRaised")==true and 0.12 or 0.32
+        end
+        local classDefense=player:GetAttribute("EclipseClassDefenseMultiplier") or 1
+        damage*=math.clamp(classDefense,0.35,1.5)
         local defense=char:GetAttribute("EclipseDefense") or 0
         damage*=1-math.clamp(defense/85,0,0.48)
         damage*=1-math.clamp(player:GetAttribute("EclipseRarityElementalGuard") or 0,0,0.6)
