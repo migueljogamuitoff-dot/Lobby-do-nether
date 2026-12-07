@@ -154,6 +154,11 @@ local function applyBuffs(player:Player)
         character:SetAttribute("EclipseDynastyVisualId","OWNER")
     end
     for key,value in pairs(total) do player:SetAttribute("EclipseDynasty"..key,value) end
+    player:SetAttribute("EclipseDynastyDamage",isOwner and 1000000000 or (total.Strength+total.Spirit*0.35))
+    player:SetAttribute("EclipseDynastyDefense",total.Endurance+total.Health*0.15)
+    player:SetAttribute("EclipseDynastyEnergy",total.Energy+total.Spirit)
+    player:SetAttribute("EclipseDynastyGoldBonus",total.Gold)
+    player:SetAttribute("EclipseDynastyHealing",total.Healing)
     local race=findEntry("Races",d.RaceVariant)
     local clan=findEntry("Clans",d.ClanVariant)
     local family=findEntry("Families",d.Family)
