@@ -34,6 +34,10 @@ local eventFolder:Folder?
 local eventToken=0
 local expiresAt=0
 local active=false
+local santaSpawnCount=0
+local santaNextSpawnAt=0
+local santaAlive:Model?=nil
+local santaArenaPosition:Vector3?=nil
 local forceSeasonUntil=0
 local seasonFolder:Folder?
 local originalLighting:any=nil
@@ -302,7 +306,7 @@ local function spawnBoss(parent:Instance,definition:any,position:Vector3)
     desc.HeadColor=Color3.fromRGB(209,177,150);desc.TorsoColor=definition.Color
     desc.LeftArmColor=definition.Color;desc.RightArmColor=definition.Color
     desc.LeftLegColor=Color3.fromRGB(48,43,54);desc.RightLegColor=Color3.fromRGB(48,43,54)
-    desc.BodyTypeScale=0.35;desc.ProportionScale=0.25;desc.HeightScale=1.15
+    desc.BodyTypeScale=definition.Id=="Santa" and 0.5 or definition.Id=="Elf" and 0.35 or 0.35;desc.ProportionScale=0.25;desc.HeightScale=definition.Id=="Santa" and 1.45 or definition.Id=="Elf" and 1.12 or 1.15;desc.WidthScale=definition.Id=="Santa" and 1.35 or definition.Id=="Elf" and 1.25 or 1
     local ok,model=pcall(function() return Players:CreateHumanoidModelFromDescriptionAsync(desc,Enum.HumanoidRigType.R15) end)
     if not ok or not model or not model:IsA("Model") then return nil end
     model.Name=definition.Name;model.Parent=parent;model:PivotTo(CFrame.new(position+Vector3.new(0,4,0)))
@@ -324,7 +328,7 @@ local function spawnBoss(parent:Instance,definition:any,position:Vector3)
     model:SetAttribute("EclipseBossMaterial",definition.Material)
     model:SetAttribute("EclipseBossMaterialMin",definition.MaterialMin)
     model:SetAttribute("EclipseBossMaterialMax",definition.MaterialMax)
-    model:SetAttribute("EclipseChristmasBoss",true)
+    model:SetAttribute("EclipseChristmasBoss",definition.Id~="Elf")
     model:SetAttribute("EclipseChristmasBossId",definition.Id)
     for _,part in ipairs(model:GetDescendants()) do
         if part:IsA("BasePart") then part.CanCollide=false end
@@ -341,6 +345,21 @@ local function spawnBoss(parent:Instance,definition:any,position:Vector3)
         beard.Shape=Enum.PartType.Ball
         local sack=attached("PresentSack",Vector3.new(2.1,2.2,1.6),CFrame.new(1.7,0.5,0.8),Color3.fromRGB(52,117,75),Enum.Material.Fabric)
         sack.Shape=Enum.PartType.Ball
+        local hat=attached("SantaHat",Vector3.new(2.5,1.2,2.2),CFrame.new(0,2.05,-0.52),Color3.fromRGB(188,35,49),Enum.Material.Fabric);hat.Shape=Enum.PartType.Cylinder
+        local hatTrim=attached("SantaHatFur",Vector3.new(2.65,0.35,2.3),CFrame.new(0,1.65,-0.52),Color3.fromRGB(245,239,226),Enum.Material.Fabric)
+        for side=-1,1,2 do
+            local arm=attached("SantaBiceps",Vector3.new(1.0,1.0,1.0),CFrame.new(side*1.75,0.65,-0.5),Color3.fromRGB(219,164,130),Enum.Material.SmoothPlastic);arm.Shape=Enum.PartType.Ball
+        end
+        for i=1,4 do
+            local sparkle=attached("SantaSpiritStar",Vector3.new(0.22,0.22,0.22),CFrame.new(math.cos(i*math.pi/2)*2,1.8,math.sin(i*math.pi/2)*1.3),Color3.fromRGB(255,222,130),Enum.Material.Neon);sparkle.Shape=Enum.PartType.Ball
+        end
+    elseif definition.Id=="Elf" then
+        local body=attached("ElfMuscleChest",Vector3.new(2.5,1.6,1.0),CFrame.new(0,0.2,-0.6),Color3.fromRGB(41,135,76),Enum.Material.Fabric)
+        for side=-1,1,2 do
+            local bicep=attached("ElfBiceps",Vector3.new(1.0,0.9,0.9),CFrame.new(side*1.55,0.55,-0.55),Color3.fromRGB(226,168,129),Enum.Material.SmoothPlastic);bicep.Shape=Enum.PartType.Ball
+            local ear=attached("ElfPointyEar",Vector3.new(0.35,0.5,0.7),CFrame.new(side*1.0,1.1,-0.55),Color3.fromRGB(226,168,129),Enum.Material.SmoothPlastic);ear.Shape=Enum.PartType.Ball
+        end
+        attached("ElfBelt",Vector3.new(2.3,0.3,0.7),CFrame.new(0,-0.8,-0.6),Color3.fromRGB(172,35,43),Enum.Material.Fabric)
     elseif definition.Id=="SnowGolem" then
         for i=1,3 do
             local snow=attached("SnowOrb",Vector3.new(2.2+(i-1)*0.6,1.6+(i-1)*0.5,1.5+(i-1)*0.45),CFrame.new(0,-1.0+i*0.72,-0.75),Color3.fromRGB(222,242,250),Enum.Material.Ice)
@@ -366,6 +385,7 @@ local function spawnBoss(parent:Instance,definition:any,position:Vector3)
     label.TextStrokeTransparency=0.18;label.Font=Enum.Font.GothamBlack;label.TextSize=13;label.Parent=tag
     CollectionService:AddTag(model,"EclipseMonster");CollectionService:AddTag(model,"EclipseBoss");CollectionService:AddTag(model,"EclipseVFX")
     humanoid.Died:Connect(function()
+        if definition.Id=="Santa" and santaAlive==model then santaAlive=nil end
         local killerId=model:GetAttribute("LastDamagerUserId")
         local killer=typeof(killerId)=="number" and Players:GetPlayerByUserId(killerId)
         if not killer then return end
@@ -390,6 +410,12 @@ local function spawnBoss(parent:Instance,definition:any,position:Vector3)
             if sleighRoll<Christmas.SantaDrops.SleighChance/100 then
                 local dynasty=_G.EclipseDynastyService
                 if dynasty and dynasty.OwnMount then dynasty.OwnMount(killer,"ChristmasSleigh");table.insert(drops,"Trenó com duas renas (0,5%)") end
+            end
+            if rng:NextNumber()<0.00000001 then
+                if inventory and inventory.AddItem then inventory.AddItem(killer,"ChristmasSpiritTitle",1);table.insert(drops,"ESPÍRITO NATALINO (0,000001%)") end
+            end
+            if rng:NextNumber()<0.00000001 then
+                if inventory and inventory.AddItem then inventory.AddItem(killer,"SantaSupremeTitle",1);table.insert(drops,"PAPAI NOEL (0,000001%)") end
             end
             if #drops==0 then Notice:FireClient(killer,"Papai Noel deixou materiais e biscoitos, mas os três presentes lendários não caíram desta vez.")
             else Notice:FireClient(killer,"🎁 Você recebeu: "..table.concat(drops," • ")) end
@@ -649,41 +675,107 @@ local function spawnChristmasAurora(parent:Instance,center:Vector3)
     end
 end
 
-local function startEvent(duration:number)
-    if not seasonIsActive() and forceSeasonUntil<=os.time() then
-        forceSeasonUntil=os.time()+duration
+local function playSantaArrival(parent:Instance)
+    local sound=Instance.new("Sound");sound.Name="SantaArrivalBell";sound.SoundId=Christmas.SantaBellSoundId
+    sound.Volume=1.8;sound.RollOffMaxDistance=1200;sound.Parent=Workspace;sound:Play()
+    game:GetService("Debris"):AddItem(sound,18)
+    local chime=Instance.new("Sound");chime.Name="SantaArrivalChime";chime.SoundId=Christmas.SantaBellSoundId
+    chime.Volume=0.8;chime.PlaybackSpeed=0.72;chime.Parent=parent;chime:Play()
+    game:GetService("Debris"):AddItem(chime,18)
+end
+local function createSantaArena(parent:Instance,center:Vector3)
+    local arena=center+Vector3.new(0,0,-165)
+    local floor=Instance.new("Part");floor.Name="SantaThroneArena";floor.Size=Vector3.new(92,2,92)
+    floor.Position=arena+Vector3.new(0,0,0);floor.Anchored=true;floor.Material=Enum.Material.Ice
+    floor.Color=Color3.fromRGB(118,177,202);floor.Parent=parent
+    local ring=Instance.new("Part");ring.Name="SantaArenaRunicRing";ring.Shape=Enum.PartType.Cylinder
+    ring.Size=Vector3.new(0.6,82,82);ring.CFrame=CFrame.new(arena+Vector3.new(0,1.5,0))*CFrame.Angles(0,0,math.rad(90))
+    ring.Anchored=true;ring.CanCollide=false;ring.Material=Enum.Material.Neon
+    ring.Color=Color3.fromRGB(255,218,128);ring.Transparency=0.25;ring.Parent=parent
+    for i=1,8 do
+        local a=i*math.pi/4
+        local tree=Instance.new("Part");tree.Name="SantaArenaCandyPillar";tree.Size=Vector3.new(3,18,3)
+        tree.Position=arena+Vector3.new(math.cos(a)*42,9,math.sin(a)*42);tree.Anchored=true
+        tree.Material=Enum.Material.Neon;tree.Color=i%2==0 and Color3.fromRGB(187,39,55) or Color3.fromRGB(46,137,80);tree.Parent=parent
     end
+    return arena+Vector3.new(0,3,0)
+end
+local function spawnSantaWave(token:number)
+    if not active or token~=eventToken or santaSpawnCount>=Christmas.SantaMaxSpawns or santaAlive then return end
+    local santaDef
+    for _,def in ipairs(Christmas.Bosses) do if def.Id=="Santa" then santaDef=def;break end end
+    if not santaDef or not eventFolder or not santaArenaPosition then return end
+    santaSpawnCount+=1
+    playSantaArrival(eventFolder)
+    Notice:FireAllClients("🔔🎅 HO HO HO! O Papai Noel chegou à Arena da Estrela! Ajudem os elfos ou preparem-se para enfrentá-lo!")
+    local santa=spawnBoss(eventFolder,santaDef,santaArenaPosition)
+    if not santa then Notice:FireAllClients("O sino tocou, mas o Papai Noel não conseguiu atravessar o portal. A equipe será avisada.");return end
+    santaAlive=santa
+    santa:SetAttribute("SantaWave",santaSpawnCount)
+    local humanoid=santa:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        task.spawn(function()
+            while active and santa.Parent and humanoid.Health>0 and token==eventToken do
+                task.wait(38)
+                if not active or not santa.Parent or humanoid.Health<=0 or token~=eventToken then break end
+                local center=santa:GetPivot().Position
+                for n=1,3 do
+                    local def={Id="Elf",Name="Elfo Bombado",Title="Guarda do Espírito Natalino",Health=72000,Damage=145,Speed=18,XP=1400,Color=Color3.fromRGB(40,137,75),Material="ClockworkGear",MaterialMin=1,MaterialMax=2}
+                    local angle=n*math.pi*2/3
+                    local elf=spawnBoss(eventFolder,def,center+Vector3.new(math.cos(angle)*15,0,math.sin(angle)*15))
+                    if elf then elf:SetAttribute("EclipseChristmasAdd",true);elf:SetAttribute("EclipseBossLevel",500) end
+                end
+                local burst=Instance.new("Part");burst.Name="SantaSpiritBurst";burst.Shape=Enum.PartType.Ball
+                burst.Size=Vector3.new(2,2,2);burst.Position=center+Vector3.new(0,5,0);burst.Anchored=true
+                burst.CanCollide=false;burst.Material=Enum.Material.Neon;burst.Color=Color3.fromRGB(255,224,139);burst.Parent=eventFolder
+                TweenService:Create(burst,TweenInfo.new(1.2),{Size=Vector3.new(42,42,42),Transparency=1}):Play()
+                game:GetService("Debris"):AddItem(burst,1.5)
+            end
+        end)
+    end
+end
+local function startEvent(duration:number)
+    if not seasonIsActive() and forceSeasonUntil<=os.time() then forceSeasonUntil=os.time()+duration end
     eventToken+=1
     local token=eventToken
     if eventFolder then eventFolder:Destroy() end
     eventFolder=Instance.new("Folder");eventFolder.Name="EclipseChristmasLiveEvent";eventFolder.Parent=Workspace
-    active=true;expiresAt=os.time()+duration
+    active=true;expiresAt=os.time()+duration;santaSpawnCount=0;santaAlive=nil
     local center=capitalPosition()
-    setChristmasAtmosphere(true)
-    spawnChristmasAurora(eventFolder,center)
+    setChristmasAtmosphere(true);spawnChristmasAurora(eventFolder,center)
     Workspace:SetAttribute("EclipseChristmasEvent",true)
     spawnSeasonNPCs(eventFolder,center)
+    santaArenaPosition=createSantaArena(eventFolder,center)
     for _,definition in ipairs(Christmas.Bosses) do
-        local offset=definition.Id=="Santa" and Vector3.new(0,0,-115)
-            or Vector3.new(rng:NextInteger(-1,1)*120,0,rng:NextInteger(-1,1)*120)
-        local at=definition.Id=="Santa" and center+offset or getRandomPosition(center,260)+offset*0.15
-        spawnBoss(eventFolder,definition,at)
-        task.wait(0.35)
+        if definition.Id~="Santa" then
+            local at=getRandomPosition(center,260)
+            spawnBoss(eventFolder,definition,at);task.wait(0.35)
+        end
     end
+    santaNextSpawnAt=os.time()
     local left=math.max(0,math.floor((expiresAt-os.time())/60))
-    Notice:FireAllClients("🎄 FESTIVAL DE NATAL! A nevasca começou em Noelheim. Quatro chefes apareceram; procurem Tília e Mestre Elo para trocar moedas e forjar equipamentos. Duração: "..left.." minutos.")
+    Notice:FireAllClients("🎄 FESTIVAL DE NATAL! Noelheim está coberta de neve. Os chefes da vila chegaram; Papai Noel surgirá na Arena da Estrela em ondas programadas. Duração: "..left.." minutos.")
     State:FireAllClients({Active=true,Name="Festival de Natal",ExpiresAt=expiresAt,NextEventAt=(math.floor(os.time()/Christmas.EventInterval)+1)*Christmas.EventInterval})
+    task.spawn(function()
+        while active and token==eventToken and os.time()<expiresAt do
+            if santaSpawnCount<Christmas.SantaMaxSpawns and os.time()>=santaNextSpawnAt and not santaAlive then
+                spawnSantaWave(token)
+                santaNextSpawnAt+=Christmas.SantaSpawnInterval
+            end
+            task.wait(1)
+        end
+    end)
     task.delay(duration,function()
         if token~=eventToken then return end
-        active=false
+        active=false;santaAlive=nil;santaArenaPosition=nil
         Workspace:SetAttribute("EclipseChristmasEvent",false)
         if eventFolder then eventFolder:Destroy();eventFolder=nil end
         State:FireAllClients({Active=false,Name="Festival de Natal",NextEventAt=(math.floor(os.time()/Christmas.EventInterval)+1)*Christmas.EventInterval})
-        Notice:FireAllClients("O festival de Natal terminou por enquanto. A neve continua caindo até o fim da temporada.")
+        Notice:FireAllClients("O Festival de Natal terminou. Papai Noel partiu e os aparecimentos restantes foram cancelados.")
     end)
 end
 local function stopEvent()
-    eventToken+=1;active=false;expiresAt=0;forceSeasonUntil=0
+    eventToken+=1;active=false;expiresAt=0;forceSeasonUntil=0;santaAlive=nil;santaArenaPosition=nil;santaSpawnCount=0
     Workspace:SetAttribute("EclipseChristmasEvent",false)
     if eventFolder then eventFolder:Destroy();eventFolder=nil end
     State:FireAllClients({Active=false,Name="Festival de Natal",NextEventAt=(math.floor(os.time()/Christmas.EventInterval)+1)*Christmas.EventInterval})
