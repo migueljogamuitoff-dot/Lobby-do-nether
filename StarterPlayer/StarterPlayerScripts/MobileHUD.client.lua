@@ -50,7 +50,7 @@ local function applyHudScale(value:number)
 end
 local function classLabel():string
     if player:GetAttribute("EclipseOwner")==true then return "DONO" end
-    local names={Archer="ARQUEIRO",Warrior="GUERREIRO",Tank="TANQUE",Mage="MAGO",Necromancer="NECROMANTE"}
+    local names={Archer="ARQUEIRO",Warrior="GUERREIRO",Tank="TANQUE",Mage="MAGO",Necromancer="NECROMANTE",Assassin="ASSASSINO"}
     return names[tostring(player:GetAttribute("EclipseClass") or "")] or "SEM CLASSE"
 end
 local function updateProfile(p:any)
