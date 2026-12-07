@@ -54,6 +54,7 @@ Catalog.Items = {
     AshenCore={Name="Núcleo das Cinzas",Type="Material",Stack=99,Rarity="Uncommon",Description="Material extraído dos chefes do Vale."},
     DragonScale={Name="Escama de Dragão",Type="Material",Stack=99,Rarity="Rare",Description="Escama de um dragão ancestral."},
     WinterstarBlade={Name="Estrela do Inverno",Type="Weapon",Stack=1,Rarity="Mythic",WeaponArchetype="LightSword",Power=154,Description="Espada de Natal feita com a estrela do Polo Norte."},
+    KrampusScythe={Name="Foice de Krampus",Type="Weapon",Stack=1,Rarity="Legendary",WeaponArchetype="HeavySword",Power=126,Description="Foice forjada com os chifres do Krampus."},
 
 }
 
@@ -65,6 +66,7 @@ Catalog.Weapons = {
     BloodMoonEdge={Name="Lâmina da Lua Sangrenta",Archetype="LightSword",Rarity="Mythic",Damage=112,Reach=12,AttackSpeed=1.08,AnimationSet="Light",Description="Uma lâmina que carrega a última promessa de Kael."},
     DeathKnightBlade={Name="Ceifadora do Cavaleiro",Archetype="HeavySword",Rarity="Mythic",Damage=138,Reach=15,AttackSpeed=0.82,AnimationSet="Heavy",Description="A antiga lâmina do cavaleiro que perdeu o próprio nome."},
     WinterstarBlade={Name="Estrela do Inverno",Archetype="LightSword",Rarity="Mythic",Damage=154,Reach=13,AttackSpeed=1.15,AnimationSet="Light",Description="Espada encantada do Papai Noel."},
+    KrampusScythe={Name="Foice de Krampus",Archetype="HeavySword",Rarity="Legendary",Damage=126,Reach=15,AttackSpeed=0.86,AnimationSet="Heavy",Description="Uma foice de inverno forjada por artesãos do Polo Norte."},
 }
 
 Catalog.SkillTrees = {
@@ -144,6 +146,8 @@ Catalog.Armors = {
     DeathKnightArmor={Name="Armadura do Cavaleiro Sem Cabeça",Weight=8,Defense=45,StaminaCost=1.05,Rarity="Mythic"},
     SantaArmor={Name="Armadura do Papai Noel",Weight=7,Defense=52,StaminaCost=0.92,Rarity="Mythic"},
     FrostguardArmor={Name="Armadura dos Guardiões da Neve",Weight=5,Defense=34,StaminaCost=0.9,Rarity="Legendary"},
+    ToymakerArmor={Name="Armadura do Mestre Brinquedeiro",Weight=6,Defense=39,StaminaCost=0.94,Rarity="Legendary"},
+    NorthStarMantle={Name="Manto da Estrela do Norte",Weight=3,Defense=47,StaminaCost=0.82,Rarity="Mythic"},
 
 }
 Catalog.Mounts = {
