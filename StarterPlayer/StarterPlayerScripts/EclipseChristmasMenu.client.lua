@@ -122,7 +122,7 @@ function renderForge()
     paragraph("Os quatro chefes deixam materiais exclusivos. Traga os materiais até Mestre Elo para transformar as lembranças das batalhas em equipamentos.",52)
     for id,recipe in pairs(status.Recipes or {}) do
         paragraph(recipe.Name.."\n"..recipe.Description.."\nMateriais: "..costText(recipe.Costs),64)
-        button("FORJAR • "..recipe.Name,function() action:FireServer("Craft",id);afterAction() end,not status.Active)
+        button("FORJAR • "..recipe.Name,function() action:FireServer("Craft",id);afterAction() end,not status.EventActive)
     end
 end
 local function render()
