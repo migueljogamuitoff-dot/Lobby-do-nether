@@ -122,7 +122,7 @@ local function createMount(player:Player,mountId:string)
     if def.Kind=="Boar" then
         local snout=makePart(model,"BoarSnout",Vector3.new(1.15,0.9,1.2),head.CFrame*CFrame.new(0,-0.28,-0.9),Color3.fromRGB(91,59,48),Enum.Material.SmoothPlastic);weld(head,snout)
         for side=-1,1,2 do
-            local tusk=makePart(model,"BoarTusk",Vector3.new(0.22,0.8,0.22),head.CFrame*CFrame.new(side*0.55,-0.45,-0.72)*CFrame.Angles(math.rad(-20),0,math.rad(side*22)),Color3.fromRGB(239,221,181),Enum.Material.Bone);weld(head,tusk)
+            local tusk=makePart(model,"BoarTusk",Vector3.new(0.22,0.8,0.22),head.CFrame*CFrame.new(side*0.55,-0.45,-0.72)*CFrame.Angles(math.rad(-20),0,math.rad(side*22)),Color3.fromRGB(239,221,181),Enum.Material.SmoothPlastic);weld(head,tusk)
         end
         local mane=makePart(model,"BoarMane",Vector3.new(2.5,1.05,2.7),body.CFrame*CFrame.new(0,1.15,0.4),Color3.fromRGB(52,38,35),Enum.Material.Fabric);weld(body,mane)
     elseif def.Kind=="Wolf" then
