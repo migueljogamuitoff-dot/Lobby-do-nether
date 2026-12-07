@@ -264,7 +264,9 @@ action.OnServerEvent:Connect(function(p:Player,move:any,spell:any)
   elseif skill=="Execution" then
    if not ready(p,"Assassin_Execution",18) then return end
    local target:Model?;local nearest=14
-   for _,candidate in ipairs(CollectionService:GetTagged("EclipseMonster")) do
+   local candidates=CollectionService:GetTagged("EclipseMonster")
+   for _,boss in ipairs(CollectionService:GetTagged("EclipseBoss")) do table.insert(candidates,boss) end
+   for _,candidate in ipairs(candidates) do
     if candidate:IsA("Model") and candidate.Parent then
      local tr=candidate:FindFirstChild("HumanoidRootPart") :: BasePart?;local th=candidate:FindFirstChildOfClass("Humanoid")
      if tr and th and th.Health>0 then local d=(tr.Position-charRoot.Position).Magnitude;if d<nearest then nearest=d;target=candidate end end
