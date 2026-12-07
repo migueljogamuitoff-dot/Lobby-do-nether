@@ -57,10 +57,12 @@ Redeem.OnServerInvoke=function(player:Player,rawCode:any)
     if code=="" or not reward then return false,"Código inválido." end
     if os.time()>=expiresAt then return false,"Este código expirou. Os códigos duraram dois meses após o lançamento." end
     local key="u_"..player.UserId
+    local alreadyRedeemed=false
     local ok,result=pcall(function()
         return redeemedStore:UpdateAsync(key,function(old)
             local data=typeof(old)=="table" and old or {}
-            if data[code]==true then return data end
+            alreadyRedeemed=data[code]==true
+            if alreadyRedeemed then return data end
             data[code]=true
             return data
         end)
@@ -69,23 +71,7 @@ Redeem.OnServerInvoke=function(player:Player,rawCode:any)
         warn("[ECLIPSE] Code redemption datastore error: "..tostring(result))
         return false,"Não foi possível validar o código agora. Tente novamente."
     end
-    if typeof(result)~="table" or result[code]~=true then return false,"Não foi possível validar o código." end
-    -- UpdateAsync may return the existing redeemed map; distinguish a prior claim.
-    local checkOk,check=pcall(function() return redeemedStore:GetAsync(key) end)
-    if checkOk and typeof(check)=="table" and check[code]=="__JUST_REDEEMED__" then
-        -- Reserved for future migration; normal claims use the in-memory result below.
-    end
-    -- A second atomic claim marker prevents two simultaneous requests from granting twice.
-    local claimOk,claim=pcall(function()
-        return redeemedStore:UpdateAsync(key,function(old)
-            local data=typeof(old)=="table" and old or {}
-            if data[code]~=true then return data end
-            if data[code.."_granted"]==true then return data end
-            data[code.."_granted"]=true
-            return data
-        end)
-    end)
-    if not claimOk or typeof(claim)~="table" or claim[code.."_granted"]~=true then
+    if alreadyRedeemed or typeof(result)~="table" or result[code]~=true then
         return false,"Esse código já foi resgatado nesta conta."
     end
     -- The DataStore claim is authoritative. Rewards are validated against the server catalog.
