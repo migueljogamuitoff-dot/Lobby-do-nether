@@ -18,7 +18,7 @@ local function nearestTarget(root:BasePart,range:number)
         if hum and hum.Health>0 and targetRoot then
             local distance=(targetRoot.Position-root.Position).Magnitude
             local stealth=math.clamp((player:GetAttribute("EclipseStealth") or 0)/100,0,0.65)
-            local stealthActive=player:GetAttribute("EclipseSprinting")~=true and char:GetAttribute("EclipseAttackWindup")~=true
+            local stealthActive=(player:GetAttribute("EclipseStealthActiveUntil") or 0)>os.clock() or (player:GetAttribute("EclipseClass")=="Assassin" and player:GetAttribute("EclipseSprinting")~=true and char:GetAttribute("EclipseAttackWindup")~=true)
             local effectiveRange=range*(stealthActive and (1-stealth*0.68) or 1)
             if distance<effectiveRange and distance<bestDistance then best=player;bestDistance=distance end
         end
