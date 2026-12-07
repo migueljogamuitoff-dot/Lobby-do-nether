@@ -7,6 +7,7 @@ local Workspace=game:GetService("Workspace")
 local CollectionService=game:GetService("CollectionService")
 local HttpService=game:GetService("HttpService")
 local Catalog=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseDynastyCatalog"))
+local DynastyVisuals=require(script.Parent:WaitForChild("DynastyVisuals"))
 local store=DataStoreService:GetDataStore("EclipseDynastyProfiles_v1")
 local faithStore=DataStoreService:GetDataStore("EclipseFaithRegistry_v1")
 local profiles:{[number]:any}={}
@@ -79,13 +80,35 @@ end
 local function applyBuffs(player:Player)
     local d=profiles[player.UserId];if not d then return end
     local total={Health=0,Strength=0,Endurance=0,Agility=0,Spirit=0,Stamina=0,Energy=0,Gold=0,Healing=0,Damage=0,Defense=0}
-    for _,pair in ipairs({{"Races",d.RaceVariant},{"Clans",d.ClanVariant},{"Families",d.Family},{"Religions",d.Religion}}) do
+    local dominantRarity="Common"
+    local rarityRank={Common=1,Uncommon=2,Rare=3,Epic=4,Legendary=5,Mythic=6,Demon=7,Archangel=8}
+    local sources={{"Races",d.RaceVariant},{"Clans",d.ClanVariant},{"Families",d.Family},{"Religions",d.Religion}}
+    local exclusive={}
+    for _,pair in ipairs(sources) do
         local def=findEntry(pair[1],pair[2])
         if def and def.Bonus then
+            local perk=Catalog.RarityPerks[def.Rarity] or Catalog.RarityPerks.Common
             for key,value in pairs(def.Bonus) do
-                if total[key]~=nil then total[key]+=tonumber(value) or 0 end
+                if total[key]~=nil then total[key]+=math.floor((tonumber(value) or 0)*perk.Multiplier) end
             end
+            if (rarityRank[def.Rarity] or 1)>(rarityRank[dominantRarity] or 1) then dominantRarity=def.Rarity end
+            local ability=Catalog.RarityAbility[def.Rarity]
+            if ability then table.insert(exclusive,ability) end
         end
+    end
+    player:SetAttribute("EclipseDominantRarity",dominantRarity)
+    player:SetAttribute("EclipseRarityPerk",(Catalog.RarityPerks[dominantRarity] or Catalog.RarityPerks.Common).Perk)
+    player:SetAttribute("EclipseExclusiveAbilities",table.concat(exclusive,","))
+    player:SetAttribute("EclipseDynastyDamage",total.Strength+total.Spirit*0.35)
+    player:SetAttribute("EclipseDynastyDefense",total.Endurance+total.Health*0.15)
+    player:SetAttribute("EclipseDynastyEnergy",total.Energy+total.Spirit)
+    player:SetAttribute("EclipseDynastyGoldBonus",total.Gold)
+    player:SetAttribute("EclipseDynastyHealing",total.Healing)
+    local raceVisualId=d.RaceVariant
+    local character=player.Character
+    if character and character:GetAttribute("EclipseDynastyVisualId")~=raceVisualId then
+        DynastyVisuals.Apply(character,"Races",raceVisualId)
+        character:SetAttribute("EclipseDynastyVisualId",raceVisualId)
     end
     local isOwner=player.Name:lower()==Catalog.Owner.Username:lower()
     if d.Blessed or isOwner then
@@ -98,6 +121,11 @@ local function applyBuffs(player:Player)
         player:SetAttribute("EclipseTitle",Catalog.Owner.Title)
     elseif d.Blessed then
         player:SetAttribute("EclipseTitle","Santo")
+    end
+    local character=player.Character
+    if character and isOwner and character:GetAttribute("EclipseDynastyVisualId")~="OWNER" then
+        DynastyVisuals.Apply(character,"Owner","Creator")
+        character:SetAttribute("EclipseDynastyVisualId","OWNER")
     end
     for key,value in pairs(total) do player:SetAttribute("EclipseDynasty"..key,value) end
     local race=findEntry("Races",d.RaceVariant)
