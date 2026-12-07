@@ -11,10 +11,18 @@ local function send(name:string,slot:number?)
     action:FireServer(name,slot)
 end
 local gui:ScreenGui?
-local function addButton(name:string,text:string,position:UDim2,callback:()->())
+local baseSkillButtons:{[number]:TextButton}={}
+local baseSkillIds:{[number]:string}={}
+local baseCooldowns:{[number]:number}={}
+local function ensureGui()
     if not gui then
-        gui=Instance.new("ScreenGui");gui.Name="EclipseCombatTouch";gui.ResetOnSpawn=false;gui.DisplayOrder=35;gui.Parent=player:WaitForChild("PlayerGui")
+        gui=Instance.new("ScreenGui");gui.Name="EclipseCombatTouch";gui.ResetOnSpawn=false
+        gui.DisplayOrder=35;gui.Parent=player:WaitForChild("PlayerGui")
     end
+    return gui
+end
+local function addButton(name:string,text:string,position:UDim2,callback:()->())
+    ensureGui()
     local button=Instance.new("TextButton");button.Name=name;button.Size=UDim2.fromOffset(60,60);button.Position=position
     button.BackgroundColor3=Color3.fromRGB(38,30,57);button.BackgroundTransparency=0.1
     button.Text=text;button.TextColor3=Color3.fromRGB(250,245,255);button.TextSize=12;button.Font=Enum.Font.GothamBold;button.Parent=gui
@@ -40,9 +48,7 @@ local function buildStyleButtons()
         if styleFrame then styleFrame.Visible=false end
         return
     end
-    if not gui then
-        gui=Instance.new("ScreenGui");gui.Name="EclipseCombatTouch";gui.ResetOnSpawn=false;gui.DisplayOrder=35;gui.Parent=player:WaitForChild("PlayerGui")
-    end
+    ensureGui()
     if not styleToggle then
         styleToggle=Instance.new("TextButton");styleToggle.Name="RareStyleToggle";styleToggle.Size=UDim2.fromOffset(76,44)
         styleToggle.Position=UDim2.new(0,14,1,-116);styleToggle.BackgroundColor3=Color3.fromRGB(105,45,70)
@@ -82,6 +88,23 @@ local function buildStyleButtons()
         end
     end
 end
+local function updateBaseCooldown(slot:number,skillId:string,duration:number)
+    baseSkillIds[slot]=skillId
+    baseCooldowns[slot]=os.clock()+duration
+    local function update()
+        local button=baseSkillButtons[slot]
+        if not button then return end
+        local remaining=(baseCooldowns[slot] or 0)-os.clock()
+        button.Text=remaining>0 and ("H"..slot.." • "..math.ceil(remaining).."s") or ("H"..slot)
+        button.BackgroundColor3=remaining>0 and Color3.fromRGB(48,43,60) or Color3.fromRGB(38,30,57)
+    end
+    update()
+    task.spawn(function()
+        local ending=baseCooldowns[slot]
+        while os.clock()<ending do task.wait(0.2);update() end
+        update()
+    end)
+end
 local function updateStyleCooldown(skillId:string,duration:number)
     styleCooldowns[skillId]=os.clock()+duration
     buildStyleButtons()
@@ -93,10 +116,16 @@ local function updateStyleCooldown(skillId:string,duration:number)
 end
 player:GetAttributeChangedSignal("EclipseCombatStyle"):Connect(buildStyleButtons)
 feedback.OnClientEvent:Connect(function(kind,a,b,c,d,e,f)
-    if kind=="StyleSkill" and typeof(e)=="string" and typeof(d)=="number" then
+    if kind=="Skill" and typeof(a)=="number" and typeof(e)=="number" and typeof(f)=="string" then
+        updateBaseCooldown(a,f,e)
+    elseif kind=="StyleSkill" and typeof(e)=="string" and typeof(d)=="number" then
         updateStyleCooldown(e,d)
         if styleFrame then styleFrame.Visible=true end
     elseif kind=="Cooldown" and typeof(a)=="string" then
+        local remaining=tonumber(b) or 0
+        for slot,id in pairs(baseSkillIds) do if id==a then updateBaseCooldown(slot,id,remaining) end end
+        if currentStyle() then styleCooldowns[a]=os.clock()+remaining;buildStyleButtons() end
+        ensureGui()
         local toast=Instance.new("TextLabel");toast.Size=UDim2.new(0.4,0,0,30);toast.Position=UDim2.new(0.3,0,0.18,0)
         toast.BackgroundColor3=Color3.fromRGB(35,28,48);toast.TextColor3=Color3.fromRGB(255,225,185)
         toast.Text="Aguarde "..string.format("%.1f",tonumber(b) or 0).."s";toast.Font=Enum.Font.GothamBold
@@ -109,9 +138,9 @@ if UserInputService.TouchEnabled then
     addButton("LightAttack","ATQ",UDim2.new(1,-148,1,-176),function() send("Light") end)
     addButton("HeavyAttack","FORTE",UDim2.new(1,-78,1,-245),function() send("Heavy") end)
     addButton("Dodge","ESQ",UDim2.new(1,-220,1,-105),function() send("Dodge") end)
-    addButton("Skill1","H1",UDim2.new(1,-220,1,-178),function() send("Skill",1) end)
-    addButton("Skill2","H2",UDim2.new(1,-148,1,-248),function() send("Skill",2) end)
-    addButton("Skill3","H3",UDim2.new(1,-78,1,-315),function() send("Skill",3) end)
+    baseSkillButtons[1]=addButton("Skill1","H1",UDim2.new(1,-220,1,-178),function() send("Skill",1) end)
+    baseSkillButtons[2]=addButton("Skill2","H2",UDim2.new(1,-148,1,-248),function() send("Skill",2) end)
+    baseSkillButtons[3]=addButton("Skill3","H3",UDim2.new(1,-78,1,-315),function() send("Skill",3) end)
     local block=addButton("Block","DEF",UDim2.new(1,-220,1,-250),function() end)
     block.InputBegan:Connect(function(input)
         if input.UserInputType==Enum.UserInputType.Touch or input.UserInputType==Enum.UserInputType.MouseButton1 then send("BlockStart") end
