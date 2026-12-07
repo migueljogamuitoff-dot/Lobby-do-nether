@@ -31,10 +31,20 @@ local function enemy(m:Model):boolean
 end
 local function hit(p:Player,m:Model,damage:number,element:string?)
  local hum=m:FindFirstChildOfClass("Humanoid");local root=m:FindFirstChild("HumanoidRootPart")
- if not enemy(m) or not hum or not root or hum.Health<=0 then return end
+ local targetPlayer=Players:GetPlayerFromCharacter(m)
+ local pvpAllowed=targetPlayer~=nil and targetPlayer~=p and p:GetAttribute("EclipsePvPEnabled")==true and targetPlayer:GetAttribute("EclipsePvPEnabled")==true
+ if (not enemy(m) and not pvpAllowed) or not hum or not root or hum.Health<=0 then return end
  m:SetAttribute("LastDamagerUserId",p.UserId)
  local final=damage*(p:GetAttribute("EclipseClassAbilityDamageMultiplier") or 1)
  if element=="Wind" and (p:GetAttribute("EclipseClassWeaponBonus")=="Bow" or p:GetAttribute("EclipseClassWeaponBonus")=="All") then final*=1.12 end
+ if targetPlayer then
+  local targetChar=targetPlayer.Character
+  final*=0.6
+  if targetChar and targetChar:GetAttribute("EclipseBlocking")==true then final*=0.48 end
+  final*=math.clamp(targetPlayer:GetAttribute("EclipseClassDefenseMultiplier") or 1,0.35,1.5)
+  final*=1-math.clamp((targetChar and targetChar:GetAttribute("EclipseDefense") or 0)/120,0,0.55)
+  p:SetAttribute("EclipsePvPCombatUntil",os.clock()+12);targetPlayer:SetAttribute("EclipsePvPCombatUntil",os.clock()+12)
+ end
  hum:TakeDamage(final)
  if element then
   m:SetAttribute("EclipseElement",element)
