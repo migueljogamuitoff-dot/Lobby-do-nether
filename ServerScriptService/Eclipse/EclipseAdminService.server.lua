@@ -119,7 +119,7 @@ Action.OnServerEvent:Connect(function(player:Player,command:string,data:any)
         else tell(player,"Tag não permitida. Tags especiais só podem ser atribuídas por você.") end
     elseif command=="SpawnHeadlessRider" then
         local location=tostring(data.Location or "Random")
-        local validLocations={Front=true,Random=true,Emberfall=true,Luminara=true,Noxvale=true,Sylvaris=true,Greywatch=true,Oakgrove=true,Lakefall=true,Ashport=true}
+        local validLocations={Front=true,Random=true,Emberfall=true,Luminara=true,Noxvale=true,Sylvaris=true,Greywatch=true,Oakgrove=true,Lakefall=true,Ashport=true,Noelheim=true}
         if not validLocations[location] then tell(player,"Local de aparição inválido.");return end
         eventControl:Fire("SpawnHeadlessRider",location,0,player)
         tell(player,"Comando enviado: Cavaleiro Sem Cabeça • "..location..".")
