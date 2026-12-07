@@ -89,7 +89,7 @@ feedback.OnClientEvent:Connect(function(kind:any,value:any,remaining:any)
  elseif kind=="Ability" then
   local old=title.Text;title.Text=tostring(value);task.delay(1.3,function() if title.Parent then title.Text=old end end)
  elseif kind=="SummonLimit" then title.Text="LIMITE: 2 SERVOS";task.delay(1.4,function() if title.Parent then title.Text="HABILIDADES" end end)
- elseif kind=="NeedWeapon" then title.Text="EQUIPE UMA ESPADA";task.delay(1.4,function() if title.Parent then title.Text="HABILIDADES" end end)
+ elseif kind=="NeedWeapon" then title.Text=player:GetAttribute("EclipseClass")=="Archer" and "EQUIPE UM ARCO" or "EQUIPE UMA ARMA";task.delay(1.4,function() if title.Parent then title.Text="HABILIDADES" end end)
  elseif kind=="NeedTarget" then title.Text="NENHUM ALVO PRÓXIMO";task.delay(1.4,function() if title.Parent then title.Text="HABILIDADES" end end)
  end
 end)
