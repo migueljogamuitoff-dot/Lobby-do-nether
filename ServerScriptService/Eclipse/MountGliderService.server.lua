@@ -92,11 +92,57 @@ local function createMount(player:Player,mountId:string)
         table.insert(legs,joint)
     end end
     local tail=makePart(model,"Tail",Vector3.new(0.4,2.3,0.45),body.CFrame*CFrame.new(0,0.3,2.15)*CFrame.Angles(math.rad(-25),0,0),trimColor,Enum.Material.SmoothPlastic);weld(body,tail)
+    if def.Kind=="Sleigh" then
+        -- A proper flying sleigh replaces the generic horse silhouette.
+        for _,partName in ipairs({"Body","Neck","Head","Muzzle","Saddle","Tail"}) do
+            local oldPart=model:FindFirstChild(partName)
+            if oldPart and oldPart:IsA("BasePart") then oldPart.Transparency=1 end
+        end
+        for _,oldPart in ipairs(model:GetChildren()) do
+            if oldPart:IsA("BasePart") and oldPart.Name=="Leg" then oldPart.Transparency=1 end
+        end
+        local sledBase=makePart(model,"SleighBody",Vector3.new(4.7,1.15,6.1),mountRoot.CFrame*CFrame.new(0,1.65,0.75),Color3.fromRGB(139,35,52),Enum.Material.WoodPlanks);weld(mountRoot,sledBase)
+        local seatBack=makePart(model,"SleighBack",Vector3.new(4.5,2.6,0.45),sledBase.CFrame*CFrame.new(0,1.45,2.6),Color3.fromRGB(170,43,57),Enum.Material.Wood);weld(mountRoot,seatBack)
+        local cushion=makePart(model,"SleighCushion",Vector3.new(3.6,0.35,2.2),sledBase.CFrame*CFrame.new(0,0.78,0.65),Color3.fromRGB(242,220,182),Enum.Material.Fabric);weld(mountRoot,cushion)
+        for side=-1,1,2 do
+            local runner=makePart(model,"GoldenSleighRunner",Vector3.new(0.25,0.3,7.6),sledBase.CFrame*CFrame.new(side*2.3,-0.8,0.3),Color3.fromRGB(244,192,82),Enum.Material.Metal);weld(mountRoot,runner)
+            local runnerCurl=makePart(model,"SleighRunnerCurl",Vector3.new(0.25,1.5,0.3),runner.CFrame*CFrame.new(0,0.6,-3.55)*CFrame.Angles(math.rad(28),0,0),runner.Color,Enum.Material.Metal);weld(mountRoot,runnerCurl)
+            local bell=makePart(model,"SleighBell",Vector3.new(0.45,0.45,0.45),sledBase.CFrame*CFrame.new(side*1.9,0.9,-2.6),Color3.fromRGB(255,220,90),Enum.Material.Neon);bell.Shape=Enum.PartType.Ball;weld(mountRoot,bell)
+            local rein=makePart(model,"GoldenRein",Vector3.new(0.12,0.12,4.5),sledBase.CFrame*CFrame.new(side*1.55,1.05,-4.25)*CFrame.Angles(math.rad(5),0,0),Color3.fromRGB(241,183,73),Enum.Material.Neon);weld(mountRoot,rein)
+        end
+        local sack=makePart(model,"GiftSack",Vector3.new(2.1,2.4,2.1),sledBase.CFrame*CFrame.new(0,1.55,1.2),Color3.fromRGB(76,135,79),Enum.Material.Fabric);sack.Shape=Enum.PartType.Ball;weld(mountRoot,sack)
+        local star=makePart(model,"SleighNorthStar",Vector3.new(0.35,1.4,0.35),sledBase.CFrame*CFrame.new(0,2.6,-2.1),Color3.fromRGB(255,225,111),Enum.Material.Neon);weld(mountRoot,star)
+        local starLight=Instance.new("PointLight");starLight.Color=Color3.fromRGB(255,220,120);starLight.Range=26;starLight.Brightness=2.1;starLight.Parent=star
+        for side=-1,1,2 do
+            local deerRoot=makePart(model,"ReindeerRoot",Vector3.new(1.2,1.0,1.8),mountRoot.CFrame*CFrame.new(side*1.25,0.9,-6.2),Color3.fromRGB(126,78,48),Enum.Material.SmoothPlastic);weld(mountRoot,deerRoot)
+            local deerNeck=makePart(model,"ReindeerNeck",Vector3.new(0.75,1.5,0.8),deerRoot.CFrame*CFrame.new(0,0.9,-0.55),Color3.fromRGB(145,91,53),Enum.Material.SmoothPlastic);weld(mountRoot,deerNeck)
+            local deerHead=makePart(model,"ReindeerHead",Vector3.new(0.85,0.95,1.0),deerNeck.CFrame*CFrame.new(0,0.65,-0.55),Color3.fromRGB(159,105,64),Enum.Material.SmoothPlastic);weld(mountRoot,deerHead)
+            local nose=makePart(model,"ReindeerNose",Vector3.new(0.36,0.36,0.28),deerHead.CFrame*CFrame.new(0,-0.08,-0.55),side==1 and Color3.fromRGB(255,65,75) or Color3.fromRGB(225,220,207),Enum.Material.Neon);nose.Shape=Enum.PartType.Ball;weld(mountRoot,nose)
+            if side==1 then
+                local noseGlow=Instance.new("PointLight");noseGlow.Color=Color3.fromRGB(255,69,73);noseGlow.Range=10;noseGlow.Brightness=1.2;noseGlow.Parent=nose
+            end
+            for antlerSide=-1,1,2 do
+                local antler=makePart(model,"ReindeerAntler",Vector3.new(0.16,1.8,0.16),deerHead.CFrame*CFrame.new(antlerSide*0.34,0.85,0.05)*CFrame.Angles(0,0,math.rad(antlerSide*16)),Color3.fromRGB(236,216,175),Enum.Material.SmoothPlastic);weld(mountRoot,antler)
+                for tine=1,2 do
+                    local branch=makePart(model,"AntlerBranch",Vector3.new(0.12,0.78,0.12),antler.CFrame*CFrame.new(antlerSide*0.22,0.35+tine*0.25,0),antler.Color,Enum.Material.SmoothPlastic);weld(mountRoot,branch)
+                end
+            end
+            for legSide=-1,1,2 do for front=-1,1,2 do
+                local leg=makePart(model,"ReindeerLeg",Vector3.new(0.2,1.4,0.24),deerRoot.CFrame*CFrame.new(legSide*0.36,-0.95,front*0.55),Color3.fromRGB(75,49,38),Enum.Material.SmoothPlastic);weld(mountRoot,leg)
+            end end
+        end
+        local magic=Instance.new("ParticleEmitter");magic.Name="SleighStardust"
+        magic.Texture="rbxasset://textures/particles/sparkles_main.dds";magic.Rate=18;magic.Lifetime=NumberRange.new(0.6,1.4)
+        magic.Speed=NumberRange.new(2,5);magic.SpreadAngle=Vector2.new(180,180);magic.LightEmission=0.9
+        magic.Color=ColorSequence.new(Color3.fromRGB(255,225,138),Color3.fromRGB(171,223,255))
+        magic.Parent=mountRoot
+    end
+
     local mountWings=Instance.new("Folder");mountWings.Name="MountWings";mountWings.Parent=model
     local canFly=def.Flying==true or mountId=="RiftDrake"
     model:SetAttribute("EclipseFlyingMount",canFly)
     model:SetAttribute("EclipseMountWingsActive",mountId~=DynastyCatalog.OwnerMount.Id and canFly)
-    if canFly then
+    if canFly and def.Kind~="Sleigh" then
         local wingColor=def.Kind=="Celestial" and Color3.fromRGB(255,244,217) or Color3.fromRGB(131,99,169)
         for side=-1,1,2 do
             local wing=makePart(mountWings,"FlightWing",Vector3.new(0.35,0.5,6.5),body.CFrame*CFrame.new(side*1.55,1.2,0)*CFrame.Angles(0,0,math.rad(side*16)),wingColor,Enum.Material.Fabric)
