@@ -282,6 +282,14 @@ action.OnServerEvent:Connect(function(p:Player,move:any,spell:any)
      if tr and th and th.Health>0 then local d=(tr.Position-charRoot.Position).Magnitude;if d<nearest then nearest=d;target=candidate end end
     end
    end
+   if p:GetAttribute("EclipsePvPEnabled")==true then
+    for _,other in ipairs(Players:GetPlayers()) do
+     if other~=p and other:GetAttribute("EclipsePvPEnabled")==true and (other:GetAttribute("EclipsePvPCombatUntil") or 0)>os.clock() then
+      local otherChar=other.Character;local otherRoot=otherChar and otherChar:FindFirstChild("HumanoidRootPart") :: BasePart?;local otherHum=otherChar and otherChar:FindFirstChildOfClass("Humanoid")
+      if otherChar and otherRoot and otherHum and otherHum.Health>0 then local d=(otherRoot.Position-charRoot.Position).Magnitude;if d<nearest then nearest=d;target=otherChar end end
+     end
+    end
+   end
    if not target then feedback:FireClient(p,"NeedTarget");return end
    local tr=target:FindFirstChild("HumanoidRootPart") :: BasePart?
    if tr then
