@@ -73,7 +73,7 @@ feedback.OnClientEvent:Connect(function(kind:any,value:any,remaining:any)
   local old=buttons.Parry.Text;buttons.Parry.Text="PARRY PERFEITO!";buttons.Parry.BackgroundColor3=Color3.fromRGB(49,139,105)
   task.delay(0.8,function() if buttons.Parry.Parent then buttons.Parry.Text=old;buttons.Parry.BackgroundColor3=Color3.fromRGB(62,45,86) end end)
  elseif kind=="Cooldown" then
-  local map={ThrowSword={"Throw"},Arrow={"Arrow"},Spell={"Fire","Frost","Arcane"},Summon={"Summon"},Parry={"Parry"}}
+  local map={ThrowSword={"Throw"},Arrow={"Arrow"},Spell={"Fire","Frost","Arcane"},Summon={"Summon"},Parry={"Parry"},Assassin_SmokeVeil={"SmokeVeil"},Assassin_ShadowStep={"ShadowStep"},Assassin_Execution={"Execution"}}
   local ids=map[tostring(value)]
   if ids then
    local originals={Throw="ARREMESSAR ESPADA  •  T",Arrow="ARCO  •  B",Fire="FOGO  •  4",Frost="GELO  •  5",Arcane="ARCANO  •  6",Summon="INVOCAR  •  V",Parry="PARRY  •  E"}
@@ -90,5 +90,6 @@ feedback.OnClientEvent:Connect(function(kind:any,value:any,remaining:any)
   local old=title.Text;title.Text=tostring(value);task.delay(1.3,function() if title.Parent then title.Text=old end end)
  elseif kind=="SummonLimit" then title.Text="LIMITE: 2 SERVOS";task.delay(1.4,function() if title.Parent then title.Text="HABILIDADES" end end)
  elseif kind=="NeedWeapon" then title.Text="EQUIPE UMA ESPADA";task.delay(1.4,function() if title.Parent then title.Text="HABILIDADES" end end)
+ elseif kind=="NeedTarget" then title.Text="NENHUM ALVO PRÓXIMO";task.delay(1.4,function() if title.Parent then title.Text="HABILIDADES" end end)
  end
 end)
