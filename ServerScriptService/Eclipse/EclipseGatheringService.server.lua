@@ -54,6 +54,8 @@ local function makeNode(kind:string,pos:Vector3,index:number)
     elseif kind=="Herb" then
         part.Size=Vector3.new(2.4,1.2,2.4);part.Shape=Enum.PartType.Ball;part.Position=base+Vector3.new(0,0.7,0)
         part.Color=Color3.fromRGB(100,183,109);part.Material=Enum.Material.Grass
+        CollectionService:AddTag(part,"EclipseWindBush")
+        part:SetAttribute("WindStrength",0.075)
     elseif kind=="Fishing" then
         part.Size=Vector3.new(3,0.5,3);part.Shape=Enum.PartType.Cylinder;part.Position=base+Vector3.new(0,0.35,0)
         part.Transparency=0.35;part.Color=Color3.fromRGB(81,164,219);part.Material=Enum.Material.Neon
