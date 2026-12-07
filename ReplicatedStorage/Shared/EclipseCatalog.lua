@@ -21,7 +21,6 @@ Catalog.Items = {
     Kingsbane={Name="Kingsbane",Type="Weapon",Stack=1,Rarity="Legendary",WeaponArchetype="HeavySword",Power=38,Description="Uma lâmina colossal que desperta após um golpe carregado."},
     Moonfang={Name="Presa Lunar",Type="Weapon",Stack=1,Rarity="Epic",WeaponArchetype="DualBlades",Power=23,Description="Duas lâminas que favorecem velocidade e esquiva."},
     HollowSpear={Name="Lança do Oco",Type="Weapon",Stack=1,Rarity="Mythic",WeaponArchetype="Spear",Power=46,Description="Uma arma antiga que perfura guardas."},
-}
 
     -- ECLIPSE professions and gathering materials
     Carrot={Name="Cenoura",Type="Material",Stack=99,Rarity="Common",Description="Cenouras frescas para atrair coelhos."},
@@ -42,12 +41,14 @@ Catalog.Items = {
     DungeonKey={Name="Chave de Masmorra",Type="Material",Stack=10,Rarity="Rare",Description="Permite acessar portais de masmorra."},
     VoidEssence={Name="Essência do Vazio",Type="Material",Stack=99,Rarity="Epic",Description="Essência concentrada de fendas."},
     RoyalSeal={Name="Selo Real",Type="Material",Stack=20,Rarity="Legendary",Description="Selo que representa lealdade a um reino."},
+}
 
 Catalog.Weapons = {
     TrainingBlade={Name="Lâmina de Treino",Archetype="LightSword",Rarity="Common",Damage=12,Reach=8,AttackSpeed=1.25,AnimationSet="Light"},
     Moonfang={Name="Presa Lunar",Archetype="DualBlades",Rarity="Epic",Damage=23,Reach=8,AttackSpeed=1.5,AnimationSet="Dual"},
     Kingsbane={Name="Kingsbane",Archetype="HeavySword",Rarity="Legendary",Damage=38,Reach=11,AttackSpeed=0.72,AnimationSet="Heavy"},
     HollowSpear={Name="Lança do Oco",Archetype="Spear",Rarity="Mythic",Damage=46,Reach=13,AttackSpeed=0.88,AnimationSet="Spear"},
+    BloodMoonEdge={Name="Lâmina da Lua Sangrenta",Archetype="LightSword",Rarity="Mythic",Damage=112,Reach=12,AttackSpeed=1.08,AnimationSet="Light",Description="Uma lâmina que carrega a última promessa de Kael."},
 }
 
 Catalog.SkillTrees = {
@@ -124,6 +125,7 @@ Catalog.Armors = {
     Moonweave={Name="Manto Lunar",Weight=4,Defense=4,StaminaCost=0.92,Rarity="Rare"},
     Knight={Name="Placas do Juramento",Weight=17,Defense=16,StaminaCost=1.32,Rarity="Epic"},
     Abyssal={Name="Couraça Abissal",Weight=13,Defense=13,StaminaCost=1.22,Rarity="Legendary"},
+    DeathKnightArmor={Name="Armadura do Cavaleiro Sem Cabeça",Weight=8,Defense=45,StaminaCost=1.05,Rarity="Mythic"},
 }
 Catalog.Mounts = {
     AshenSteed={Name="Corcel das Cinzas",Price=0,Speed=34,StaminaDrain=5,Description="Montaria inicial de exploração."},
