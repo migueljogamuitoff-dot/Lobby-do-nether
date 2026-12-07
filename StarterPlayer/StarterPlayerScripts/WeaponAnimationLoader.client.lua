@@ -65,7 +65,8 @@ local function updateSet()
     local tool=character:FindFirstChildOfClass("Tool")
     local kind=tool and (tool:GetAttribute("EclipseWeaponSet") or tool:GetAttribute("EclipseWeaponType") or tool:GetAttribute("WeaponType"))
     weaponSet=typeof(kind)=="string" and kind or "Fists"
-    if weaponSet=="Daggers" then weaponSet="Dual" end
+    local aliases={Daggers="Dual",Katana="Sword",Greatsword="Heavy",Scythe="Heavy",Mace="Heavy",Claws="Dual",Lance="Spear",Crossbow="Bow",FishingRod="Staff",Hoe="Pickaxe",Sickle="Dual"}
+    weaponSet=aliases[weaponSet] or weaponSet
     if weaponSet~=currentSet then loadSet(character,weaponSet) end
 end
 local function bind(model:Model)
