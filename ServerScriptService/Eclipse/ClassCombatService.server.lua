@@ -221,6 +221,38 @@ action.OnServerEvent:Connect(function(p:Player,move:any,spell:any)
   else
    projectile(p,"Fireball",74,88,115,"Fire");feedback:FireClient(p,"Ability","Bola de Fogo")
   end
+ elseif move=="AssassinSkill" then
+  if not allowed(p,{"Assassin"}) then return end
+  local skill=typeof(spell)=="string" and spell or ""
+  local charRoot=root
+  if skill=="SmokeVeil" then
+   if not ready(p,"Assassin_SmokeVeil",28) then return end
+   char:SetAttribute("EclipseStealthActiveUntil",os.clock()+8)
+   local smoke=Instance.new("Part");smoke.Name="AssassinSmoke";smoke.Shape=Enum.PartType.Ball;smoke.Size=Vector3.new(10,10,10);smoke.Transparency=0.72;smoke.Material=Enum.Material.Neon;smoke.Color=Color3.fromRGB(74,67,105);smoke.Anchored=true;smoke.CanCollide=false;smoke.CFrame=charRoot.CFrame;smoke.Parent=workspace;Debris:AddItem(smoke,1.4)
+   feedback:FireClient(p,"Ability","Véu das Sombras • furtividade por 8s")
+  elseif skill=="ShadowStep" then
+   if not ready(p,"Assassin_ShadowStep",12) then return end
+   char:SetAttribute("EclipseInvulnerable",true);charRoot.AssemblyLinearVelocity=charRoot.CFrame.LookVector*78+Vector3.new(0,8,0)
+   task.delay(0.28,function() if char.Parent then char:SetAttribute("EclipseInvulnerable",false) end end)
+   feedback:FireClient(p,"Ability","Passo Sombrio")
+  elseif skill=="Execution" then
+   if not ready(p,"Assassin_Execution",18) then return end
+   local target:Model?;local nearest=14
+   for _,candidate in ipairs(CollectionService:GetTagged("EclipseMonster")) do
+    if candidate:IsA("Model") and candidate.Parent then
+     local tr=candidate:FindFirstChild("HumanoidRootPart") :: BasePart?;local th=candidate:FindFirstChildOfClass("Humanoid")
+     if tr and th and th.Health>0 then local d=(tr.Position-charRoot.Position).Magnitude;if d<nearest then nearest=d;target=candidate end end
+    end
+   end
+   if not target then feedback:FireClient(p,"NeedTarget");return end
+   local tr=target:FindFirstChild("HumanoidRootPart") :: BasePart?
+   if tr then
+    local behind=tr.Position-tr.CFrame.LookVector*3
+    charRoot.CFrame=CFrame.lookAt(behind,tr.Position)
+    hit(p,target,112,"Shadow")
+    feedback:FireClient(p,"Ability","Execução Sombria")
+   end
+  end
  elseif move=="Summon" then
   if not allowed(p,{"Necromancer"}) then return end
   local list=summons[p.UserId] or {};summons[p.UserId]=list
