@@ -309,8 +309,9 @@ le=cf(0,0,0,-28,0,0); re=cf(0,0,0,-28,0,0)
 end
 return {
 Root=root, Waist=waist, Neck=neck,
-LeftShoulder=ls, RightShoulder=rs,
-LeftElbow=le, RightElbow=re, LeftWrist=lw, RightWrist=rw,
+LeftShoulder=fixArmPitch(ls), RightShoulder=fixArmPitch(rs),
+LeftElbow=fixArmPitch(le), RightElbow=fixArmPitch(re),
+LeftWrist=fixArmPitch(lw), RightWrist=fixArmPitch(rw),
 LeftHip=lh, RightHip=rh, LeftKnee=lk, RightKnee=rk,
 LeftAnkle=la, RightAnkle=ra,
 }
