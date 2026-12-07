@@ -169,7 +169,6 @@ panelCommand.Name="EclipseAdminPanelCommand"
 panelCommand.PrimaryAlias="/painel"
 panelCommand.SecondaryAlias="/adminpainel"
 panelCommand.AutocompleteVisible=false
-panelCommand.Enabled=true
 panelCommand.Parent=TextChatService
 panelCommand.Triggered:Connect(function(originTextSource)
     local caller=originTextSource and Players:GetPlayerByUserId(originTextSource.UserId)
