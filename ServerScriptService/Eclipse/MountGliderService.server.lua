@@ -6,6 +6,7 @@ local Workspace=game:GetService("Workspace")
 local RunService=game:GetService("RunService")
 local CollectionService=game:GetService("CollectionService")
 local Catalog=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseCatalog"))
+local DynastyCatalog=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseDynastyCatalog"))
 local adventureFolder=ReplicatedStorage:WaitForChild("EclipseAdventure")
 local MountAction=adventureFolder:FindFirstChild("MountAction") or Instance.new("RemoteEvent")
 MountAction.Name="MountAction";MountAction.Parent=adventureFolder
@@ -20,11 +21,25 @@ end
 local function weld(a:BasePart,b:BasePart)
     local w=Instance.new("WeldConstraint");w.Part0=a;w.Part1=b;w.Parent=b;return w
 end
-local function createMount(player:Player,mountId:string)
-    local def=Catalog.Mounts[mountId];if not def then return end
+local function getMountDefinition(player:Player,mountId:string)
+    if mountId==DynastyCatalog.OwnerMount.Id then
+        if player.Name:lower()~=DynastyCatalog.Owner.Username:lower() then return nil end
+        return DynastyCatalog.OwnerMount
+    end
+    for _,tier in pairs(DynastyCatalog.Mounts) do
+        for _,entry in ipairs(tier) do if entry.Id==mountId then return entry end end
+    end
+    return Catalog.Mounts[mountId]
+end
+local function ownsMount(player:Player,mountId:string)
     local adventure=_G.EclipseAdventureService
     local data=adventure and adventure.GetData(player)
-    if not data or not data.OwnedMounts[mountId] then return end
+    if data and data.OwnedMounts and data.OwnedMounts[mountId] then return true end
+    local dynasty=_G.EclipseDynastyService
+    return dynasty and dynasty.GetMount and dynasty.GetMount(player,mountId)==true
+end
+local function createMount(player:Player,mountId:string)
+    local def=getMountDefinition(player,mountId);if not def or not ownsMount(player,mountId) then return end
     local char=player.Character;local root=char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
     local hum=char and char:FindFirstChildOfClass("Humanoid")
     if not root or not hum or hum.Health<=0 then return end
@@ -32,9 +47,13 @@ local function createMount(player:Player,mountId:string)
 
     local model=Instance.new("Model");model.Name=mountId;model:SetAttribute("OwnerUserId",player.UserId)
     local bodyColor=mountId=="MoonStag" and Color3.fromRGB(180,190,210)
+        or (def.Kind=="Celestial" and Color3.fromRGB(236,227,198))
+        or (def.Kind=="Drake" and Color3.fromRGB(72,50,104))
         or mountId=="RiftDrake" and Color3.fromRGB(72,50,104)
         or Color3.fromRGB(87,61,54)
     local trimColor=mountId=="MoonStag" and Color3.fromRGB(104,145,178)
+        or (def.Kind=="Celestial" and Color3.fromRGB(255,211,111))
+        or (def.Kind=="Drake" and Color3.fromRGB(173,92,255))
         or mountId=="RiftDrake" and Color3.fromRGB(173,92,255)
         or Color3.fromRGB(104,72,61)
     local mountRoot=Instance.new("Part");mountRoot.Name="MountRoot";mountRoot.Size=Vector3.new(3,1.4,4.4)
@@ -51,7 +70,7 @@ local function createMount(player:Player,mountId:string)
     end
     local saddle=makePart(model,"Saddle",Vector3.new(2,0.42,2.1),body.CFrame*CFrame.new(0,1.45,0.25),Color3.fromRGB(45,31,36),Enum.Material.Fabric);weld(body,saddle)
     local seat=Instance.new("VehicleSeat");seat.Name="RiderSeat";seat.Size=Vector3.new(1.5,0.5,1.5)
-    seat.CFrame=body.CFrame*CFrame.new(0,1.75,0.25);seat.Transparency=1;seat.CanCollide=false;seat.MaxSpeed=def.Speed
+    seat.CFrame=body.CFrame*CFrame.new(0,1.75,0.25);seat.Transparency=1;seat.CanCollide=false;seat.MaxSpeed=def.Speed or 34
     seat.Torque=12000;seat.TurnSpeed=2;seat.Parent=model;weld(body,seat)
     local legs={}
     for x=-1,1,2 do for z=-1,1,2 do
@@ -62,6 +81,23 @@ local function createMount(player:Player,mountId:string)
         table.insert(legs,joint)
     end end
     local tail=makePart(model,"Tail",Vector3.new(0.4,2.3,0.45),body.CFrame*CFrame.new(0,0.3,2.15)*CFrame.Angles(math.rad(-25),0,0),trimColor,Enum.Material.SmoothPlastic);weld(body,tail)
+    local mountWings=Instance.new("Folder");mountWings.Name="MountWings";mountWings.Parent=model
+    local canFly=def.Flying==true or mountId=="RiftDrake"
+    model:SetAttribute("EclipseFlyingMount",canFly)
+    model:SetAttribute("EclipseMountWingsActive",mountId~=DynastyCatalog.OwnerMount.Id and canFly)
+    if canFly then
+        local wingColor=def.Kind=="Celestial" and Color3.fromRGB(255,244,217) or Color3.fromRGB(131,99,169)
+        for side=-1,1,2 do
+            local wing=makePart(mountWings,"FlightWing",Vector3.new(0.35,0.5,6.5),body.CFrame*CFrame.new(side*1.55,1.2,0)*CFrame.Angles(0,0,math.rad(side*16)),wingColor,Enum.Material.Fabric)
+            wing.Massless=true;weld(body,wing)
+            local feather=makePart(mountWings,"FlightFeather",Vector3.new(0.22,3.4,0.6),body.CFrame*CFrame.new(side*2.0,1.0,-2)*CFrame.Angles(math.rad(-30),0,math.rad(side*18)),wingColor,Enum.Material.SmoothPlastic)
+            feather.Massless=true;weld(body,feather)
+        end
+        if mountId==DynastyCatalog.OwnerMount.Id then
+            local halo=makePart(model,"SovereignCrown",Vector3.new(0.18,0.18,2.3),head.CFrame*CFrame.new(0,1.5,0)*CFrame.Angles(math.rad(90),0,0),Color3.fromRGB(255,220,115),Enum.Material.Neon)
+            halo.Shape=Enum.PartType.Cylinder;weld(head,halo)
+        end
+    end
     if mountId=="MoonStag" then
         for side=-1,1,2 do
             local antler=makePart(model,"MoonAntler",Vector3.new(0.18,1.75,0.18),head.CFrame*CFrame.new(side*0.46,1.0,0.05)*CFrame.Angles(0,0,math.rad(side*18)),Color3.fromRGB(155,193,220),Enum.Material.Metal)
@@ -85,7 +121,7 @@ local function createMount(player:Player,mountId:string)
         seat:Sit(hum)
         pcall(function() mountRoot:SetNetworkOwner(player) end)
     end)
-    local emptySince:number?
+    local emptySince:number?\n    local flightAttachment=Instance.new("Attachment");flightAttachment.Name="MountFlightAttachment";flightAttachment.Parent=mountRoot\n    local flightForce=Instance.new("VectorForce");flightForce.Name="MountFlightForce";flightForce.Attachment0=flightAttachment;flightForce.RelativeTo=Enum.ActuatorRelativeTo.World;flightForce.ApplyAtCenterOfMass=true;flightForce.Parent=mountRoot
     local connection
     connection=RunService.Heartbeat:Connect(function(dt)
         if not model.Parent or not seat.Parent then connection:Disconnect();return end
@@ -101,8 +137,18 @@ local function createMount(player:Player,mountId:string)
         local throttle=seat.ThrottleFloat
         local steer=seat.SteerFloat
         local velocity=mountRoot.AssemblyLinearVelocity
-        mountRoot.AssemblyLinearVelocity=Vector3.new(mountRoot.CFrame.LookVector.X*throttle*def.Speed,velocity.Y,mountRoot.CFrame.LookVector.Z*throttle*def.Speed)
-        mountRoot.AssemblyAngularVelocity=Vector3.new(0,-steer*def.Speed*0.055,0)
+        local speed=def.Speed or 34
+        local flying=canFly and model:GetAttribute("EclipseMountWingsActive")==true
+        local vertical=model:GetAttribute("EclipseMountVertical") or 0
+        if flying then
+            flightForce.Force=Vector3.new(0,mountRoot.AssemblyMass*Workspace.Gravity*0.92,0)
+            local climb=vertical*speed*0.55
+            mountRoot.AssemblyLinearVelocity=Vector3.new(mountRoot.CFrame.LookVector.X*throttle*speed,climb,mountRoot.CFrame.LookVector.Z*throttle*speed)
+        else
+            flightForce.Force=Vector3.zero
+            mountRoot.AssemblyLinearVelocity=Vector3.new(mountRoot.CFrame.LookVector.X*throttle*speed,velocity.Y,mountRoot.CFrame.LookVector.Z*throttle*speed)
+        end
+        mountRoot.AssemblyAngularVelocity=Vector3.new(0,-steer*(def.Speed or 34)*0.055,0)
         local gait=os.clock()*math.max(3,math.abs(throttle)*11)
         for i,joint in ipairs(legs) do
             joint.Transform=CFrame.Angles(math.sin(gait+(i%2)*math.pi)*math.rad(22)*math.abs(throttle),0,0)
@@ -152,7 +198,22 @@ end
 MountAction.OnServerEvent:Connect(function(player,action,id)
     if action=="Mount" and typeof(id)=="string" then createMount(player,id)
     elseif action=="Glide" then setGlide(player,id~=false,typeof(id)=="string" and id or nil)
-    elseif action=="StopGlide" then setGlide(player,false) end
+    elseif action=="StopGlide" then setGlide(player,false)
+    elseif action=="MountWings" or action=="MountVertical" then
+        local model=activeMounts[player.UserId]
+        if not model or not model.Parent then return end
+        local seat=model:FindFirstChild("RiderSeat") :: VehicleSeat?
+        local humanoid=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+        if not seat or not humanoid or seat.Occupant~=humanoid or model:GetAttribute("EclipseFlyingMount")~=true then return end
+        if action=="MountWings" then
+            local on=model:GetAttribute("EclipseMountWingsActive")~=true
+            model:SetAttribute("EclipseMountWingsActive",on)
+            local folder=model:FindFirstChild("MountWings")
+            if folder then for _,wing in ipairs(folder:GetChildren()) do if wing:IsA("BasePart") then wing.Transparency=on and 0 or 1 end end end
+            model:SetAttribute("EclipseMountVertical",0)
+            Notice:FireClient(player,on and "Asas da montaria abertas." or "Asas da montaria recolhidas.")
+        elseif typeof(id)=="number" then model:SetAttribute("EclipseMountVertical",math.clamp(id,-1,1)) end
+    end
 end)
 Players.PlayerAdded:Connect(function(player)
     player:GetAttributeChangedSignal("EclipseGliding"):Connect(function()
