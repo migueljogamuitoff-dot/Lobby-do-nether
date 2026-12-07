@@ -77,7 +77,7 @@ if not ok or not boss or not boss:IsA("Model") then warn("[ECLIPSE] Could not bu
 boss.Name="Kael • O Último Juramento";boss.Parent=arena;CollectionService:AddTag(boss,"EclipseVFX");boss:PivotTo(CFrame.new(0,6,5)+ARENA_OFFSET)
 boss:SetAttribute("MonsterId","RuinKnight");boss:SetAttribute("MaxHealth",1850000)
 boss:SetAttribute("Damage",950);boss:SetAttribute("Speed",19);boss:SetAttribute("XPReward",75000)
-boss:SetAttribute("AttackDelay",1.35);boss:SetAttribute("EclipseBloodMoonBoss",true)
+boss:SetAttribute("AttackDelay",1.35);boss:SetAttribute("EclipseBloodMoonBoss",true);boss:SetAttribute("EclipseBossMaterial","BloodOathShard")
 local humanoid=boss:FindFirstChildOfClass("Humanoid")
 local root=boss:FindFirstChild("HumanoidRootPart") :: BasePart?
 local head=boss:FindFirstChild("Head") :: BasePart?
