@@ -169,7 +169,7 @@ local function spawnBloodSword()
     local base=worldPositionNearPlayer(620)
     local ground=Workspace:Raycast(base+Vector3.new(0,150,0),Vector3.new(0,-360,0))
     local pos=ground and ground.Position or base
-    local altar=Instance.new("Model");altar.Name="AltarOfTheRedMoon";altar.Parent=liveFolder
+    local altar=Instance.new("Model");altar.Name="AltarOfTheRedMoon";altar.Parent=liveFolder;CollectionService:AddTag(altar,"EclipseVFX")
     local plinth=Instance.new("Part");plinth.Name="BloodMoonAltar";plinth.Size=Vector3.new(8,3,8)
     plinth.Position=pos+Vector3.new(0,1.5,0);plinth.Anchored=true;plinth.Material=Enum.Material.Slate
     plinth.Color=Color3.fromRGB(49,28,39);plinth.Parent=altar
@@ -201,7 +201,7 @@ local function spawnBloodMoonGhost()
     local pos=worldPositionNearPlayer(520)
     local hit=Workspace:Raycast(pos+Vector3.new(0,120,0),Vector3.new(0,-280,0))
     if hit then pos=hit.Position end
-    local ghost=Instance.new("Model");ghost.Name="Mira • Eco da Lua";ghost.Parent=liveFolder
+    local ghost=Instance.new("Model");ghost.Name="Mira • Eco da Lua";ghost.Parent=liveFolder;CollectionService:AddTag(ghost,"EclipseVFX")
     local root=Instance.new("Part");root.Name="GhostRoot";root.Size=Vector3.new(2,3,1.3)
     root.Position=pos+Vector3.new(0,2,0);root.Anchored=true;root.CanCollide=false
     root.Transparency=0.38;root.Material=Enum.Material.Glass;root.Color=Color3.fromRGB(155,194,220);root.Parent=ghost;ghost.PrimaryPart=root
@@ -247,7 +247,7 @@ local function spawnMeteorBaby()
     local pos=worldPositionNearPlayer(680)
     local hit=Workspace:Raycast(pos+Vector3.new(0,160,0),Vector3.new(0,-360,0))
     if hit then pos=hit.Position end
-    local model=Instance.new("Model");model.Name="Filhote Meteórico";model.Parent=liveFolder
+    local model=Instance.new("Model");model.Name="Filhote Meteórico";model.Parent=liveFolder;CollectionService:AddTag(model,"EclipseVFX")
     local core=Instance.new("Part");core.Name="MeteorBabyCore";core.Shape=Enum.PartType.Ball
     core.Size=Vector3.new(3.1,2.7,3.1);core.Position=pos+Vector3.new(0,2,0)
     core.Anchored=true;core.CanCollide=true;core.Material=Enum.Material.Slate
@@ -306,7 +306,7 @@ local function spawnMeteor()
     local pos=worldPositionNearPlayer(90)+Vector3.new(0,120,0)
     local meteor=Instance.new("Part");meteor.Name="EclipseMeteor";meteor.Shape=Enum.PartType.Ball
     meteor.Size=Vector3.new(7,7,7);meteor.Position=pos;meteor.Material=Enum.Material.Neon
-    meteor.Color=Color3.fromRGB(255,111,53);meteor.CanCollide=false;meteor.Parent=liveFolder or Workspace
+    meteor.Color=Color3.fromRGB(255,111,53);meteor.CanCollide=false;meteor.Parent=liveFolder or Workspace;CollectionService:AddTag(meteor,"EclipseVFX")
     local fire=Instance.new("Fire");fire.Size=14;fire.Heat=16;fire.Parent=meteor
     local light=Instance.new("PointLight");light.Color=Color3.fromRGB(255,87,37);light.Range=32;light.Brightness=3;light.Parent=meteor
     local velocity=Instance.new("BodyVelocity");velocity.MaxForce=Vector3.new(1e7,1e7,1e7);velocity.Velocity=Vector3.new(rng:NextNumber(-8,8),-115,rng:NextNumber(-8,8));velocity.Parent=meteor
@@ -330,7 +330,7 @@ local function spawnGoldChest()
     local pos=worldPositionNearPlayer(65)
     local chest=Instance.new("Part");chest.Name="EventGoldChest";chest.Size=Vector3.new(4,2.8,3)
     chest.Position=pos+Vector3.new(0,1.5,0);chest.Anchored=true;chest.Color=Color3.fromRGB(210,157,52)
-    chest.Material=Enum.Material.Metal;chest.Parent=liveFolder or Workspace
+    chest.Material=Enum.Material.Metal;chest.Parent=liveFolder or Workspace;CollectionService:AddTag(chest,"EclipseVFX")
     local glow=Instance.new("PointLight");glow.Color=Color3.fromRGB(255,213,105);glow.Range=14;glow.Brightness=1.5;glow.Parent=chest
     local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Abrir";prompt.ObjectText="Baú da Corrida do Ouro"
     prompt.HoldDuration=1.3;prompt.MaxActivationDistance=12;prompt.Parent=chest
@@ -410,7 +410,7 @@ local function spawnUnicorn()
     if not liveFolder or unicornSpawned then return end
     unicornSpawned=true;unicornClaimed=false
     local pos=worldPositionNearPlayer(180)
-    local model=Instance.new("Model");model.Name="Unicórnio Ancestral";model.Parent=liveFolder
+    local model=Instance.new("Model");model.Name="Unicórnio Ancestral";model.Parent=liveFolder;CollectionService:AddTag(model,"EclipseVFX")
     local root=Instance.new("Part");root.Name="UnicornRoot";root.Size=Vector3.new(2.5,2.8,4.4);root.Position=pos+Vector3.new(0,2,0)
     root.Anchored=true;root.CanCollide=true;root.Color=Color3.fromRGB(247,239,250);root.Material=Enum.Material.SmoothPlastic;root.Parent=model;model.PrimaryPart=root
     local function unicornPart(name:string,size:Vector3,offset:Vector3,color:Color3,material:Enum.Material,shape:Enum.PartType?)
