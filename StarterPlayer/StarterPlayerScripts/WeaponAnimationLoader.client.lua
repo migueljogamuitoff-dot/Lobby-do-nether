@@ -1,52 +1,55 @@
 --!strict
--- ECLIPSE | Authored clip loader with procedural layer as fallback.
+-- ECLIPSE | Authored animation clips with procedural fallback.
 local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
-local combatFeedback=ReplicatedStorage:WaitForChild("EclipseCombat"):WaitForChild("Feedback") :: RemoteEvent
+local RunService=game:GetService("RunService")
 local player=Players.LocalPlayer
+local combatFolder=ReplicatedStorage:WaitForChild("EclipseCombat")
+local combatFeedback=combatFolder:WaitForChild("Feedback") :: RemoteEvent
 local Manifest=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("AnimationManifest"))
 local tracks:{[string]:AnimationTrack}={}
 local currentSet=""
 local currentTrack:AnimationTrack?
-
+local character:Model?
+local humanoid:Humanoid?
+local weaponSet="Fists"
 local function stopAll(fade:number)
-    for _,track in pairs(tracks) do
-        if track.IsPlaying then track:Stop(fade) end
-    end
+    for _,track in pairs(tracks) do if track.IsPlaying then track:Stop(fade) end end
+    currentTrack=nil
 end
-local function loadSet(character:Model,setName:string)
-    local humanoid=character:WaitForChild("Humanoid") :: Humanoid
-    local animator=humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator")
-    animator.Parent=humanoid
+local function loadSet(model:Model,setName:string)
+    local hum=model:WaitForChild("Humanoid") :: Humanoid
+    local animator=hum:FindFirstChildOfClass("Animator") or Instance.new("Animator")
+    animator.Parent=hum
     stopAll(0.12);table.clear(tracks);currentSet=setName
     local definitions=Manifest[setName]
-    if not definitions then humanoid:SetAttribute("EclipseUseAuthoredAnimation",false);return end
-    local loadedCount=0
+    if typeof(definitions)~="table" then hum:SetAttribute("EclipseUseAuthoredAnimation",false);return end
     local loadedLocomotion={Idle=false,Walk=false,Run=false}
     for name,id in pairs(definitions) do
-        if id~="" then
+        if typeof(id)=="string" and id~="" then
             local animation=Instance.new("Animation")
             animation.Name="Eclipse_"..setName.."_"..name
             animation.AnimationId=id:match("^rbxassetid://") and id or ("rbxassetid://"..id)
             local ok,track=pcall(function() return animator:LoadAnimation(animation) end)
             if ok and track then
-                track.Priority=(name=="Idle" and Enum.AnimationPriority.Idle) or (name=="Walk" or name=="Run" or name=="Jump" or name=="Fall" or name=="Land") and Enum.AnimationPriority.Movement or Enum.AnimationPriority.Action
-                track.Looped=(name=="Idle" or name=="Walk" or name=="Run")
+                local locomotion=name=="Idle" or name=="Walk" or name=="Run" or name=="Sprint"
+                    or name=="Jump" or name=="Fall" or name=="Land"
+                track.Priority=locomotion and (name=="Idle" and Enum.AnimationPriority.Idle or Enum.AnimationPriority.Movement) or Enum.AnimationPriority.Action
+                track.Looped=name=="Idle" or name=="Walk" or name=="Run" or name=="Sprint"
+                    or name=="ClimbIdle" or name=="MountIdle" or name=="MountWalk" or name=="MountRun"
                 tracks[name]=track
-                loadedCount+=1
                 if loadedLocomotion[name]~=nil then loadedLocomotion[name]=true end
             end
         end
     end
-    humanoid:SetAttribute("EclipseUseAuthoredAnimation",loadedLocomotion.Idle and loadedLocomotion.Walk and loadedLocomotion.Run)
+    hum:SetAttribute("EclipseUseAuthoredAnimation",loadedLocomotion.Idle and loadedLocomotion.Walk and loadedLocomotion.Run)
 end
 local function play(name:string,fade:number?)
     local track=tracks[name]
     if not track then return false end
     if currentTrack==track and track.IsPlaying then return true end
-    if currentTrack and currentTrack~=track then currentTrack:Stop(fade or 0.1) end
-    track:Play(fade or 0.12)
-    currentTrack=track
+    if currentTrack and currentTrack~=track and currentTrack.IsPlaying then currentTrack:Stop(fade or 0.1) end
+    track:Play(fade or 0.12);currentTrack=track
     return true
 end
 local function playAction(name:string,fade:number?)
@@ -56,34 +59,55 @@ local function playAction(name:string,fade:number?)
     track:Play(fade or 0.06)
     return true
 end
-local function bind(character:Model)
-    local toolName="Fists"
-    local function updateSet()
-        local tool=character:FindFirstChildOfClass("Tool")
-        local kind=tool and tool:GetAttribute("WeaponType")
-        local setName=typeof(kind)=="string" and kind or "Fists"
-        if setName~=currentSet then loadSet(character,setName) end
-    end
-    character.ChildAdded:Connect(function(child) if child:IsA("Tool") then task.wait();updateSet();play("Equip") end end)
-    character.ChildRemoved:Connect(function(child) if child:IsA("Tool") then updateSet();play("Unequip") end end)
+local function updateSet()
+    if not character then return end
+    local tool=character:FindFirstChildOfClass("Tool")
+    local kind=tool and (tool:GetAttribute("EclipseWeaponSet") or tool:GetAttribute("EclipseWeaponType") or tool:GetAttribute("WeaponType"))
+    weaponSet=typeof(kind)=="string" and kind or "Fists"
+    if weaponSet=="Daggers" then weaponSet="Dual" end
+    if weaponSet~=currentSet then loadSet(character,weaponSet) end
+end
+local function bind(model:Model)
+    character=model;humanoid=model:WaitForChild("Humanoid") :: Humanoid
+    currentSet=""
     updateSet()
-    local humanoid=character:WaitForChild("Humanoid") :: Humanoid
-    humanoid.Running:Connect(function(speed)
-        if speed>18 then play("Run") elseif speed>1 then play("Walk") elseif tracks.Idle then play("Idle") end
+    model.ChildAdded:Connect(function(child)
+        if child:IsA("Tool") then task.defer(function() updateSet();play("Equip") end) end
     end)
-    humanoid.Jumping:Connect(function(active) if active then play("Jump") end end)
-    humanoid.FreeFalling:Connect(function(active) if active then play("Fall") end end)
-    humanoid.StateChanged:Connect(function(_,newState) if newState==Enum.HumanoidStateType.Landed then play("Land") end end)
-    combatFeedback.OnClientEvent:Connect(function(kind,a,b)
-        if kind=="Attack" then
-            if a=="Heavy" then playAction("Heavy")
-            else playAction("Light"..tostring(math.clamp(tonumber(b) or 1,1,4))) end
-        elseif kind=="Dodge" then playAction("Dodge")
-        elseif kind=="Skill" then playAction("Skill"..tostring(math.clamp(tonumber(a) or 1,1,3)))
-        elseif kind=="Block" and a==true then playAction("Block") end
+    model.ChildRemoved:Connect(function(child)
+        if child:IsA("Tool") then task.defer(function() updateSet();play("Unequip") end) end
     end)
 end
+combatFeedback.OnClientEvent:Connect(function(kind,a,b)
+    if kind=="Attack" then
+        if a=="Heavy" then playAction("Heavy")
+        else playAction("Light"..tostring(math.clamp(tonumber(b) or 1,1,4))) end
+    elseif kind=="Dodge" then playAction("Dodge")
+    elseif kind=="Skill" then playAction("Skill"..tostring(math.clamp(tonumber(a) or 1,1,3)))
+    elseif kind=="Block" and a==true then playAction("Block")
+    elseif kind=="StyleSkill" then playAction("Cast") end
+end)
+RunService.Heartbeat:Connect(function()
+    if not character or not humanoid or not character.Parent or not humanoid.Parent then return end
+    local root=character:FindFirstChild("HumanoidRootPart") :: BasePart?
+    local speed=root and Vector3.new(root.AssemblyLinearVelocity.X,0,root.AssemblyLinearVelocity.Z).Magnitude or 0
+    if humanoid:GetAttribute("EclipseClimbing")==true then
+        local heavy=weaponSet=="Heavy" or weaponSet=="Axe" or weaponSet=="Hammer"
+        if heavy then play("ClimbHeavy") elseif speed>0.8 then play("ClimbUp") else play("ClimbIdle") end
+    elseif humanoid.SeatPart then
+        if speed>13 then play("MountRun") elseif speed>1.2 then play("MountWalk") else play("MountIdle") end
+    elseif character:GetAttribute("EclipsePlanting")==true then
+        play("PlantDig")
+    elseif humanoid.FloorMaterial==Enum.Material.Air and root and root.AssemblyLinearVelocity.Y< -2 then
+        play("Fall")
+    elseif speed>18 then
+        if not play("Sprint") then play("Run") end
+    elseif speed>1.2 then
+        play("Walk")
+    else
+        play("Idle")
+    end
+end)
 if player.Character then task.spawn(bind,player.Character) end
 player.CharacterAdded:Connect(bind)
-
--- This loader is ready for Animation Editor clips; blank IDs safely leave procedural animation in control.
+-- Published IDs are optional; empty slots leave the procedural controller in charge.
