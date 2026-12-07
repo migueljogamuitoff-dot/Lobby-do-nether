@@ -28,7 +28,7 @@ local function sanitize(data:any)
     local d=defaultData();if typeof(data)~="table" then return d end
     if Catalog.Races[data.Race] then d.Race=data.Race end
     d.RaceChosen=data.RaceChosen==true
-    if data.Class=="Archer" or data.Class=="Warrior" or data.Class=="Tank" or data.Class=="Mage" or data.Class=="Necromancer" or data.Class=="Assassin" then d.Class=data.Class end
+    if data.Class=="Archer" or data.Class=="Warrior" or data.Class=="Tank" or data.Class=="Mage" or data.Class=="Necromancer" or data.Class=="Assassin" or data.Class=="Medic" or data.Class=="Miner" or data.Class=="BeastTamer" then d.Class=data.Class end
     if Catalog.Clans[data.Clan] then d.Clan=data.Clan end
     if Catalog.Armors[data.Armor] then d.Armor=data.Armor end
     if typeof(data.Stats)=="table" then
@@ -130,7 +130,7 @@ local function applyStats(player:Player)
     local owner=player.Name=="miguelff7_83738"
     player:SetAttribute("EclipseOwner",owner)
     player:SetAttribute("EclipseClass",owner and "Owner" or d.Class)
-    local classStats={Archer={Damage=1,AbilityDamage=1.08,Range=1.25,Defense=1},Warrior={Damage=1.08,AbilityDamage=1.08,Range=1,Defense=1},Tank={Damage=0.92,AbilityDamage=0.92,Range=1,Defense=0.72},Mage={Damage=1,AbilityDamage=1.08,Range=1.2,Defense=1},Necromancer={Damage=1,AbilityDamage=1.04,Range=1.1,Defense=1},Assassin={Damage=1,AbilityDamage=1.05,Range=1,Defense=1.05}}
+    local classStats={Medic={Damage=0.88,AbilityDamage=1.22,Range=1,Defense=1},Miner={Damage=0.95,AbilityDamage=0.95,Range=1,Defense=1.08},BeastTamer={Damage=0.96,AbilityDamage=1.05,Range=1,Defense=1},Archer={Damage=1,AbilityDamage=1.08,Range=1.25,Defense=1},Warrior={Damage=1.08,AbilityDamage=1.08,Range=1,Defense=1},Tank={Damage=0.92,AbilityDamage=0.92,Range=1,Defense=0.72},Mage={Damage=1,AbilityDamage=1.08,Range=1.2,Defense=1},Necromancer={Damage=1,AbilityDamage=1.04,Range=1.1,Defense=1},Assassin={Damage=1,AbilityDamage=1.05,Range=1,Defense=1.05}}
     local class=classStats[d.Class] or {Damage=1,AbilityDamage=1,Range=1,Defense=1}
     if owner then class={Damage=1.16,AbilityDamage=1.16,Range=1.25,Defense=0.72} end
     if not owner and d.Class=="Assassin" then class={Damage=1,AbilityDamage=1.05,Range=1,Defense=1.05} end
@@ -145,7 +145,7 @@ local function applyStats(player:Player)
     player:SetAttribute("EclipseDefense",stats.Defense)
     player:SetAttribute("EclipseVitality",stats.Vitality)
     player:SetAttribute("EclipseStaminaStat",stats.Stamina)
-    player:SetAttribute("EclipseClassWeaponBonus",owner and "All" or d.Class=="Warrior" and "Sword" or d.Class=="Archer" and "Bow" or d.Class=="Tank" and "Shield" or d.Class=="Mage" and "Staff" or d.Class=="Necromancer" and "Grimoire" or d.Class=="Assassin" and "Daggers" or "All")
+    player:SetAttribute("EclipseClassWeaponBonus",owner and "All" or d.Class=="Warrior" and "Sword" or d.Class=="Archer" and "Bow" or d.Class=="Tank" and "Shield" or d.Class=="Mage" and "Staff" or d.Class=="Necromancer" and "Grimoire" or d.Class=="Assassin" and "Daggers" or d.Class=="Medic" and "Staff" or d.Class=="Miner" and "Pickaxe" or d.Class=="BeastTamer" and "Whip" or "All")
     player:SetAttribute("EclipseClan",d.Clan)
     player:SetAttribute("EclipseArmor",d.Armor)
     player:SetAttribute("EclipseCarryWeight",weight)
@@ -257,7 +257,7 @@ Action.OnServerEvent:Connect(function(player,action,value)
     elseif action=="ChooseRace" and typeof(value)=="string" and Catalog.Races[value] then
         if d.RaceChosen then return end
         d.Race=value;d.RaceChosen=true;player:SetAttribute("EclipseRaceChosen",true)
-    elseif action=="ChooseClass" and typeof(value)=="string" and (value=="Archer" or value=="Warrior" or value=="Tank" or value=="Mage" or value=="Necromancer" or value=="Assassin") then
+    elseif action=="ChooseClass" and typeof(value)=="string" and (value=="Archer" or value=="Warrior" or value=="Tank" or value=="Mage" or value=="Necromancer" or value=="Assassin" or value=="Medic" or value=="Miner" or value=="BeastTamer") then
         if d.Class~="" or player.Name=="miguelff7_83738" then return end
         d.Class=value
     elseif action=="JoinClan" and typeof(value)=="string" and Catalog.Clans[value] then
