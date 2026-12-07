@@ -34,6 +34,7 @@ local function hit(p:Player,m:Model,damage:number,element:string?)
  if not enemy(m) or not hum or not root or hum.Health<=0 then return end
  m:SetAttribute("LastDamagerUserId",p.UserId)
  local final=damage*(p:GetAttribute("EclipseClassAbilityDamageMultiplier") or 1)
+ if element=="Wind" and (p:GetAttribute("EclipseClassWeaponBonus")=="Bow" or p:GetAttribute("EclipseClassWeaponBonus")=="All") then final*=1.12 end
  hum:TakeDamage(final)
  if element then
   m:SetAttribute("EclipseElement",element)
