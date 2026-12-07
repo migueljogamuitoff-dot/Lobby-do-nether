@@ -77,10 +77,15 @@ local function bind(model:Model)
         if newState==Enum.HumanoidStateType.Landed then landUntil=os.clock()+0.24;play("Land") end
     end)
     model.ChildAdded:Connect(function(child)
-        if child:IsA("Tool") then task.defer(function() updateSet();play("Equip") end) end
+        if child:IsA("Tool") then task.defer(function() updateSet();playAction("Equip") end) end
     end)
     model.ChildRemoved:Connect(function(child)
-        if child:IsA("Tool") then task.defer(function() updateSet();play("Unequip") end) end
+        if child:IsA("Tool") then
+            playAction("Unequip")
+            task.delay(0.72,function()
+                if character==model and model.Parent then updateSet() end
+            end)
+        end
     end)
 end
 combatFeedback.OnClientEvent:Connect(function(kind,a,b)
