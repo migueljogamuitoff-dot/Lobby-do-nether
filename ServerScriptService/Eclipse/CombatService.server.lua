@@ -73,7 +73,9 @@ local function damageInFront(player:Player,radius:number,damage:number,effect:st
     local hitModels={}
     for _,part in ipairs(workspace:GetPartBoundsInRadius(center,radius,params)) do
         local model=part:FindFirstAncestorOfClass("Model")
-        if model and not hitModels[model] and isEnemy(model) then
+        local targetPlayer=model and Players:GetPlayerFromCharacter(model)
+        local pvpAllowed=targetPlayer~=nil and targetPlayer~=player and player:GetAttribute("EclipsePvPEnabled")==true and targetPlayer:GetAttribute("EclipsePvPEnabled")==true
+        if model and not hitModels[model] and (isEnemy(model) or pvpAllowed) then
             hitModels[model]=true
             local hum=model:FindFirstChildOfClass("Humanoid");local targetRoot=model:FindFirstChild("HumanoidRootPart") :: BasePart?
             if hum and targetRoot and hum.Health>0 then
@@ -94,6 +96,13 @@ local function damageInFront(player:Player,radius:number,damage:number,effect:st
                     local weaponArchetype=equippedTool and equippedTool:GetAttribute("WeaponArchetype")
                     if (weaponClass=="Sword" and (weaponArchetype=="LightSword" or weaponArchetype=="HeavySword")) or (weaponClass=="Daggers" and weaponArchetype=="DualBlades") or (weaponClass=="Staff" and weaponArchetype=="Staff") then finalDamage*=1.12 end
                     finalDamage*=player:GetAttribute("EclipseRarityDamageMultiplier") or 1
+                    if targetPlayer then
+                        local targetChar=targetPlayer.Character
+                        if targetChar and targetChar:GetAttribute("EclipseBlocking")==true then finalDamage*=0.48 end
+                        finalDamage*=math.clamp(targetPlayer:GetAttribute("EclipseClassDefenseMultiplier") or 1,0.35,1.5)
+                        finalDamage*=1-math.clamp((targetChar and targetChar:GetAttribute("EclipseDefense") or 0)/120,0,0.55)
+                        player:SetAttribute("EclipsePvPCombatUntil",os.clock()+12);targetPlayer:SetAttribute("EclipsePvPCombatUntil",os.clock()+12)
+                    end
                     if model:GetAttribute("IsGuarding")==true then
                         local poise=player:GetAttribute("EclipsePoiseDamage") or 1
                         local guardFactor=0.42
