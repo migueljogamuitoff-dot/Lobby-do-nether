@@ -63,8 +63,8 @@ local function projectile(p:Player,kind:string,damage:number,speed:number,range:
  if not root then return end
  range*=p:GetAttribute("EclipseClassRangeMultiplier") or 1
  local start=root.Position+Vector3.new(0,1.4,0)+root.CFrame.LookVector*2
- local part=Instance.new("Part");part.Name="Eclipse"..kind;part.Shape=Enum.PartType.Ball
- part.Size=kind=="Arrow" and Vector3.new(0.25,0.25,2.2) or Vector3.new(1.1,1.1,1.1)
+ local part=Instance.new("Part");part.Name="Eclipse"..kind;part.Shape=(kind=="Sword" or kind=="Arrow") and Enum.PartType.Block or Enum.PartType.Ball
+ part.Size=kind=="Sword" and Vector3.new(0.32,0.32,4.8) or kind=="Arrow" and Vector3.new(0.16,0.16,2.6) or Vector3.new(1.1,1.1,1.1)
  part.Material=Enum.Material.Neon;part.Color=element=="Fire" and Color3.fromRGB(255,105,45) or element=="Frost" and Color3.fromRGB(110,220,255) or kind=="Sword" and Color3.fromRGB(205,210,225) or Color3.fromRGB(177,105,255)
  part.Anchored=true;part.CanCollide=false;part.CFrame=CFrame.lookAt(start,start+root.CFrame.LookVector);part.Parent=workspace
  local direction=root.CFrame.LookVector;local traveled=0;local previous=start;local params=RaycastParams.new()
