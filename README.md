@@ -281,3 +281,15 @@ O catálogo de rerrol inclui a raça **Frostborn**, o sangue raro **NorthStarBlo
 DataStore adicional: `EclipseChristmasDaily_v1`.
 
 **Instalação e teste:** os arquivos acima precisam ser colocados nos serviços correspondentes, a experiência precisa estar publicada e os serviços de API/DataStore habilitados. A temporada e os portais ainda precisam ser verificados em um servidor Roblox real; a alteração no GitHub, por si só, não instala os scripts em um Place já publicado.
+
+
+### Papai Noel — encontro em ondas e arena exclusiva
+- O evento natalino tem duração padrão de **2h30** (9.000 segundos). O diretor do evento mantém um único relógio de festival.
+- Papai Noel não nasce junto dos outros chefes nem em posição aleatória. Ele aparece na **Arena da Estrela**, um local fixo e exclusivo criado dentro de Noelheim enquanto o evento está ativo.
+- A chegada toca o sino natalino e envia anúncio global no chat. O áudio usa o asset configurado em `EclipseChristmasCatalog.SantaBellSoundId` e também está listado em `AudioManifest.SantaArrivalBell`; o asset precisa estar autorizado para a experiência Roblox.
+- São até **5 aparições** por festival: a primeira no início e as seguintes a cada 30 minutos, contados pelo relógio do evento. A luta não pausa o relógio. Se o horário de uma onda chegar enquanto Papai Noel ainda estiver vivo, a próxima onda fica aguardando; ao derrotá-lo, a onda pendente nasce imediatamente. O contador nunca reinicia ao matar o chefe.
+- Quando o festival termina ou é encerrado pelo painel, Papai Noel desaparece, o contador é invalidado e as aparições restantes são canceladas.
+- O Papai Noel tem modelo aumentado e musculoso, traje vermelho, barba e saco de presentes. A arena tem pilares natalinos, runas brilhantes e duas renas bípedes gigantes em estilo meme.
+- Padrões de combate: invocar três Elfos Bombados, pulso de Espírito Natalino em área e chuva de estrelas doces que perseguem posições de jogadores. As habilidades têm intervalo interno de 38 segundos entre sequências.
+- Cada aparição tem drops próprios: armadura (25%), espada Estrela do Inverno (5%) e trenó voador com renas (0,5%). Os dois títulos supremos são rolagens independentes de **0,000001% cada** por derrota do Papai Noel.
+- Cinco títulos sazonais: Guardião da Nevasca, Caçador de Krampus, General dos Brinquedos, Espírito Natalino e Papai Noel. Os três primeiros também podem cair dos chefes correspondentes; os dois últimos são exclusivos do Papai Noel.
