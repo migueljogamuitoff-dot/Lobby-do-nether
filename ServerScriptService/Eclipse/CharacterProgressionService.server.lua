@@ -213,15 +213,14 @@ task.spawn(function()
                 local max=(race.Stamina or 100)+d.Stats.Endurance*5+math.max(0,(player:GetAttribute("EclipseLevel") or 1)-1)*0.35+(player:GetAttribute("EclipseClanStaminaBonus") or 0)*100
                 local stamina=player:GetAttribute("EclipseStamina") or max
                 local weight=player:GetAttribute("EclipseCarryWeight") or armor.Weight
+                local state=t or {Sprint=false,Climb=false,Glide=false}
                 local cost=0
-                if t then
-                    if t.Sprint then cost+=4.2 end
-                    if t.Climb then cost+=6.5*armor.StaminaCost*(1+weight/30) end
-                    if t.Glide or player:GetAttribute("EclipseGliding")==true then
-                        local gliderId=player:GetAttribute("EclipseActiveGlider") or "WandererGlider"
-                        local glider=Catalog.Gliders[gliderId] or Catalog.Gliders.WandererGlider
-                        cost+=glider.Drain
-                    end
+                if state.Sprint then cost+=4.2 end
+                if state.Climb then cost+=6.5*armor.StaminaCost*(1+weight/30) end
+                if state.Glide or player:GetAttribute("EclipseGliding")==true then
+                    local gliderId=player:GetAttribute("EclipseActiveGlider") or "WandererGlider"
+                    local glider=Catalog.Gliders[gliderId] or Catalog.Gliders.WandererGlider
+                    cost+=glider.Drain
                 end
                 if cost>0 then stamina=math.max(0,stamina-cost*0.2)
                 else stamina=math.min(max,stamina+5.5*0.2) end
