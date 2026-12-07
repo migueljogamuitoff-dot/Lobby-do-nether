@@ -101,6 +101,13 @@ local function spawnHeadlessRider()
     model:SetAttribute("Damage",2000);model:SetAttribute("Speed",26);model:SetAttribute("XPReward",30000)
     model:SetAttribute("AttackDelay",1.25);model:SetAttribute("EclipseBossLevel",2000);model:SetAttribute("EclipseUndeadBoss",true)
     hum.DisplayName="CAVALEIRO SEM CABEÇA • LV. 2000"
+    local riderHead=model:FindFirstChild("Head") :: BasePart?
+    if riderHead then
+        riderHead.Transparency=1;riderHead.CanCollide=false
+        for _,child in ipairs(riderHead:GetChildren()) do if child:IsA("Decal") or child:IsA("Accessory") then child:Destroy() end end
+        local soulFire=Instance.new("Fire");soulFire.Name="HeadlessSoulFlame";soulFire.Color=Color3.fromRGB(255,85,45)
+        soulFire.SecondaryColor=Color3.fromRGB(171,27,67);soulFire.Size=5;soulFire.Heat=7;soulFire.Parent=riderHead
+    end
     local horse=addWeld(model,root,"HeadlessHorseBody",Vector3.new(4.4,2.3,6.3),CFrame.new(0,-2.6,0.2),Color3.fromRGB(20,17,24),Enum.Material.SmoothPlastic)
     addWeld(model,root,"HorseChest",Vector3.new(2.7,2.2,2.5),CFrame.new(0,-2.15,-2.75),Color3.fromRGB(27,21,29),Enum.Material.SmoothPlastic)
     addWeld(model,root,"NeckStump",Vector3.new(1.1,2.0,1.1),CFrame.new(0,-1.2,-3.25),Color3.fromRGB(39,25,31),Enum.Material.Slate)
