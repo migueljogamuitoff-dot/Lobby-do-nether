@@ -81,7 +81,7 @@ Catalog.Weapons = {
     AbyssalDaggers={Name="Adagas Abissais",Archetype="DualBlades",Rarity="Mythic",Damage=58,Reach=10,AttackSpeed=1.7,AnimationSet="Dual",ClassWeapon="Assassin"},
     AstralStaff={Name="Cajado Astral",Archetype="Staff",Rarity="Legendary",Damage=46,Reach=13,AttackSpeed=0.98,AnimationSet="Staff",ClassWeapon="Mage"},
     VoidGrimoire={Name="Grimório do Vazio",Archetype="Staff",Rarity="Mythic",Damage=62,Reach=14,AttackSpeed=1.02,AnimationSet="Staff",ClassWeapon="Necromancer"},
-    TrainingBowWeapon={Name="Arco de Treino",Archetype="Bow",Rarity="Common",Damage=12,Reach=150,AttackSpeed=1.1,AnimationSet="Bow",ClassWeapon="Archer"},
+    TrainingBow={Name="Arco de Treino",Archetype="Bow",Rarity="Common",Damage=12,Reach=150,AttackSpeed=1.1,AnimationSet="Bow",ClassWeapon="Archer"},
     Moonfang={Name="Presa Lunar",Archetype="DualBlades",Rarity="Epic",Damage=23,Reach=8,AttackSpeed=1.5,AnimationSet="Dual"},
     Kingsbane={Name="Kingsbane",Archetype="HeavySword",Rarity="Legendary",Damage=38,Reach=11,AttackSpeed=0.72,AnimationSet="Heavy"},
     HollowSpear={Name="Lança do Oco",Archetype="Spear",Rarity="Mythic",Damage=46,Reach=13,AttackSpeed=0.88,AnimationSet="Spear"},
