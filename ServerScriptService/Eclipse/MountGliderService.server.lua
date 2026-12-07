@@ -30,19 +30,25 @@ local function createMount(player:Player,mountId:string)
     if activeMounts[player.UserId] then activeMounts[player.UserId]:Destroy();activeMounts[player.UserId]=nil;return end
 
     local model=Instance.new("Model");model.Name=mountId;model:SetAttribute("OwnerUserId",player.UserId)
+    local bodyColor=mountId=="MoonStag" and Color3.fromRGB(180,190,210)
+        or mountId=="RiftDrake" and Color3.fromRGB(72,50,104)
+        or Color3.fromRGB(87,61,54)
+    local trimColor=mountId=="MoonStag" and Color3.fromRGB(104,145,178)
+        or mountId=="RiftDrake" and Color3.fromRGB(173,92,255)
+        or Color3.fromRGB(104,72,61)
     local mountRoot=Instance.new("Part");mountRoot.Name="MountRoot";mountRoot.Size=Vector3.new(3,1.4,4.4)
     mountRoot.CFrame=root.CFrame*CFrame.new(0,0,-8);mountRoot.Transparency=1;mountRoot.Anchored=false
     mountRoot.CanCollide=true;mountRoot.Parent=model;model.PrimaryPart=mountRoot
-    local body=makePart(model,"Body",Vector3.new(2.3,2.6,4),mountRoot.CFrame*CFrame.new(0,1.5,0),Color3.fromRGB(87,61,54),Enum.Material.SmoothPlastic)
+    local body=makePart(model,"Body",Vector3.new(2.3,2.6,4),mountRoot.CFrame*CFrame.new(0,1.5,0),bodyColor,Enum.Material.SmoothPlastic)
     weld(mountRoot,body)
-    local neck=makePart(model,"Neck",Vector3.new(1.25,2.2,1.5),mountRoot.CFrame*CFrame.new(0,2.8,-1.45)*CFrame.Angles(math.rad(-20),0,0),Color3.fromRGB(104,72,61),Enum.Material.SmoothPlastic);weld(body,neck)
-    local head=makePart(model,"Head",Vector3.new(1.35,1.35,1.55),mountRoot.CFrame*CFrame.new(0,3.55,-2.2),Color3.fromRGB(118,86,72),Enum.Material.SmoothPlastic);weld(neck,head)
+    local neck=makePart(model,"Neck",Vector3.new(1.25,2.2,1.5),mountRoot.CFrame*CFrame.new(0,2.8,-1.45)*CFrame.Angles(math.rad(-20),0,0),trimColor,Enum.Material.SmoothPlastic);weld(body,neck)
+    local head=makePart(model,"Head",Vector3.new(1.35,1.35,1.55),mountRoot.CFrame*CFrame.new(0,3.55,-2.2),bodyColor:Lerp(Color3.new(1,1,1),0.12),Enum.Material.SmoothPlastic);weld(neck,head)
     local muzzle=makePart(model,"Muzzle",Vector3.new(0.85,0.6,0.75),head.CFrame*CFrame.new(0,-0.3,-0.8),Color3.fromRGB(50,42,45),Enum.Material.SmoothPlastic);weld(head,muzzle)
     for side=-1,1,2 do
         local ear=makePart(model,"Ear",Vector3.new(0.35,0.95,0.3),head.CFrame*CFrame.new(side*0.42,0.9,0),Color3.fromRGB(68,49,48),Enum.Material.SmoothPlastic);weld(head,ear)
         local eye=makePart(model,"Eye",Vector3.new(0.12,0.12,0.08),head.CFrame*CFrame.new(side*0.57,0.16,-0.62),Color3.fromRGB(255,171,91),Enum.Material.Neon);weld(head,eye)
     end
-    local saddle=makePart(model,"Saddle",Vector3.new(2,0.42,2.1),body.CFrame*CFrame.new(0,1.45,0.25),Color3.fromRGB(45,31,36),Enum.Material.Leather);weld(body,saddle)
+    local saddle=makePart(model,"Saddle",Vector3.new(2,0.42,2.1),body.CFrame*CFrame.new(0,1.45,0.25),Color3.fromRGB(45,31,36),Enum.Material.Fabric);weld(body,saddle)
     local seat=Instance.new("VehicleSeat");seat.Name="RiderSeat";seat.Size=Vector3.new(1.5,0.5,1.5)
     seat.CFrame=body.CFrame*CFrame.new(0,1.75,0.25);seat.Transparency=1;seat.CanCollide=false;seat.MaxSpeed=def.Speed
     seat.Torque=12000;seat.TurnSpeed=2;seat.Parent=model;weld(body,seat)
@@ -54,7 +60,22 @@ local function createMount(player:Player,mountId:string)
         joint.C0=CFrame.new(x*0.72,-0.2,z*1.3);joint.C1=CFrame.new(0,0.8,0);joint.Parent=mountRoot
         table.insert(legs,joint)
     end end
-    local tail=makePart(model,"Tail",Vector3.new(0.4,2.3,0.45),body.CFrame*CFrame.new(0,0.3,2.15)*CFrame.Angles(math.rad(-25),0,0),Color3.fromRGB(43,35,37),Enum.Material.SmoothPlastic);weld(body,tail)
+    local tail=makePart(model,"Tail",Vector3.new(0.4,2.3,0.45),body.CFrame*CFrame.new(0,0.3,2.15)*CFrame.Angles(math.rad(-25),0,0),trimColor,Enum.Material.SmoothPlastic);weld(body,tail)
+    if mountId=="MoonStag" then
+        for side=-1,1,2 do
+            local antler=makePart(model,"MoonAntler",Vector3.new(0.18,1.75,0.18),head.CFrame*CFrame.new(side*0.46,1.0,0.05)*CFrame.Angles(0,0,math.rad(side*18)),Color3.fromRGB(155,193,220),Enum.Material.Metal)
+            weld(head,antler)
+            local tine=makePart(model,"AntlerTine",Vector3.new(0.13,0.9,0.13),antler.CFrame*CFrame.new(side*0.36,0.35,0),Color3.fromRGB(172,209,233),Enum.Material.Metal)
+            weld(antler,tine)
+        end
+    elseif mountId=="RiftDrake" then
+        for side=-1,1,2 do
+            local wing=makePart(model,"DrakeWing",Vector3.new(0.25,3.4,4.8),body.CFrame*CFrame.new(side*1.65,1.15,0.15)*CFrame.Angles(math.rad(side*8),0,math.rad(side*20)),Color3.fromRGB(83,48,129),Enum.Material.Fabric)
+            weld(body,wing)
+            local spine=makePart(model,"VoidSpine",Vector3.new(0.22,1.0,0.22),body.CFrame*CFrame.new(side*0.65,1.6,-0.4),Color3.fromRGB(173,92,255),Enum.Material.Neon)
+            weld(body,spine)
+        end
+    end
     model.Parent=Workspace
     local light=Instance.new("PointLight");light.Color=Color3.fromRGB(181,127,255);light.Range=8;light.Brightness=0.4;light.Parent=head
     activeMounts[player.UserId]=model
