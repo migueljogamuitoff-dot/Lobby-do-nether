@@ -425,17 +425,20 @@ local function makeWinterTree(parent:Instance,position:Vector3,scale:number?)
     trunk.Position=position+Vector3.new(0,3*s,0);trunk.Anchored=true;trunk.Material=Enum.Material.Wood
     trunk.Color=Color3.fromRGB(91,61,41);trunk.Parent=model
     for level=1,4 do
-        local crown=Instance.new("Part");crown.Name="SnowPineTier";crown.Shape=Enum.PartType.Ball
-        crown.Size=Vector3.new((13-level*1.7)*s,7*s,(13-level*1.7)*s)
-        crown.Position=position+Vector3.new(0,(6+level*2.45)*s,0);crown.Anchored=true
-        crown.Material=Enum.Material.Grass;crown.Color=Color3.fromRGB(29,99,65);crown.Parent=model
-        local snow=Instance.new("Part");snow.Name="SnowOnPine";snow.Shape=Enum.PartType.Ball
-        snow.Size=Vector3.new((13-level*1.7)*s,7*s,(13-level*1.7)*s)
-        snow.Position=crown.Position+Vector3.new(0,0.35*s,0);snow.Anchored=true;snow.Material=Enum.Material.Snow
-        snow.Color=Color3.fromRGB(221,239,249);snow.Transparency=0.32;snow.Parent=model
+        local diameter=(14-level*2.05)*s
+        local tierY=(5.8+level*2.7)*s
+        local tierCF=CFrame.new(position+Vector3.new(0,tierY,0))*CFrame.Angles(0,0,math.rad(90))
+        local crown=Instance.new("Part");crown.Name="SnowPineTier";crown.Shape=Enum.PartType.Cylinder
+        crown.Size=Vector3.new(5.1*s,diameter,diameter);crown.CFrame=tierCF
+        crown.Anchored=true;crown.Material=Enum.Material.Grass;crown.Color=Color3.fromRGB(29,99,65);crown.Parent=model
+        local snow=Instance.new("Part");snow.Name="SnowOnPine";snow.Shape=Enum.PartType.Cylinder
+        snow.Size=Vector3.new(0.38*s,diameter+0.45*s,diameter+0.45*s)
+        snow.CFrame=tierCF*CFrame.new(2.35*s,0,0);snow.Anchored=true
+        snow.Material=Enum.Material.Snow;snow.Color=Color3.fromRGB(221,239,249)
+        snow.Transparency=0.22;snow.Parent=model
     end
     local star=Instance.new("Part");star.Name="TreeTopStar";star.Shape=Enum.PartType.Ball
-    star.Size=Vector3.new(1.8,1.8,1.8)*s;star.Position=position+Vector3.new(0,17.8*s,0)
+    star.Size=Vector3.new(1.8,1.8,1.8)*s;star.Position=position+Vector3.new(0,18.9*s,0)
     star.Anchored=true;star.Material=Enum.Material.Neon;star.Color=Color3.fromRGB(255,222,116);star.Parent=model
     local light=Instance.new("PointLight");light.Color=star.Color;light.Range=32*s;light.Brightness=2;light.Parent=star
     local colors={Color3.fromRGB(222,55,65),Color3.fromRGB(255,211,92),Color3.fromRGB(73,174,123),Color3.fromRGB(120,185,255)}
