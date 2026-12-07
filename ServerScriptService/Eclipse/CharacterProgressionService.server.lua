@@ -91,10 +91,11 @@ local function applyStats(player:Player)
     local owner=player.Name=="miguelff7_83738"
     player:SetAttribute("EclipseOwner",owner)
     player:SetAttribute("EclipseClass",owner and "Owner" or d.Class)
-    local classStats={Archer={Damage=1.08,Range=1.25,Defense=1},Warrior={Damage=1.16,Range=1,Defense=1},Tank={Damage=0.92,Range=1,Defense=0.72},Mage={Damage=1.08,Range=1.2,Defense=1},Necromancer={Damage=1.04,Range=1.1,Defense=1}}
-    local class=classStats[d.Class] or {Damage=1,Range=1,Defense=1}
-    if owner then class={Damage=1.16,Range=1.25,Defense=0.72} end
+    local classStats={Archer={Damage=1,AbilityDamage=1.08,Range=1.25,Defense=1},Warrior={Damage=1.16,AbilityDamage=1.16,Range=1,Defense=1},Tank={Damage=0.92,AbilityDamage=0.92,Range=1,Defense=0.72},Mage={Damage=1,AbilityDamage=1.08,Range=1.2,Defense=1},Necromancer={Damage=1,AbilityDamage=1.04,Range=1.1,Defense=1}}
+    local class=classStats[d.Class] or {Damage=1,AbilityDamage=1,Range=1,Defense=1}
+    if owner then class={Damage=1.16,AbilityDamage=1.16,Range=1.25,Defense=0.72} end
     player:SetAttribute("EclipseClassDamageMultiplier",class.Damage)
+    player:SetAttribute("EclipseClassAbilityDamageMultiplier",class.AbilityDamage)
     player:SetAttribute("EclipseClassRangeMultiplier",class.Range)
     player:SetAttribute("EclipseClassDefenseMultiplier",class.Defense)
     player:SetAttribute("EclipseClan",d.Clan)
