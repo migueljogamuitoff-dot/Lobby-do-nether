@@ -82,7 +82,7 @@ local function damageInFront(player:Player,radius:number,damage:number,effect:st
                 if offset.Magnitude<=radius and root.CFrame.LookVector:Dot(direction)>0.05 then
                     local strength=player:GetAttribute("EclipseStrength") or 0
                     local dynastyDamage=player:GetAttribute("EclipseDynastyDamage") or 0
-                    local finalDamage=damage*(1+math.clamp(strength,0,100)*0.006)+math.clamp(dynastyDamage*0.015,0,250000)
+                    local finalDamage=damage*(1+math.clamp(strength,0,100)*0.006)+math.clamp(dynastyDamage*0.015,0,player:GetAttribute("EclipseOwner")==true and 1000000000 or 250000)
                     finalDamage*=comboMultiplier or 1
                     if (model:GetAttribute("EclipseArmorBreakUntil") or 0)>os.clock() then finalDamage*=1.22 end
                     if (model:GetAttribute("EclipseRadiantMarkUntil") or 0)>os.clock() and effect=="Radiance" then finalDamage*=1.35 end
