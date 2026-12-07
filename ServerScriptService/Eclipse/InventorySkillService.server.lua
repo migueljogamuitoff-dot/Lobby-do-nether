@@ -178,6 +178,10 @@ local function makeWeaponTool(player:Player,id:string)
             local light=Instance.new("PointLight");light.Color=glow;light.Range=9;light.Brightness=0.55;light.Parent=blade
         end
     end
+    if definition.Archetype=="DualBlades" then
+        detail("SecondDaggerBlade",Vector3.new(0.34,3.4,0.12),CFrame.new(0.9,1.8,0),metal,Enum.Material.Metal)
+        detail("SecondDaggerGuard",Vector3.new(0.8,0.15,0.22),CFrame.new(0.9,0.25,0),glow,Enum.Material.Neon)
+    end
     for i=1,4 do
         detail("GripWrap",Vector3.new(0.39,0.07,0.4),CFrame.new(0,-0.48+(i-1)*0.2,0),Color3.fromRGB(106,66,50),Enum.Material.Fabric)
     end
@@ -206,11 +210,15 @@ local function grantClassStarter(player:Player)
         for _,entry in ipairs(p.Inventory) do if Catalog.Weapons[entry.Id] then entry.Equipped=entry.Id==itemId end end
     elseif class=="Archer" then
         if not findItem(p,"TrainingBow") then table.insert(p.Inventory,{Id="TrainingBow",Amount=1,Equipped=true}) end
-        if not p.Equipment.Weapon or p.Equipment.Weapon=="" then p.Equipment.Weapon="TrainingBlade" end
+        if not p.Equipment.Weapon or p.Equipment.Weapon=="" then
+            if not findItem(p,"TrainingBlade") then table.insert(p.Inventory,{Id="TrainingBlade",Amount=1,Equipped=true}) end
+            p.Equipment.Weapon="TrainingBlade"
+        end
     elseif class=="Tank" then
         if not findItem(p,"TrainingShield") then table.insert(p.Inventory,{Id="TrainingShield",Amount=1,Equipped=true}) end
         if not p.Equipment.Weapon or p.Equipment.Weapon=="" then
-            table.insert(p.Inventory,{Id="TrainingBlade",Amount=1,Equipped=true});p.Equipment.Weapon="TrainingBlade"
+            if not findItem(p,"TrainingBlade") then table.insert(p.Inventory,{Id="TrainingBlade",Amount=1,Equipped=true}) end
+            p.Equipment.Weapon="TrainingBlade"
         end
     else return end
     p.ClassStarterGranted=true
