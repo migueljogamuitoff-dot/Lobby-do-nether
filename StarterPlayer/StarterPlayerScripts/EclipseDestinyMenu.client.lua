@@ -183,7 +183,7 @@ local function renderKingdoms()
     local donate=input("Ouro para o tesouro","100")
     button("DOAR AO REINO",function() kingdomAction:FireServer("Donate",tonumber(donate.Text) or 100) end)
     heading("GUERRAS REAIS")
-    local target=input("ID do reino rival: Emberfall / Luminara / Noxvale / Sylvaris")
+    local target=input("ID do reino rival: Emberfall / Luminara / Noxvale / Sylvaris / Noelheim")
     button("DECLARAR GUERRA",function() kingdomAction:FireServer("DeclareWar",target.Text) end)
 end
 local function renderMounts()
