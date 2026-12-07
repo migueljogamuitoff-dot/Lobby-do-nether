@@ -273,6 +273,10 @@ local function grantOwner(player:Player)
             if entry then d.OwnedRollMounts[id]=true end
         end
     end
+    local growth=_G.EclipseMountGrowthService
+    if growth and growth.Begin then
+        for id in pairs(d.OwnedRollMounts) do growth.Begin(player,id) end
+    end
     applyBuffs(player);publishFull(player);task.spawn(save,player)
 end
 
