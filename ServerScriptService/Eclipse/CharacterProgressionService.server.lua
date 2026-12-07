@@ -139,7 +139,10 @@ function API.OwnArmor(player:Player,id:string)
 end
 function API.OwnMount(player:Player,id:string)
     local d=getData(player);if not d or not Catalog.Mounts[id] then return false end
-    d.OwnedMounts[id]=true;publish(player);task.spawn(save,player);return true
+    d.OwnedMounts[id]=true
+    local growth=_G.EclipseMountGrowthService
+    if growth and growth.Begin then growth.Begin(player,id) end
+    publish(player);task.spawn(save,player);return true
 end
 function API.OwnGlider(player:Player,id:string)
     local d=getData(player);if not d or not Catalog.Gliders[id] then return false end
