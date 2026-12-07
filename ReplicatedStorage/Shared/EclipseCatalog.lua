@@ -47,6 +47,7 @@ Catalog.Items = {
     ToymasterTitle={Name="GENERAL DOS BRINQUEDOS",Type="Title",Stack=1,Rarity="Epic",Description="Título conquistado ao derrotar o General Quebra-Nozes."},
     ChristmasSpiritTitle={Name="ESPÍRITO NATALINO",Type="Title",Stack=1,Rarity="Divine",Description="Título quase impossível concedido pelo Papai Noel."},
     SantaSupremeTitle={Name="PAPAI NOEL",Type="Title",Stack=1,Rarity="Divine",Description="O título natalino mais raro, concedido pelo próprio Papai Noel."},
+    LaunchFounderTitle={Name="PIONEIRO DO ECLIPSE",Type="Title",Stack=1,Rarity="Divine",Description="Título exclusivo concedido pelo código RELEASE somente no dia do lançamento."},
     Gingerbread={Name="Biscoito de Gengibre",Type="Material",Stack=999,Rarity="Common",Description="Moeda comum da temporada de Natal."},
     SnowflakeCoin={Name="Floco de Neve",Type="Material",Stack=999,Rarity="Rare",Description="Moeda especial de Natal usada em equipamentos."},
     CandyCane={Name="Bengala Doce",Type="Material",Stack=999,Rarity="Mythic",Description="A moeda mais rara da temporada natalina."},
