@@ -87,7 +87,8 @@ local function awardBoss(player:Player,profile:any)
     if not service then return end
     service.AddXP(player,profile.XP)
     for _,drop in ipairs(profile.Drops or {}) do
-        local chance=drop.Chance or 1
+        local luck=math.clamp(player:GetAttribute("EclipseLuckDropBonus") or 0,0,0.4)
+        local chance=math.min(1,(drop.Chance or 1)*(1+luck))
         if rng:NextNumber()<=chance then
             local amount=rng:NextInteger(drop.Min or 1,drop.Max or drop.Min or 1)
             service.AddItem(player,drop.Item,amount)
@@ -167,14 +168,14 @@ local function register(instance:Instance)
                 if player and os.clock()-lastHit<180 then
                     awardBoss(player,profile)
                     local inventory=_G.EclipseProfileService
-                    if inventory and inventory.AddItem and rng:NextNumber()<0.06 then
+                    if inventory and inventory.AddItem and rng:NextNumber()<0.06*(1+(player:GetAttribute("EclipseLuckDropBonus") or 0)) then
                         local bossCosmetics={"CosCrown5","CosHalo5","CosAntlers5","CosHorns5","CosMask5"}
                         local cosmeticId=bossCosmetics[rng:NextInteger(1,#bossCosmetics)]
                         inventory.AddItem(player,cosmeticId,1)
                     end
                     local bossId=tostring(instance:GetAttribute("BossId") or "AshenWarden")
                     local pet=Catalog.Pets and Catalog.Pets[bossId.."Pet"]
-                    if inventory and pet and rng:NextNumber()<=pet.Chance then inventory.AddItem(player,pet.Id,1) end
+                    if inventory and pet and rng:NextNumber()<=pet.Chance*(1+(player:GetAttribute("EclipseLuckDropBonus") or 0)) then inventory.AddItem(player,pet.Id,1) end
                     local necromancy=_G.EclipseNecromancyService
                     if necromancy and necromancy.OnMonsterDefeated then necromancy.OnMonsterDefeated(player,instance,profile,true) end
                     local adventure=_G.EclipseAdventureService
