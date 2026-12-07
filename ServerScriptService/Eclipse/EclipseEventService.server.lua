@@ -1,0 +1,340 @@
+--!strict
+-- ECLIPSE | Live world events controlled by the owner panel.
+local Players=game:GetService("Players")
+local ReplicatedStorage=game:GetService("ReplicatedStorage")
+local ServerStorage=game:GetService("ServerStorage")
+local Workspace=game:GetService("Workspace")
+local CollectionService=game:GetService("CollectionService")
+local Debris=game:GetService("Debris")
+local Catalog=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseCatalog"))
+local dynasty=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseDynastyCatalog"))
+local folder=ReplicatedStorage:FindFirstChild("EclipseEvents") or Instance.new("Folder")
+folder.Name="EclipseEvents";folder.Parent=ReplicatedStorage
+local notice=folder:FindFirstChild("Notice") or Instance.new("RemoteEvent");notice.Name="Notice";notice.Parent=folder
+local stateRemote=folder:FindFirstChild("State") or Instance.new("RemoteEvent");stateRemote.Name="State";stateRemote.Parent=folder
+local signals=ServerStorage:FindFirstChild("EclipseSignals") or Instance.new("Folder");signals.Name="EclipseSignals";signals.Parent=ServerStorage
+local control=signals:FindFirstChild("EventControl") or Instance.new("BindableEvent");control.Name="EventControl";control.Parent=signals
+local rng=Random.new()
+local activeId:string?=nil
+local expiresAt=0
+local eventToken=0
+local liveFolder:Folder?
+local originalTreeColors:{[BasePart]:Color3}={}
+local unicornSpawned=false
+local unicornClaimed=false
+
+local eventNames={
+    NightOfDead="A Noite dos Mortos",
+    CherryFestival="Festival Cherry",
+    BloodMoon="Lua de Sangue",
+    MeteorShower="Chuva de Meteoros",
+    GoldRush="Corrida do Ouro",
+    DoubleXP="Experiência em Dobro",
+    DragonInvasion="Invasão Dracônica",
+}
+local function broadcast(message:string)
+    notice:FireAllClients(message)
+end
+local function currentPlayers()
+    local out={}
+    for _,p in ipairs(Players:GetPlayers()) do if p.Character and p.Character:FindFirstChild("HumanoidRootPart") then table.insert(out,p) end end
+    return out
+end
+local function worldPositionNearPlayer(radius:number)
+    local list=currentPlayers()
+    if #list==0 then return Vector3.new(0,20,0) end
+    local chosen=list[rng:NextInteger(1,#list)]
+    local root=chosen.Character and chosen.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+    if not root then return Vector3.new(0,20,0) end
+    local angle=rng:NextNumber(0,math.pi*2)
+    local distance=rng:NextNumber(radius*0.55,radius)
+    return root.Position+Vector3.new(math.cos(angle)*distance,0,math.sin(angle)*distance)
+end
+local function makeHumanoidModel(name:string,color:Color3,position:Vector3)
+    local desc=Instance.new("HumanoidDescription")
+    desc.HeadColor=Color3.fromRGB(87,73,77);desc.TorsoColor=color
+    desc.LeftArmColor=color;desc.RightArmColor=color
+    desc.LeftLegColor=Color3.fromRGB(42,35,42);desc.RightLegColor=Color3.fromRGB(42,35,42)
+    desc.BodyTypeScale=0.3;desc.ProportionScale=0.2
+    local ok,model=pcall(function() return Players:CreateHumanoidModelFromDescriptionAsync(desc,Enum.HumanoidRigType.R15) end)
+    if not ok or not model or not model:IsA("Model") then return nil end
+    model.Name=name;model.Parent=Workspace;model:PivotTo(CFrame.new(position+Vector3.new(0,4,0)))
+    local hum=model:FindFirstChildOfClass("Humanoid")
+    local root=model:FindFirstChild("HumanoidRootPart") :: BasePart?
+    if not hum or not root then model:Destroy();return nil end
+    return model,hum,root
+end
+local function spawnUndead(index:number)
+    local model,hum,root=makeHumanoidModel("Morto-Vivo "..index,Color3.fromRGB(91,91,78),worldPositionNearPlayer(85))
+    if not model or not hum or not root then return end
+    model:SetAttribute("MonsterId","RuinKnight");model:SetAttribute("MaxHealth",12500)
+    model:SetAttribute("Damage",115);model:SetAttribute("Speed",17);model:SetAttribute("XPReward",260)
+    model:SetAttribute("AttackDelay",1.8);model:SetAttribute("EclipseUndead",true)
+    hum.DisplayName="MORTO-VIVO";CollectionService:AddTag(model,"EclipseUndead");CollectionService:AddTag(model,"EclipseMonster")
+    local head=model:FindFirstChild("Head") :: BasePart?
+    if head then
+        local eyes=Instance.new("PointLight");eyes.Color=Color3.fromRGB(124,255,91);eyes.Brightness=1.4;eyes.Range=7;eyes.Parent=head
+    end
+    if liveFolder then
+        local ref=Instance.new("ObjectValue");ref.Name="EventSpawn";ref.Value=model;ref.Parent=liveFolder
+    end
+end
+local function addWeld(parent:Model,root:BasePart,name:string,size:Vector3,offset:CFrame,color:Color3,material:Enum.Material,shape:Enum.PartType?)
+    local p=Instance.new("Part");p.Name=name;p.Size=size;p.CFrame=root.CFrame*offset;p.Color=color;p.Material=material
+    p.CanCollide=false;p.CanTouch=false;p.Massless=true;p.Parent=parent
+    if shape then p.Shape=shape end
+    local w=Instance.new("WeldConstraint");w.Part0=root;w.Part1=p;w.Parent=p
+    return p
+end
+local function spawnHeadlessRider()
+    local model,hum,root=makeHumanoidModel("CAVALEIRO SEM CABEÇA • NÍVEL 2000",Color3.fromRGB(24,22,30),worldPositionNearPlayer(120))
+    if not model or not hum or not root then return end
+    model:SetAttribute("MonsterId","RuinKnight");model:SetAttribute("MaxHealth",2500000)
+    model:SetAttribute("Damage",2000);model:SetAttribute("Speed",26);model:SetAttribute("XPReward",30000)
+    model:SetAttribute("AttackDelay",1.25);model:SetAttribute("EclipseBossLevel",2000);model:SetAttribute("EclipseUndeadBoss",true)
+    hum.DisplayName="CAVALEIRO SEM CABEÇA • LV. 2000"
+    local horse=addWeld(model,root,"HeadlessHorseBody",Vector3.new(4.4,2.3,6.3),CFrame.new(0,-2.6,0.2),Color3.fromRGB(20,17,24),Enum.Material.SmoothPlastic)
+    addWeld(model,root,"HorseChest",Vector3.new(2.7,2.2,2.5),CFrame.new(0,-2.15,-2.75),Color3.fromRGB(27,21,29),Enum.Material.SmoothPlastic)
+    addWeld(model,root,"NeckStump",Vector3.new(1.1,2.0,1.1),CFrame.new(0,-1.2,-3.25),Color3.fromRGB(39,25,31),Enum.Material.Slate)
+    for x=-1,1,2 do for z=-1,1,2 do
+        addWeld(model,root,"NightmareHorseLeg",Vector3.new(0.7,3.1,0.8),CFrame.new(x*1.35,-4.2,z*2.0),Color3.fromRGB(16,14,20),Enum.Material.SmoothPlastic)
+    end end
+    local fire=Instance.new("Fire");fire.Name="HellfireMane";fire.Color=Color3.fromRGB(255,76,31);fire.SecondaryColor=Color3.fromRGB(149,28,75)
+    fire.Heat=9;fire.Size=8;fire.Parent=horse
+    local glow=Instance.new("PointLight");glow.Color=Color3.fromRGB(255,61,32);glow.Range=24;glow.Brightness=2.4;glow.Parent=horse
+    addWeld(model,root,"RiderCape",Vector3.new(3.3,4.5,0.25),CFrame.new(0,0.2,1.45)*CFrame.Angles(math.rad(-12),0,0),Color3.fromRGB(63,17,38),Enum.Material.Fabric)
+    local scythe=addWeld(model,root,"RiderScythe",Vector3.new(0.25,6,0.25),CFrame.new(1.65,0,-1.15)*CFrame.Angles(0,0,math.rad(28)),Color3.fromRGB(70,67,79),Enum.Material.Metal)
+    local blade=addWeld(model,root,"ScytheBlade",Vector3.new(2.4,0.28,0.35),CFrame.new(2.3,2.3,-1.2)*CFrame.Angles(0,0,math.rad(-15)),Color3.fromRGB(195,61,84),Enum.Material.Neon)
+    local label=Instance.new("BillboardGui");label.Size=UDim2.fromOffset(320,55);label.StudsOffset=Vector3.new(0,6.5,0);label.AlwaysOnTop=true;label.Parent=root
+    local text=Instance.new("TextLabel");text.Size=UDim2.fromScale(1,1);text.BackgroundTransparency=1
+    text.Text="☠ CAVALEIRO SEM CABEÇA • NÍVEL 2000";text.TextColor3=Color3.fromRGB(255,72,82)
+    text.TextStrokeTransparency=0.2;text.Font=Enum.Font.GothamBlack;text.TextSize=15;text.Parent=label
+    CollectionService:AddTag(model,"EclipseUndead");CollectionService:AddTag(model,"EclipseMonster");CollectionService:AddTag(model,"EclipseBoss")
+end
+local function spawnMeteor()
+    local pos=worldPositionNearPlayer(90)+Vector3.new(0,120,0)
+    local meteor=Instance.new("Part");meteor.Name="EclipseMeteor";meteor.Shape=Enum.PartType.Ball
+    meteor.Size=Vector3.new(7,7,7);meteor.Position=pos;meteor.Material=Enum.Material.Neon
+    meteor.Color=Color3.fromRGB(255,111,53);meteor.CanCollide=false;meteor.Parent=Workspace
+    local fire=Instance.new("Fire");fire.Size=14;fire.Heat=16;fire.Parent=meteor
+    local light=Instance.new("PointLight");light.Color=Color3.fromRGB(255,87,37);light.Range=32;light.Brightness=3;light.Parent=meteor
+    local velocity=Instance.new("BodyVelocity");velocity.MaxForce=Vector3.new(1e7,1e7,1e7);velocity.Velocity=Vector3.new(rng:NextNumber(-8,8),-115,rng:NextNumber(-8,8));velocity.Parent=meteor
+    local detonated=false
+    meteor.Touched:Connect(function(hit)
+        if detonated then return end
+        if hit:IsDescendantOf(meteor) then return end
+        detonated=true
+        local center=meteor.Position
+        for _,player in ipairs(Players:GetPlayers()) do
+            local char=player.Character;local root=char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+            local hum=char and char:FindFirstChildOfClass("Humanoid")
+            if root and hum and (root.Position-center).Magnitude<22 then hum:TakeDamage(220) end
+        end
+        local blast=Instance.new("Explosion");blast.Position=center;blast.BlastRadius=0;blast.BlastPressure=0;blast.Parent=Workspace
+        meteor:Destroy()
+    end)
+    Debris:AddItem(meteor,8)
+end
+local function spawnGoldChest()
+    local pos=worldPositionNearPlayer(65)
+    local chest=Instance.new("Part");chest.Name="EventGoldChest";chest.Size=Vector3.new(4,2.8,3)
+    chest.Position=pos+Vector3.new(0,1.5,0);chest.Anchored=true;chest.Color=Color3.fromRGB(210,157,52)
+    chest.Material=Enum.Material.Metal;chest.Parent=Workspace
+    local glow=Instance.new("PointLight");glow.Color=Color3.fromRGB(255,213,105);glow.Range=14;glow.Brightness=1.5;glow.Parent=chest
+    local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Abrir";prompt.ObjectText="Baú da Corrida do Ouro"
+    prompt.HoldDuration=1.3;prompt.MaxActivationDistance=12;prompt.Parent=chest
+    prompt.Triggered:Connect(function(player)
+        if not chest.Parent then return end
+        local api=_G.EclipseProfileService
+        if api and api.AddGold then api.AddGold(player,rng:NextInteger(800,4200)) end
+        chest:Destroy()
+    end)
+    Debris:AddItem(chest,38)
+end
+local function setCherryTrees(enabled:boolean)
+    for _,obj in ipairs(Workspace:GetDescendants()) do
+        if obj:IsA("BasePart") and (obj.Name=="Crown" or obj.Name=="Canopy" or obj.Name=="TreeCanopy" or obj.Name=="OldTreeTrunk") then
+            if enabled then
+                if obj:GetAttribute("EclipseOriginalColor")==nil then obj:SetAttribute("EclipseOriginalColor",obj.Color) end
+                if obj.Name=="OldTreeTrunk" then obj.Color=Color3.fromRGB(113,77,72)
+                else
+                    obj.Color=Color3.fromRGB(rng:NextInteger(239,255),rng:NextInteger(143,190),rng:NextInteger(182,219))
+                    if not obj:FindFirstChild("CherryGlow") then
+                        local light=Instance.new("PointLight");light.Name="CherryGlow";light.Color=Color3.fromRGB(255,164,202);light.Range=13;light.Brightness=0.75;light.Parent=obj
+                    end
+                end
+            else
+                local original=obj:GetAttribute("EclipseOriginalColor")
+                if typeof(original)=="Color3" then obj.Color=original;obj:SetAttribute("EclipseOriginalColor",nil) end
+                local light=obj:FindFirstChild("CherryGlow");if light then light:Destroy() end
+            end
+        end
+    end
+end
+local function spawnCherryBunny(index:number)
+    if not liveFolder then return end
+    local pos=worldPositionNearPlayer(95)
+    local model=Instance.new("Model");model.Name="Coelhinho Cherry "..index;model.Parent=liveFolder
+    local root=Instance.new("Part");root.Name="BunnyRoot";root.Size=Vector3.new(1.5,1.2,2);root.Position=pos+Vector3.new(0,1.2,0)
+    root.Anchored=true;root.CanCollide=false;root.Color=Color3.fromRGB(244,226,235);root.Parent=model;model.PrimaryPart=root
+    local function bunnyPart(name:string,size:Vector3,offset:Vector3,color:Color3,shape:Enum.PartType?)
+        local p=Instance.new("Part");p.Name=name;p.Size=size;p.Position=root.Position+offset;p.Color=color
+        p.Anchored=true;p.CanCollide=false;p.Material=Enum.Material.SmoothPlastic;if shape then p.Shape=shape end;p.Parent=model;return p
+    end
+    bunnyPart("Head",Vector3.new(1.05,1,1),Vector3.new(0,0.45,-0.85),Color3.fromRGB(248,232,239),Enum.PartType.Ball)
+    bunnyPart("EarL",Vector3.new(0.32,1.1,0.28),Vector3.new(-0.3,1.25,-0.9),Color3.fromRGB(245,195,215))
+    bunnyPart("EarR",Vector3.new(0.32,1.1,0.28),Vector3.new(0.3,1.25,-0.9),Color3.fromRGB(245,195,215))
+    bunnyPart("Tail",Vector3.new(0.55,0.55,0.55),Vector3.new(0,0.2,0.95),Color3.fromRGB(255,255,255),Enum.PartType.Ball)
+    local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Domar com 2 cenouras";prompt.ObjectText="Coelhinho Cherry"
+    prompt.HoldDuration=1.4;prompt.MaxActivationDistance=10;prompt.Parent=root
+    prompt.Triggered:Connect(function(player)
+        if player:GetAttribute("EclipseCherryBunny")==true then notice:FireClient(player,"Você já tem um Coelhinho Cherry.");return end
+        local api=_G.EclipseProfileService
+        if not api or not api.GetItemAmount or api.GetItemAmount(player,"Carrot")<2 then
+            notice:FireClient(player,"O coelhinho quer 2 cenouras fresquinhas.");return
+        end
+        if not api.RemoveItem(player,"Carrot",2) then return end
+        player:SetAttribute("EclipseCherryBunny",true)
+        local character=player.Character;local playerRoot=character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+        if playerRoot then
+            local pet=Instance.new("Model");pet.Name="Coelhinho Cherry • Companheiro";pet.Parent=character
+            local petRoot=Instance.new("Part");petRoot.Name="PetRoot";petRoot.Size=Vector3.new(1,1,1);petRoot.Transparency=1
+            petRoot.CanCollide=false;petRoot.Massless=true;petRoot.CFrame=playerRoot.CFrame*CFrame.new(2,-1.3,2);petRoot.Parent=pet;pet.PrimaryPart=petRoot
+            local function petPart(name:string,size:Vector3,offset:Vector3,color:Color3,shape:Enum.PartType?)
+                local p=Instance.new("Part");p.Name=name;p.Size=size;p.Color=color;p.CFrame=petRoot.CFrame*CFrame.new(offset)
+                p.CanCollide=false;p.CanTouch=false;p.Massless=true;p.Parent=pet;if shape then p.Shape=shape end
+                local w=Instance.new("WeldConstraint");w.Part0=petRoot;w.Part1=p;w.Parent=p
+            end
+            petPart("Body",Vector3.new(1.5,1.1,1.8),Vector3.new(0,0,0),Color3.fromRGB(244,226,235),Enum.PartType.Ball)
+            petPart("Head",Vector3.new(0.9,0.9,0.9),Vector3.new(0,0.5,-0.65),Color3.fromRGB(248,232,239),Enum.PartType.Ball)
+            petPart("LeftEar",Vector3.new(0.25,0.9,0.25),Vector3.new(-0.25,1.2,-0.65),Color3.fromRGB(245,195,215))
+            petPart("RightEar",Vector3.new(0.25,0.9,0.25),Vector3.new(0.25,1.2,-0.65),Color3.fromRGB(245,195,215))
+            local follow=Instance.new("WeldConstraint");follow.Part0=playerRoot;follow.Part1=petRoot;follow.Parent=petRoot
+        end
+        notice:FireClient(player,"Você domou um Coelhinho Cherry! Ele agora acompanha sua jornada.")
+        model:Destroy()
+    end)
+end
+local function spawnUnicorn()
+    if not liveFolder or unicornSpawned then return end
+    unicornSpawned=true;unicornClaimed=false
+    local pos=worldPositionNearPlayer(180)
+    local model=Instance.new("Model");model.Name="Unicórnio Ancestral";model.Parent=liveFolder
+    local root=Instance.new("Part");root.Name="UnicornRoot";root.Size=Vector3.new(2.5,2.8,4.4);root.Position=pos+Vector3.new(0,2,0)
+    root.Anchored=true;root.CanCollide=true;root.Color=Color3.fromRGB(247,239,250);root.Material=Enum.Material.SmoothPlastic;root.Parent=model;model.PrimaryPart=root
+    local function unicornPart(name:string,size:Vector3,offset:Vector3,color:Color3,material:Enum.Material,shape:Enum.PartType?)
+        local p=Instance.new("Part");p.Name=name;p.Size=size;p.Position=root.Position+offset;p.Color=color;p.Material=material
+        p.Anchored=true;p.CanCollide=false;if shape then p.Shape=shape end;p.Parent=model;return p
+    end
+    unicornPart("Neck",Vector3.new(1.1,2.2,1.2),Vector3.new(0,1.3,-1.5),Color3.fromRGB(248,241,253),Enum.Material.SmoothPlastic)
+    unicornPart("Head",Vector3.new(1.2,1.2,1.3),Vector3.new(0,2.4,-2.0),Color3.fromRGB(255,249,255),Enum.Material.SmoothPlastic,Enum.PartType.Ball)
+    unicornPart("Horn",Vector3.new(0.28,2,0.28),Vector3.new(0,3.4,-2.1),Color3.fromRGB(255,218,125),Enum.Material.Neon)
+    unicornPart("Mane",Vector3.new(0.5,2.8,0.6),Vector3.new(0,2.3,-1.25),Color3.fromRGB(255,147,206),Enum.Material.Neon)
+    for side=-1,1,2 do unicornPart("Eye",Vector3.new(0.12,0.12,0.08),Vector3.new(side*0.48,2.48,-2.53),Color3.fromRGB(128,82,177),Enum.Material.Neon) end
+    local light=Instance.new("PointLight");light.Color=Color3.fromRGB(255,185,231);light.Range=28;light.Brightness=2;light.Parent=root
+    local sparkle=Instance.new("Sparkles");sparkle.SparkleColor=Color3.fromRGB(255,225,246);sparkle.Parent=root
+    local requirements={}
+    local possible={"Carrot","Moonpetal","SilverCarp","VoidShard","HealingHerb","CherryPetal","BeastCore","Leather"}
+    for i=1,3 do
+        local id=possible[rng:NextInteger(1,#possible)]
+        while requirements[id] do id=possible[rng:NextInteger(1,#possible)] end
+        requirements[id]=rng:NextInteger(2,6)
+    end
+    local billboard=Instance.new("BillboardGui");billboard.Size=UDim2.fromOffset(320,90);billboard.StudsOffset=Vector3.new(0,5,0);billboard.AlwaysOnTop=true;billboard.Parent=root
+    local label=Instance.new("TextLabel");label.Size=UDim2.fromScale(1,1);label.BackgroundTransparency=1
+    local parts={}
+    for id,amount in pairs(requirements) do table.insert(parts,amount.."x "..id) end
+    label.Text="✧ UNICÓRNIO ANCESTRAL ✧\nRequisitos: "..table.concat(parts," • ")
+    label.TextColor3=Color3.fromRGB(255,232,251);label.TextStrokeTransparency=0.18;label.Font=Enum.Font.GothamBlack;label.TextSize=13;label.TextWrapped=true;label.Parent=billboard
+    local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Tentar domar";prompt.ObjectText="Unicórnio Ancestral"
+    prompt.HoldDuration=5;prompt.MaxActivationDistance=12;prompt.RequiresLineOfSight=false;prompt.Parent=root
+    prompt.Triggered:Connect(function(player)
+        if unicornClaimed then return end
+        local api=_G.EclipseProfileService
+        if not api or not api.GetItemAmount or not api.RemoveItem then return end
+        for id,amount in pairs(requirements) do
+            if api.GetItemAmount(player,id)<amount then
+                notice:FireClient(player,"O unicórnio exige: "..amount.."x "..id..". Os requisitos são únicos nesta aparição.");return
+            end
+        end
+        for id,amount in pairs(requirements) do if not api.RemoveItem(player,id,amount) then return end end
+        unicornClaimed=true
+        local dynastyAPI=_G.EclipseDynastyService
+        if dynastyAPI and dynastyAPI.OwnMount then dynastyAPI.OwnMount(player,"AncientUnicorn") end
+        notice:FireAllClients(player.Name.." domou o Unicórnio Ancestral! Apenas uma pessoa poderia conquistá-lo.")
+        model:Destroy()
+    end)
+    broadcast("O unicórnio spawnou. Encontre-o e tente domar.")
+end
+local function startEvent(id:string,duration:number)
+    if not eventNames[id] then return end
+    eventToken+=1
+    local token=eventToken
+    if liveFolder then liveFolder:Destroy() end
+    liveFolder=Instance.new("Folder");liveFolder.Name="EclipseLiveEvent";liveFolder.Parent=Workspace
+    activeId=id;expiresAt=os.time()+math.clamp(math.floor(duration),60,7200)
+    unicornSpawned=false;unicornClaimed=false
+    stateRemote:FireAllClients(id,eventNames[id],expiresAt)
+    broadcast("✦ EVENTO INICIADO: "..eventNames[id].."! Duração: "..math.floor(duration/60).." minutos.")
+    if id=="CherryFestival" then
+        setCherryTrees(true)
+        for i=1,8 do spawnCherryBunny(i) end
+        broadcast("🌸 Festival Cherry: as árvores floresceram! Coelhinhos podem ser domados.")
+    elseif id=="NightOfDead" then
+        spawnHeadlessRider()
+    elseif id=="DoubleXP" then Workspace:SetAttribute("EclipseDoubleXP",true)
+    elseif id=="BloodMoon" then Workspace:SetAttribute("EclipseBloodMoon",true) end
+    task.spawn(function()
+        local lastSpawn=0
+        while token==eventToken and os.time()<expiresAt do
+            task.wait(7)
+            if token~=eventToken then break end
+            local now=os.clock()
+            if id=="NightOfDead" and now-lastSpawn>11 then
+                lastSpawn=now
+                local alive=0
+                for _,m in ipairs(CollectionService:GetTagged("EclipseUndead")) do
+                    if m:IsA("Model") and m.Parent and m:GetAttribute("EclipseUndeadBoss")~=true then alive+=1 end
+                end
+                if alive<24 then for _=1,3 do spawnUndead(rng:NextInteger(1,999)) end end
+            elseif id=="BloodMoon" and now-lastSpawn>16 then
+                lastSpawn=now;for _=1,2 do spawnUndead(rng:NextInteger(1,999)) end
+            elseif id=="MeteorShower" and now-lastSpawn>9 then
+                lastSpawn=now;spawnMeteor()
+            elseif id=="GoldRush" and now-lastSpawn>26 then
+                lastSpawn=now;spawnGoldChest()
+            elseif id=="CherryFestival" and not unicornSpawned then
+                if rng:NextInteger(1,1000000)==1 then spawnUnicorn() end
+            elseif id=="DragonInvasion" and now-lastSpawn>24 then
+                lastSpawn=now
+                local dragon=spawnHeadlessRider()
+                if dragon then dragon.Name="INVASOR DRACÔNICO" end
+            end
+        end
+        if token==eventToken then
+            if id=="CherryFestival" then setCherryTrees(false) end
+            if id=="DoubleXP" then Workspace:SetAttribute("EclipseDoubleXP",false) end
+            if id=="BloodMoon" then Workspace:SetAttribute("EclipseBloodMoon",false) end
+            if liveFolder then liveFolder:Destroy();liveFolder=nil end
+            activeId=nil;expiresAt=0;stateRemote:FireAllClients(nil,"",0)
+            broadcast("O evento "..eventNames[id].." terminou. O mundo voltou ao normal.")
+        end
+    end)
+end
+control.Event:Connect(function(action:string,id:string,duration:number)
+    if action=="Start" then startEvent(id,math.clamp(tonumber(duration) or 900,60,7200))
+    elseif action=="Stop" then
+        eventToken+=1
+        if activeId=="CherryFestival" then setCherryTrees(false) end
+        Workspace:SetAttribute("EclipseDoubleXP",false);Workspace:SetAttribute("EclipseBloodMoon",false)
+        if liveFolder then liveFolder:Destroy();liveFolder=nil end
+        if activeId then broadcast("O evento "..eventNames[activeId].." foi encerrado pelo administrador.") end
+        activeId=nil;expiresAt=0;stateRemote:FireAllClients(nil,"",0)
+    end
+end)
+Players.PlayerAdded:Connect(function(player)
+    task.delay(4,function()
+        if player.Parent and activeId then stateRemote:FireClient(player,activeId,eventNames[activeId],expiresAt) end
+    end)
+end)
+print("[ECLIPSE] Live event director online.")
