@@ -20,6 +20,7 @@ local durations={
 }
 local stageScale={Baby=0.48,Juvenile=0.66,Adolescent=0.84,Adult=1}
 local function definition(id:string)
+    if id==Dynasty.OwnerMount.Id then return {Id=id,Name=Dynasty.OwnerMount.Name,Rarity="Archangel",Kind="Celestial"} end
     for _,tier in pairs(Dynasty.Mounts) do
         for _,entry in ipairs(tier) do if entry.Id==id then return entry end end
     end
