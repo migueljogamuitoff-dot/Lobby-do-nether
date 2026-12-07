@@ -118,6 +118,16 @@ local function createMount(player:Player,mountId:string)
             shard.Shape=Enum.PartType.Ball;weld(body,shard)
         end
     end
+    if def.Kind=="HeadlessHorse" then
+        head.Transparency=1
+        local neckFlame=Instance.new("Fire");neckFlame.Name="HeadlessManeFlame"
+        neckFlame.Color=Color3.fromRGB(255,76,38);neckFlame.SecondaryColor=Color3.fromRGB(155,25,54)
+        neckFlame.Size=5;neckFlame.Heat=7;neckFlame.Parent=neck
+        local redEyes=Instance.new("PointLight");redEyes.Name="NightmareEyeGlow";redEyes.Color=Color3.fromRGB(255,47,45)
+        redEyes.Range=12;redEyes.Brightness=1.5;redEyes.Parent=head
+        local collar=makePart(model,"HeadlessIronCollar",Vector3.new(1.6,0.55,1.4),neck.CFrame*CFrame.new(0,-0.8,0),Color3.fromRGB(66,39,52),Enum.Material.Metal);weld(neck,collar)
+    end
+
     -- Species-specific silhouettes make the stable feel like a real bestiary.
     if def.Kind=="Boar" then
         local snout=makePart(model,"BoarSnout",Vector3.new(1.15,0.9,1.2),head.CFrame*CFrame.new(0,-0.28,-0.9),Color3.fromRGB(91,59,48),Enum.Material.SmoothPlastic);weld(head,snout)
