@@ -36,20 +36,79 @@ local function groundPosition(position:Vector3)
     return hit and hit.Position or position
 end
 local function createNPC(id:string,definition:any)
-    local model=Instance.new("Model");model.Name=id;model.Parent=NPCFolder
-    local base=Instance.new("Part");base.Name="HumanoidRootPart";base.Size=Vector3.new(2,2,1)
-    base.Position=groundPosition(definition.Position)+Vector3.new(0,3,0)
-    base.Anchored=true;base.CanCollide=false;base.Transparency=1;base.Parent=model
-    model.PrimaryPart=base
-    local torso=Instance.new("Part");torso.Name="Body";torso.Size=Vector3.new(2.2,3.1,1.2)
-    torso.Position=base.Position+Vector3.new(0,1.5,0);torso.Color=definition.Color;torso.Material=Enum.Material.Fabric
-    torso.Anchored=true;torso.Parent=model
-    local head=Instance.new("Part");head.Name="Head";head.Shape=Enum.PartType.Ball;head.Size=Vector3.new(1.45,1.45,1.45)
-    head.Position=torso.Position+Vector3.new(0,2.15,0);head.Color=Color3.fromRGB(205,174,148)
-    head.Anchored=true;head.Parent=model
-    local cape=Instance.new("Part");cape.Name="Mantle";cape.Size=Vector3.new(2.4,2.8,0.25)
-    cape.Position=torso.Position+Vector3.new(0,-0.05,0.7);cape.Color=Color3.fromRGB(35,30,46)
-    cape.Material=Enum.Material.Fabric;cape.Anchored=true;cape.Parent=model
+    local description=Instance.new("HumanoidDescription")
+    description.HeadColor=Color3.fromRGB(204,174,151)
+    description.TorsoColor=definition.Color
+    description.LeftArmColor=definition.Color:Lerp(Color3.fromRGB(26,24,35),0.24)
+    description.RightArmColor=description.LeftArmColor
+    description.LeftLegColor=Color3.fromRGB(43,40,51)
+    description.RightLegColor=description.LeftLegColor
+    description.HeightScale=id=="SecretMerchant" and 1.08 or 1
+    description.WidthScale=1
+    description.DepthScale=1
+    description.HeadScale=1
+    local ok,created=pcall(function()
+        return Players:CreateHumanoidModelFromDescriptionAsync(description,Enum.HumanoidRigType.R15)
+    end)
+    if not ok or not created or not created:IsA("Model") then
+        warn("[ECLIPSE] Could not create R15 NPC "..id..": "..tostring(created))
+        return nil
+    end
+
+    local model=created
+    model.Name=id
+    model.Parent=NPCFolder
+    local root=model:FindFirstChild("HumanoidRootPart") :: BasePart?
+    local head=model:FindFirstChild("Head") :: BasePart?
+    local torso=model:FindFirstChild("UpperTorso") :: BasePart?
+    local humanoid=model:FindFirstChildOfClass("Humanoid")
+    if not root or not head or not torso or not humanoid then model:Destroy();return nil end
+    model.PrimaryPart=root
+    local ground=groundPosition(definition.Position)
+    model:PivotTo(CFrame.new(ground+Vector3.new(0,3,0)))
+    humanoid.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None
+    humanoid.WalkSpeed=0
+    humanoid.JumpPower=0
+    humanoid.AutoRotate=false
+    for _,part in ipairs(model:GetDescendants()) do
+        if part:IsA("BasePart") then
+            part.Anchored=true
+            part.CanCollide=false
+            part.CanTouch=false
+        elseif part:IsA("Script") or part:IsA("LocalScript") then
+            part.Disabled=true
+        end
+    end
+
+    local function ornament(name:string,size:Vector3,offset:CFrame,color:Color3,material:Enum.Material,shape:Enum.PartType?)
+        local part=Instance.new("Part")
+        part.Name=name;part.Size=size;part.CFrame=torso.CFrame*offset;part.Color=color;part.Material=material
+        part.Anchored=true;part.CanCollide=false;part.CanTouch=false;part.CastShadow=true
+        if shape then part.Shape=shape end
+        part.Parent=model
+        return part
+    end
+    -- A layered mantle, collar and role-specific silhouette distinguish the four residents.
+    ornament("TravelMantle",Vector3.new(2.25,2.65,0.22),CFrame.new(0,-0.04,0.63),Color3.fromRGB(35,30,46),Enum.Material.Fabric)
+    ornament("ShoulderCollar",Vector3.new(2.15,0.35,1.25),CFrame.new(0,0.78,0.03),definition.Color:Lerp(Color3.new(0,0,0),0.26),Enum.Material.Fabric)
+    if id=="ElderRowan" then
+        ornament("RowanHood",Vector3.new(1.75,0.65,1.55),head.CFrame:ToObjectSpace(torso.CFrame)*CFrame.new(0,1.95,0),Color3.fromRGB(54,72,59),Enum.Material.Fabric,Enum.PartType.Ball)
+        ornament("MentorStaff",Vector3.new(0.18,4.3,0.18),CFrame.new(-1.55,0.25,0),Color3.fromRGB(91,66,48),Enum.Material.Wood)
+        ornament("StaffCrystal",Vector3.new(0.38,0.48,0.38),CFrame.new(-1.55,2.55,0),Color3.fromRGB(137,103,205),Enum.Material.Neon,Enum.PartType.Ball)
+    elseif id=="CaptainMira" then
+        ornament("CaptainShoulder",Vector3.new(0.9,0.55,0.9),CFrame.new(-0.92,0.75,0),Color3.fromRGB(143,91,94),Enum.Material.Metal,Enum.PartType.Ball)
+        ornament("CaptainShoulderR",Vector3.new(0.9,0.55,0.9),CFrame.new(0.92,0.75,0),Color3.fromRGB(143,91,94),Enum.Material.Metal,Enum.PartType.Ball)
+        ornament("CaptainCrest",Vector3.new(0.36,0.8,0.22),CFrame.new(0,1.42,0),Color3.fromRGB(205,160,83),Enum.Material.Metal)
+    elseif id=="ScholarIven" then
+        ornament("ScholarMantle",Vector3.new(2.5,2.2,0.3),CFrame.new(0,0.05,0.77),Color3.fromRGB(43,53,82),Enum.Material.Fabric)
+        ornament("ScholarSigil",Vector3.new(0.4,0.52,0.14),CFrame.new(0,0.15,-0.72),Color3.fromRGB(127,169,255),Enum.Material.Neon,Enum.PartType.Ball)
+        ornament("ScholarBook",Vector3.new(0.5,0.72,0.2),CFrame.new(1.05,-0.5,-0.55)*CFrame.Angles(0,0,math.rad(12)),Color3.fromRGB(76,48,88),Enum.Material.Leather)
+    else
+        ornament("MerchantMask",Vector3.new(1.32,1.35,0.2),CFrame.new(0,0,-0.7),Color3.fromRGB(29,22,39),Enum.Material.Slate)
+        ornament("MerchantEye",Vector3.new(0.76,0.1,0.08),CFrame.new(0,0.03,-0.83),Color3.fromRGB(175,93,255),Enum.Material.Neon)
+        ornament("MerchantHood",Vector3.new(1.95,2.0,1.45),CFrame.new(0,0.58,0.12),Color3.fromRGB(38,29,54),Enum.Material.Fabric,Enum.PartType.Ball)
+    end
+
     local prompt=Instance.new("ProximityPrompt")
     prompt.Name="Interact";prompt.ActionText=shopForNPC[id] and "Conversar / Comprar" or "Conversar"
     prompt.ObjectText=definition.Name;prompt.KeyboardKeyCode=Enum.KeyCode.E
