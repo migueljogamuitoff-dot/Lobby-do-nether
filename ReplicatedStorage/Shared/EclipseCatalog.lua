@@ -20,6 +20,11 @@ Catalog.Items = {
     StrengthTonic={Name="Poção de Força",Type="Consumable",Stack=20,Rarity="Uncommon",Buff={Strength=20},Duration=120,Description="Aumenta a força por 2 minutos."},
     DurabilityTonic={Name="Poção de Durabilidade",Type="Consumable",Stack=20,Rarity="Uncommon",Buff={Defense=18},Duration=120,Description="Aumenta a defesa por 2 minutos."},
     VitalityTonic={Name="Poção de Vida",Type="Consumable",Stack=20,Rarity="Uncommon",Heal=120,Buff={MaxHealth=40},Duration=120,Description="Recupera vida e aumenta a vida máxima temporariamente."},
+    AgilityTonic={Name="Poção de Agilidade",Type="Consumable",Stack=20,Rarity="Rare",Buff={Agility=22},Duration=120,Description="Aumenta a agilidade por 2 minutos."},
+    SpiritTonic={Name="Poção de Espírito",Type="Consumable",Stack=20,Rarity="Rare",Buff={Spirit=22},Duration=120,Description="Aumenta o espírito por 2 minutos."},
+    LuckTonic={Name="Poção de Sorte",Type="Consumable",Stack=20,Rarity="Epic",Buff={Luck=18},Duration=120,Description="Aumenta a sorte por 2 minutos."},
+    StealthTonic={Name="Poção de Furtividade",Type="Consumable",Stack=20,Rarity="Rare",Buff={Stealth=22},Duration=120,Description="Aumenta a furtividade por 2 minutos."},
+    EnduranceTonic={Name="Poção de Vigor",Type="Consumable",Stack=20,Rarity="Rare",Buff={Endurance=20},Duration=120,Description="Aumenta o vigor por 2 minutos."},
     StaminaTonic={Name="Poção de Stamina",Type="Consumable",Stack=20,Rarity="Uncommon",Buff={Stamina=30},Duration=120,Description="Aumenta a stamina máxima por 2 minutos."},
     IntelligenceTonic={Name="Poção de Inteligência",Type="Consumable",Stack=20,Rarity="Rare",Buff={Intelligence=25},Duration=120,Description="Aumenta a inteligência por 2 minutos."},
     SwiftnessTonic={Name="Poção de Velocidade",Type="Consumable",Stack=20,Rarity="Rare",Buff={Speed=8},Duration=90,Description="Aumenta a velocidade por 90 segundos."},
@@ -221,7 +226,7 @@ Catalog.NPCs = {
     SecretMerchant={Name="Mercador Sem Rosto",Role="Secret",Position=Vector3.new(520,8,-390),Color=Color3.fromRGB(105,70,145)},
 }
 Catalog.Shops = {
-    Potions={Name="Botica do Eclipse",Items={StrengthTonic=450,DurabilityTonic=450,VitalityTonic=520,StaminaTonic=480,IntelligenceTonic=650,SwiftnessTonic=700,ExperienceElixir=12500}},
+    Potions={Name="Botica do Eclipse",Items={StrengthTonic=450,DurabilityTonic=450,VitalityTonic=520,StaminaTonic=480,IntelligenceTonic=650,AgilityTonic=650,SpiritTonic=650,StealthTonic=680,EnduranceTonic=620,LuckTonic=1600,SwiftnessTonic=700,ExperienceElixir=12500}},
     General={Name="Mercado de Greywatch",Items={EmberPotion=65,RiftPotion=130,AshenOre=20}},
     Blacksmith={Name="Forja do Juramento",Items={TrainingBlade=0,Ranger=450, Moonweave=1100,Knight=2600}},
     Secret={Name="Mercador Sem Rosto",Items={Moonfang=4200,Abyssal=6800,MoonStag=1800,Moonwing=3200,RiftDrake=12500,AbyssWings=9000,HollowSpear=15000,HunterBow=4200,NightfangDaggers=7800,AstralStaff=11000,RoyalLongbow=15000,VoidGrimoire=18000,AbyssalDaggers=24000,DragonboneBow=30000}},
