@@ -62,14 +62,22 @@ local function dispatch(id:string)
     if not allValid then
         q.Busy=false;task.defer(function() dispatch(id) end);return
     end
-    -- The queue charges only when an expedition is actually launched.
-    for _,p in ipairs(party) do
+    -- Charge at launch time; roll back only the exact items already removed if a check fails.
+    local deducted:{[Player]:{[string]:number}}={}
+    for _,member in ipairs(party) do
+        deducted[member]={}
         for item,amount in pairs(def.Materials) do
-            if not service.RemoveItem(p,item,amount) then
-                refund(party,id);notify(party,"A expedição foi cancelada: os materiais mudaram durante a preparação.")
-                for _,member in ipairs(party) do removeFromQueue(member) end
+            if not service.RemoveItem(member,item,amount) then
+                for refundPlayer,entries in pairs(deducted) do
+                    for refundItem,refundAmount in pairs(entries) do
+                        service.AddItem(refundPlayer,refundItem,refundAmount)
+                    end
+                end
+                notify(party,"A expedição foi cancelada: os materiais mudaram durante a preparação. Tudo foi devolvido.")
+                for _,queuedPlayer in ipairs(party) do removeFromQueue(queuedPlayer) end
                 q.Players={};q.Busy=false;q.OpenedAt=0;return
             end
+            deducted[member][item]=amount
         end
     end
     notify(party,"Portão aberto! Preparando a instância de "..def.Name..".")
