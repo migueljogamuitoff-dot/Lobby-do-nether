@@ -537,3 +537,12 @@ O AnimationManifest.lua agora reserva slots autorais para armas e contextos: com
 - EclipseTraversalRecovery valida o minigame no servidor e agora exige uma parede próxima para executar o agarrão e o impulso de recuperação.
 
 **Novos arquivos para importar:** StarterPlayer/StarterPlayerScripts/EclipseNaturalWind.client.lua e StarterPlayer/StarterPlayerScripts/EclipseProfessionAnimation.client.lua. Atualize também os scripts existentes listados acima. O vento é local por cliente para manter o custo de rede baixo. IDs de clipes autorais permanecem em branco até serem publicados; as poses procedurais são o fallback. Teste em servidor Roblox antes de publicar para validar física, replicação e desempenho no seu celular.
+
+
+### Importação desta revisão
+
+Arquivos novos: `StarterPlayer/StarterPlayerScripts/EclipseNaturalWind.client.lua`, `EclipseProfessionAnimation.client.lua`, `EclipseFallRecovery.client.lua` e `ServerScriptService/Eclipse/EclipseTraversalRecovery.server.lua`.
+
+Arquivos substituídos/atualizados: `ServerScriptService/Eclipse/WorldGenerator.server.lua`, `EclipseGatheringService.server.lua`, `CharacterProgressionService.server.lua`; `StarterPlayer/StarterPlayerScripts/ClimbController.client.lua`, `EclipseAnimationEngine.client.lua`, `EclipseRemoteAnimationEngine.client.lua`, `WeaponAnimationLoader.client.lua`; e `ReplicatedStorage/Shared/AnimationManifest.lua`.
+
+No Rustudio, mantenha cada arquivo como o tipo correto (Script no ServerScriptService, LocalScript no StarterPlayerScripts e ModuleScript em ReplicatedStorage/Shared). Não duplique os controladores antigos. Depois teste em um servidor com pelo menos dois jogadores: animação remota, escalada com e sem arma, queda, sequência de parede, montaria, coleta de ervas e vento em dispositivos móveis.
