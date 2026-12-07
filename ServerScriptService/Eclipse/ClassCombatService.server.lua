@@ -244,8 +244,11 @@ action.OnServerEvent:Connect(function(p:Player,move:any,spell:any)
   if not ready(p,"ThrowSword",8) then return end
   projectile(p,"Sword",58,105,90,"Steel");feedback:FireClient(p,"Ability","Arremesso de Espada")
  elseif move=="ShootArrow" then
-  if not allowed(p,{"Archer"}) or not ready(p,"Arrow",0.65) then return end
-  projectile(p,"Arrow",42,150,190,"Wind");feedback:FireClient(p,"Ability","Disparo Preciso")
+  if not allowed(p,{"Archer"}) then return end
+  local bow:Tool?;for _,tool in ipairs(char:GetChildren()) do if tool:IsA("Tool") and tool:GetAttribute("WeaponArchetype")=="Bow" then bow=tool;break end end
+  if not bow then feedback:FireClient(p,"NeedWeapon");return end
+  if not ready(p,"Arrow",0.65) then return end
+  projectile(p,"Arrow",bow:GetAttribute("WeaponDamage") or 12,150,bow:GetAttribute("WeaponReach") or 150,"Wind");feedback:FireClient(p,"Ability","Disparo Preciso")
  elseif move=="CastSpell" then
   if not allowed(p,{"Mage"}) or not ready(p,"Spell",spell=="Frost" and 7 or spell=="Arcane" and 4 or 5) then return end
   if spell=="Frost" then
