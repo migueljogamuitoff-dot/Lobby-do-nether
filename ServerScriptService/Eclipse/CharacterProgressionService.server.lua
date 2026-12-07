@@ -65,12 +65,14 @@ local function toggleWorldStatus(player:Player,on:boolean)
         hum.JumpPower=hum:GetAttribute("EclipseStatusJumpPower") or 50
         hum.JumpHeight=hum:GetAttribute("EclipseStatusJumpHeight") or 7.2
         hum.AutoRotate=hum:GetAttribute("EclipseStatusAutoRotate")~=false
+        root.Anchored=root:GetAttribute("EclipseStatusAnchored")==true;root:SetAttribute("EclipseStatusAnchored",nil)
         char:SetAttribute("EclipseStatusOpen",false);return
     end
     if old then old:Destroy() end
     hum:SetAttribute("EclipseStatusWalkSpeed",hum.WalkSpeed);hum:SetAttribute("EclipseStatusJumpPower",hum.JumpPower)
     hum:SetAttribute("EclipseStatusJumpHeight",hum.JumpHeight);hum:SetAttribute("EclipseStatusAutoRotate",hum.AutoRotate)
     hum.WalkSpeed=0;hum.JumpPower=0;hum.JumpHeight=0;hum.AutoRotate=false;root.AssemblyLinearVelocity=Vector3.zero
+    root:SetAttribute("EclipseStatusAnchored",root.Anchored);root.Anchored=true
     char:SetAttribute("EclipseStatusOpen",true)
     local gui=Instance.new("BillboardGui");gui.Name="EclipseWorldStatus";gui.Adornee=root;gui.Size=UDim2.fromOffset(360,242)
     gui.StudsOffset=Vector3.new(0,5.2,0);gui.MaxDistance=85;gui.AlwaysOnTop=false;gui.Parent=root
