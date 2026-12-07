@@ -74,6 +74,7 @@ RunService.RenderStepped:Connect(function(dt)
         if not character.Parent or humanoid.Health<=0 then continue end
         local distance=(root.Position-(workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position or root.Position)).Magnitude
         if distance>260 then continue end
+        local t=os.clock()
         local tool=character:FindFirstChildOfClass("Tool")
         local weaponType=tool and tool:GetAttribute("WeaponType") or "Fists"
         local drawn=tool~=nil
@@ -87,7 +88,6 @@ RunService.RenderStepped:Connect(function(dt)
         local sprinting=player:GetAttribute("EclipseSprinting")==true
         local climbing=player:GetAttribute("EclipseClimbing")==true
         local gliding=player:GetAttribute("EclipseGliding")==true
-        local t=os.clock()
         local wave=math.sin(t*(sprinting and 12 or 7))
         local right,left,waist,neck=CFrame.identity,CFrame.identity,CFrame.identity,CFrame.identity
         local hipR,hipL,kneeR,kneeL=CFrame.identity,CFrame.identity,CFrame.identity,CFrame.identity
