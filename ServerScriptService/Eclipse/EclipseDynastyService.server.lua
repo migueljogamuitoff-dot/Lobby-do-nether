@@ -30,7 +30,7 @@ local function findEntry(category:string,id:string)
         for _,item in ipairs(tier) do if item.Id==id then return item end end
     end
     if category=="Mounts" and Catalog.EventMounts and Catalog.EventMounts[id] then return Catalog.EventMounts[id] end
-    local ownerCategory=category=="Clans" and "Clan" or category=="Families" and "Family" or category=="Religions" and "Religion"
+    local ownerCategory=category=="Races" and "Race" or category=="Clans" and "Clan" or category=="Families" and "Family" or category=="Religions" and "Religion"
     local privateDefinition=ownerCategory and Catalog.OwnerOnly and Catalog.OwnerOnly[ownerCategory]
     if privateDefinition and privateDefinition.Id==id then return privateDefinition end
     return nil
@@ -162,9 +162,9 @@ local function applyBuffs(player:Player)
         player:SetAttribute("EclipseTitle","Santo")
     end
     local character=player.Character
-    if character and isOwner and character:GetAttribute("EclipseDynastyVisualId")~="OWNER" then
-        DynastyVisuals.Apply(character,"Owner","Creator")
-        character:SetAttribute("EclipseDynastyVisualId","OWNER")
+    if character and isOwner and character:GetAttribute("EclipseDynastyVisualId")~="FirstCreator" then
+        DynastyVisuals.Apply(character,"Races","FirstCreator")
+        character:SetAttribute("EclipseDynastyVisualId","FirstCreator")
     end
     for key,value in pairs(total) do player:SetAttribute("EclipseDynasty"..key,value) end
     player:SetAttribute("EclipseDynastyDamage",isOwner and 1000000000 or (total.Strength+total.Spirit*0.35))
@@ -188,7 +188,7 @@ local function applyBuffs(player:Player)
     player:SetAttribute("EclipseClanRarity",clan and clan.Rarity or "Common")
     player:SetAttribute("EclipseFamilyRarity",family and family.Rarity or "Common")
     player:SetAttribute("EclipseReligionRarity",d.PlayerReligionId and (d.PlayerReligionRarity or "Common") or (religion and religion.Rarity or "Common"))
-    local canFly=isOwner or d.RaceVariant=="Aurelia" or d.RaceVariant=="Elyon" or d.RaceVariant=="DreadSeraph"
+    local canFly=isOwner or d.RaceVariant=="FirstCreator" or d.RaceVariant=="Aurelia" or d.RaceVariant=="Elyon" or d.RaceVariant=="DreadSeraph"
     player:SetAttribute("EclipseCanFly",canFly)
     player:SetAttribute("EclipseBlessed",d.Blessed or isOwner)
     player:SetAttribute("EclipsePrayerStreak",d.PrayerStreak)
@@ -248,7 +248,7 @@ local function announce(player:Player,message:string)
 end
 local function grantOwner(player:Player)
     local d=profiles[player.UserId];if not d then return end
-    d.RaceVariant="Aurelia";d.ClanVariant="OwnerClan";d.Family="OwnerFamily";d.Religion="OwnerReligion"
+    d.RaceVariant="FirstCreator";d.ClanVariant="OwnerClan";d.Family="OwnerFamily";d.Religion="OwnerReligion"
     d.Blessed=true;d.PrayerStreak=999999
     d.OwnedRollMounts={}
     for _,tier in pairs(Catalog.Mounts) do for _,m in ipairs(tier) do d.OwnedRollMounts[m.Id]=true end end
