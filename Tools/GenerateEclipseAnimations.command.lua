@@ -1,19 +1,12 @@
---!strict
--- ECLIPSE — R15 procedural animation pack generator
--- Run from the Rustudio/Roblox Studio Command Bar (Edit mode).
--- Generates one weapon family per run to keep mobile memory usage controlled.
--- Uses the same Keyframe parenting method as the proven GLITCH VIRUS generator.
--- Output: ServerStorage/PacoteEclipse/<SET>/<CLIP>
--- 516 timeline samples across 9 seconds; keyframes are emitted every 6 samples
--- and Roblox interpolates between them (87 keys/clip, not 516 heavy Pose trees).
 
 local ServerStorage = game:GetService("ServerStorage")
 
-local SELECTED_SET = "Sword" -- Change to any set listed below, then run again.
+local GENERATE_ALL = true
+local SELECTED_SET = "Sword"
 local REPLACE_EXISTING = true
 local DURATION = 9
 local SAMPLE_COUNT = 516
-local KEY_STEP = 6
+local KEY_STEP = 24
 
 local SETS = {
     "Fists","Sword","Light","Heavy","Dual","Bow","Staff","Shield","Dagger",
@@ -78,7 +71,6 @@ local function clipPose(slot, t, profile, phase)
     local la,ra = cf(),cf()
 
     if slot=="MountIdle" then
-        -- Rider: left hand keeps reins; right hand controls the weapon.
         root=cf(0,0.015*s,-0.035,4+1.2*s,0.5*s,0)
         waist=cf(0,0,0,5+1.5*s,0,0)
         neck=cf(0,0,0,-3,0,0)
@@ -210,8 +202,6 @@ local function clipPose(slot, t, profile, phase)
     elseif slot=="WallCatch" then
         root=cf(0,0,0,-20*pulse,0,0); ls=cf(0,0,0,-125*pulse,0,-28); rs=cf(0,0,0,-125*pulse,0,28)
     end
-
-    -- Weapon silhouette offsets keep the families visually distinct.
     if profile.asym~=0 then
         rs=rs*cf(0,0,0,0,0,profile.asym*10)
         rw=rw*cf(0,0,0,0,0,profile.asym*14)
@@ -219,8 +209,6 @@ local function clipPose(slot, t, profile, phase)
     if profile.guard>0 and (slot=="Idle" or slot=="Walk" or slot=="Run") then
         ls=ls*cf(0,0,0,-8,0,-12)
     end
-
-    -- Lower the idle weapon arm for unarmed, and keep two-handed grips aligned.
     if profile.twoHand and (slot=="Idle" or slot=="Walk" or slot=="Run" or slot=="Sprint") then
         ls=cf(0,0,0,-24,0,-22); rs=cf(0,0,0,-28,0,22)
         le=cf(0,0,0,-28,0,0); re=cf(0,0,0,-28,0,0)
@@ -250,7 +238,6 @@ local function buildKeyframe(slot, time, profile, phase)
     k.Time=time
     local data=clipPose(slot,phase,profile,phase)
     local root=makePose("HumanoidRootPart",CFrame.new(),k,0)
-    -- R15 Pose.Name must match BasePart names, following the Motor6D hierarchy.
     local lower=makePose("LowerTorso",data.Root,root,1)
     local upper=makePose("UpperTorso",data.Waist,lower,1)
     makePose("Head",data.Neck,upper,1)
@@ -269,44 +256,66 @@ local function buildKeyframe(slot, time, profile, phase)
     return k
 end
 
-assert(table.find(SETS,SELECTED_SET), "SELECTED_SET inválido: "..tostring(SELECTED_SET))
-local rootFolder=ServerStorage:FindFirstChild("PacoteEclipse") or Instance.new("Folder")
-rootFolder.Name="PacoteEclipse"
-rootFolder.Parent=ServerStorage
-local setFolder=rootFolder:FindFirstChild(SELECTED_SET)
-if setFolder and REPLACE_EXISTING then setFolder:Destroy(); setFolder=nil end
-if not setFolder then setFolder=Instance.new("Folder"); setFolder.Name=SELECTED_SET; setFolder.Parent=rootFolder end
 
-local profile=weaponProfile(SELECTED_SET)
-local made=0
-for _,slot in ipairs(SLOTS) do
-    local seq=Instance.new("KeyframeSequence")
-    seq.Name=SELECTED_SET.."_"..slot
-    seq.Loop=LOOPED[slot] or false
-    local frame=0
-    while frame<SAMPLE_COUNT do
-        local t=frame/(SAMPLE_COUNT-1)
-        local keyframe = buildKeyframe(slot,t*DURATION,profile,t)
-        keyframe.Parent = seq
-        frame+=KEY_STEP
-    end
-    if (SAMPLE_COUNT-1)%KEY_STEP~=0 then
-        local t=1
-        local keyframe = buildKeyframe(slot,DURATION,profile,t)
-        keyframe.Parent = seq
-    end
-    seq.Parent=setFolder
-    made+=1
+local rootFolder=ServerStorage:FindFirstChild("PacoteEclipse")
+if not rootFolder then
+    rootFolder=Instance.new("Folder")
+    rootFolder.Name="PacoteEclipse"
+    rootFolder.Parent=ServerStorage
 end
 
-local verifyFolder=ServerStorage:FindFirstChild("PacoteEclipse")
-local verifySet=verifyFolder and verifyFolder:FindFirstChild(SELECTED_SET)
-local actual=verifySet and #verifySet:GetChildren() or 0
-assert(verifySet and actual==#SLOTS,
-    "GERAÇÃO INCOMPLETA: esperava "..#SLOTS.." clipes, encontrei "..actual)
-print("ECLIPSE OK: "..made.." animações criadas para "..SELECTED_SET)
-print("Local: "..verifySet:GetFullName())
-print("Keyframes por clipe: aproximadamente "..math.ceil(SAMPLE_COUNT/KEY_STEP).."; duração: "..DURATION.."s.")
-print("Poses organizadas com nomes e hierarquia oficiais das partes R15.")
-print("Famílias disponíveis: "..table.concat(SETS, ", "))
-print("Para gerar tudo sem sobrecarregar o celular, execute uma família por vez.")
+local function generateSet(setName)
+    local setFolder=rootFolder:FindFirstChild(setName)
+    if setFolder and REPLACE_EXISTING then
+        setFolder:Destroy()
+        setFolder=nil
+    end
+    if not setFolder then
+        setFolder=Instance.new("Folder")
+        setFolder.Name=setName
+        setFolder.Parent=rootFolder
+    end
+    local profile=weaponProfile(setName)
+    local made=0
+    for _,slot in ipairs(SLOTS) do
+        local seq=Instance.new("KeyframeSequence")
+        seq.Name=setName.."_"..slot
+        seq.Loop=LOOPED[slot] or false
+        local frame=0
+        while frame<SAMPLE_COUNT do
+            local t=frame/(SAMPLE_COUNT-1)
+            local keyframe=buildKeyframe(slot,t*DURATION,profile,t)
+            keyframe.Parent=seq
+            frame+=KEY_STEP
+        end
+        if (SAMPLE_COUNT-1)%KEY_STEP~=0 then
+            local keyframe=buildKeyframe(slot,DURATION,profile,1)
+            keyframe.Parent=seq
+        end
+        seq.Parent=setFolder
+        made+=1
+    end
+    local actual=#setFolder:GetChildren()
+    assert(actual==#SLOTS,"Falha em "..setName..": "..actual.." de "..#SLOTS)
+    print("ECLIPSE: "..setName.." - "..made.." animações")
+end
+
+print("ECLIPSE: iniciando geração")
+print("Famílias: "..#SETS.." | animações por família: "..#SLOTS)
+if GENERATE_ALL then
+    for _,setName in ipairs(SETS) do
+        generateSet(setName)
+    end
+else
+    assert(table.find(SETS,SELECTED_SET),"Família inválida: "..tostring(SELECTED_SET))
+    generateSet(SELECTED_SET)
+end
+local total=0
+for _,setName in ipairs(SETS) do
+    local f=rootFolder:FindFirstChild(setName)
+    if f then total+=#f:GetChildren() end
+end
+assert(total==#SETS*#SLOTS,"Pacote incompleto: "..total.." animações")
+print("ECLIPSE FINALIZADO: "..total.." animações")
+print("Local: "..rootFolder:GetFullName())
+print("Cada clipe tem "..DURATION.." segundos e "..math.ceil(SAMPLE_COUNT/KEY_STEP).." keyframes aproximados.")
