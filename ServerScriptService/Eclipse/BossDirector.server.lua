@@ -140,18 +140,23 @@ local function register(instance:Instance)
                     if d<distance then nearest=player;distance=d end
                 end
             end
-            if nearest and distance>11 then
-                local targetRoot=nearest.Character and nearest.Character:FindFirstChild("HumanoidRootPart")
-                if targetRoot then hum:MoveTo(targetRoot.Position) end
-            end
-            if not state.Busy and os.clock()-state.LastAction>=phase.AttackDelay then
-                state.Busy=true;state.LastAction=os.clock()
-                local attackRadius=phase.Shockwave and phase.Radius or 12
-                local attackDamage=phase.Damage or profile.Damage
-                instance:SetAttribute("LastAttackAt",os.clock())
-                telegraph(instance,root,attackRadius,attackDamage)
-                if phase.Summon then summon(instance,root) end
-                state.Busy=false
+            local stunned=(instance:GetAttribute("EclipseStunnedUntil") or 0)>os.clock()
+            if stunned then
+                hum:MoveTo(root.Position)
+            else
+                if nearest and distance>11 then
+                    local targetRoot=nearest.Character and nearest.Character:FindFirstChild("HumanoidRootPart")
+                    if targetRoot then hum:MoveTo(targetRoot.Position) end
+                end
+                if not state.Busy and os.clock()-state.LastAction>=phase.AttackDelay then
+                    state.Busy=true;state.LastAction=os.clock()
+                    local attackRadius=phase.Shockwave and phase.Radius or 12
+                    local attackDamage=phase.Damage or profile.Damage
+                    instance:SetAttribute("LastAttackAt",os.clock())
+                    telegraph(instance,root,attackRadius,attackDamage)
+                    if phase.Summon then summon(instance,root) end
+                    state.Busy=false
+                end
             end
             task.wait(0.2)
         end
