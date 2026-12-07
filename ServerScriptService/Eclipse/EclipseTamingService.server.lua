@@ -11,6 +11,11 @@ local getPets=folder:FindFirstChild("GetPets") or Instance.new("RemoteFunction")
 local action=folder:FindFirstChild("Action") or Instance.new("RemoteEvent");action.Name="Action";action.Parent=folder
 local notice=folder:FindFirstChild("Notice") or Instance.new("RemoteEvent");notice.Name="Notice";notice.Parent=folder
 local owned:{[number]:any}={}
+getPets.OnServerInvoke=function(player:Player)
+ local copy={}
+ for i,pet in ipairs(owned[player.UserId] or {}) do copy[i]={Species=pet.Species,Task=pet.Task,Tool=pet.Tool} end
+ return copy
+end
 local active:{[number]:Model}={}
 local RunService=game:GetService("RunService")
 local followers:{[number]:{Model}}={}
