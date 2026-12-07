@@ -9,6 +9,7 @@ Config.Weapons = {
     DualBlades = {Type="Dual", WalkSpeed=17, RunSpeed=26, AttackSpeed=1.42, Damage=10, Reach=7, Stance="Dual"},
     Spear = {Type="Spear", WalkSpeed=15, RunSpeed=23, AttackSpeed=0.92, Damage=17, Reach=12, Stance="Spear"},
     Staff = {Type="Staff", WalkSpeed=15, RunSpeed=23, AttackSpeed=0.9, Damage=15, Reach=10, Stance="Staff"},
+    Bow = {Type="Bow", WalkSpeed=15, RunSpeed=23, AttackSpeed=1.0, Damage=12, Reach=150, Stance="Bow"},
 }
 
 Config.Skills = {
