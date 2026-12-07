@@ -138,10 +138,21 @@ local function bossAreaAttack()
             local ph=char and char:FindFirstChildOfClass("Humanoid")
             if pr and ph and (pr.Position-center).Magnitude<24 then
                 local damage=phase==3 and 520 or phase==2 and 380 or 250
-                if char:GetAttribute("EclipseBlocking")==true then damage*=char:GetAttribute("EclipseShieldRaised")==true and 0.12 or 0.32 end
-                damage*=math.clamp(p:GetAttribute("EclipseClassDefenseMultiplier") or 1,0.35,1.5)
-                damage*=1-math.clamp((char:GetAttribute("EclipseDefense") or 0)/85,0,0.48)
-                ph:TakeDamage(damage)
+                local parryUntil=char:GetAttribute("EclipseParryUntil") or 0
+                local towardBoss=center-pr.Position
+                local parried=parryUntil>os.clock() and towardBoss.Magnitude>0 and pr.CFrame.LookVector:Dot(towardBoss.Unit)>0.05
+                if parried then
+                    char:SetAttribute("EclipseParryUntil",0)
+                    humanoid:TakeDamage(damage*1.35);boss:SetAttribute("LastDamagerUserId",p.UserId)
+                    local classCombat=game:GetService("ReplicatedStorage"):FindFirstChild("EclipseClassCombat")
+                    local classFeedback=classCombat and classCombat:FindFirstChild("Feedback")
+                    if classFeedback and classFeedback:IsA("RemoteEvent") then classFeedback:FireClient(p,"ParrySuccess") end
+                else
+                    if char:GetAttribute("EclipseBlocking")==true then damage*=char:GetAttribute("EclipseShieldRaised")==true and 0.12 or 0.32 end
+                    damage*=math.clamp(p:GetAttribute("EclipseClassDefenseMultiplier") or 1,0.35,1.5)
+                    damage*=1-math.clamp((char:GetAttribute("EclipseDefense") or 0)/85,0,0.48)
+                    ph:TakeDamage(damage)
+                end
             end
         end
     end
