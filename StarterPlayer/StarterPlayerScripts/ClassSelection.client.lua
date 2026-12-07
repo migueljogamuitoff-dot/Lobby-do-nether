@@ -21,11 +21,11 @@ local scroll=Instance.new("ScrollingFrame");scroll.Size=UDim2.new(1,-24,1,-112);
 local layout=Instance.new("UIListLayout");layout.Padding=UDim.new(0,9);layout.Parent=scroll
 layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() scroll.CanvasSize=UDim2.fromOffset(0,layout.AbsoluteContentSize.Y+8) end)
 local classes={
- {Id="Archer",Name="🏹 ARQUEIRO",Desc="Especialista em arco, precisão e combate de longa distância. Causa mais dano com ataques à distância.",Color=Color3.fromRGB(45,91,72)},
- {Id="Warrior",Name="⚔️ GUERREIRO",Desc="Mestre da espada: golpes corpo a corpo mais fortes, combos e domínio do parry.",Color=Color3.fromRGB(112,57,58)},
- {Id="Tank",Name="🛡️ TANQUE",Desc="Defensor resistente: recebe menos dano e protege aliados com escudo e bloqueios.",Color=Color3.fromRGB(54,79,119)},
- {Id="Mage",Name="🔮 MAGO",Desc="Conjurador elemental: magia de longo alcance, explosões e controle de área.",Color=Color3.fromRGB(91,65,139)},
- {Id="Necromancer",Name="💀 NECROMANTE",Desc="Mestre da morte: invoca criaturas sombrias para lutar ao seu lado.",Color=Color3.fromRGB(69,65,91)}
+ {Id="Archer",Name="🏹 ARQUEIRO",Desc="Arco: +25% de alcance e +8% de dano com habilidades de arqueiro. Dano corpo a corpo normal.",Color=Color3.fromRGB(45,91,72)},
+ {Id="Warrior",Name="⚔️ GUERREIRO",Desc="Espadas: +16% de dano corpo a corpo e no arremesso. Parry para interromper inimigos.",Color=Color3.fromRGB(112,57,58)},
+ {Id="Tank",Name="🛡️ TANQUE",Desc="Escudo: recebe 28% menos dano, protege-se com bloqueio reforçado; causa 8% menos dano.",Color=Color3.fromRGB(54,79,119)},
+ {Id="Mage",Name="🔮 MAGO",Desc="Magia: +20% de alcance e +8% de dano mágico. Fogo, gelo e raio arcano.",Color=Color3.fromRGB(91,65,139)},
+ {Id="Necromancer",Name="💀 NECROMANTE",Desc="Necromancia: invoca até 2 servos, +4% de dano nas habilidades e alcance ampliado.",Color=Color3.fromRGB(69,65,91)}
 }
 local locked=false
 for _,class in ipairs(classes) do
