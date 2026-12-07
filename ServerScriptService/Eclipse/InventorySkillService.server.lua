@@ -325,18 +325,18 @@ function API.RemoveItem(player:Player,id:string,amount:number)
             if entry.Amount<=0 then table.remove(p.Inventory,i) end
         end
     end
-    if API.GetItemAmount(player,p.Equipment.Weapon or "")==0 and p.Equipment.Weapon~="" then
+    if typeof(p.Equipment.Weapon)=="string" and p.Equipment.Weapon~="" and API.GetItemAmount(player,p.Equipment.Weapon)==0 then
         local removedWeapon=p.Equipment.Weapon;p.Equipment.Weapon=""
         for _,container in ipairs({player:FindFirstChildOfClass("Backpack"),player.Character,player:FindFirstChild("StarterGear")}) do
             if container then for _,tool in ipairs(container:GetChildren()) do if tool:IsA("Tool") and tool:GetAttribute("WeaponId")==removedWeapon then tool:Destroy() end end end
         end
     end
-    if p.Equipment.Cosmetic~="" and API.GetItemAmount(player,p.Equipment.Cosmetic)==0 then
+    if typeof(p.Equipment.Cosmetic)=="string" and p.Equipment.Cosmetic~="" and API.GetItemAmount(player,p.Equipment.Cosmetic)==0 then
         p.Equipment.Cosmetic=""
         local character=player.Character;local worn=character and character:FindFirstChild("EclipseEquippedCosmetic")
         if worn then worn:Destroy() end
     end
-    if p.Equipment.Pet~="" and API.GetItemAmount(player,p.Equipment.Pet)==0 then
+    if typeof(p.Equipment.Pet)=="string" and p.Equipment.Pet~="" and API.GetItemAmount(player,p.Equipment.Pet)==0 then
         p.Equipment.Pet="";player:SetAttribute("EclipseEquippedPet","")
     end
     publish(player);task.spawn(save,player);return true
