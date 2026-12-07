@@ -119,7 +119,7 @@ local function makeMinion(p:Player,index:number):Model?
    task.wait(0.35)
    local ownerChar=p.Character;local ownerRoot=ownerChar and ownerChar:FindFirstChild("HumanoidRootPart") :: BasePart?
    if not ownerRoot then break end
-   local target:Model?;local best=48
+   local target:Model?;local best=48*(p:GetAttribute("EclipseClassRangeMultiplier") or 1)
    local candidates=CollectionService:GetTagged("EclipseMonster")
    for _,boss in ipairs(CollectionService:GetTagged("EclipseBoss")) do table.insert(candidates,boss) end
    for _,candidate in ipairs(candidates) do
