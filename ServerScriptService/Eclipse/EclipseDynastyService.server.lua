@@ -137,6 +137,13 @@ local function applyBuffs(player:Player)
         character:SetAttribute("EclipseDynastyVisualId",raceVisualId)
     end
     local isOwner=player.Name:lower()==Catalog.Owner.Username:lower()
+    if d.Blessed or isOwner then dominantRarity="Archangel" end
+    local combatPerk=Catalog.RarityCombatPerks[dominantRarity] or Catalog.RarityCombatPerks.Common
+    player:SetAttribute("EclipseRarityDamageMultiplier",isOwner and 100 or combatPerk.Damage)
+    player:SetAttribute("EclipseRarityEnergyRegen",isOwner and 100 or combatPerk.EnergyRegen)
+    player:SetAttribute("EclipseRarityHealthRegen",isOwner and 100 or combatPerk.HealthRegen)
+    player:SetAttribute("EclipseRarityElementalGuard",isOwner and 0.95 or combatPerk.ElementalGuard)
+    player:SetAttribute("EclipseRarityGatherChance",isOwner and 1 or combatPerk.GatherChance)
     if d.Blessed or isOwner then
         total.Health+=1000;total.Strength+=1000;total.Endurance+=1000;total.Agility+=1000;total.Spirit+=1000
         total.Stamina+=1000;total.Energy+=1000;total.Healing+=1000
@@ -182,6 +189,19 @@ local function applyBuffs(player:Player)
     local adventure=_G.EclipseAdventureService
     if adventure and adventure.RefreshStats then adventure.RefreshStats(player) end
 end
+task.spawn(function()
+    while true do
+        task.wait(2)
+        for _,player in ipairs(Players:GetPlayers()) do
+            local character=player.Character
+            local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+            local regen=player:GetAttribute("EclipseRarityHealthRegen") or 0
+            if humanoid and humanoid.Health>0 and humanoid.Health<humanoid.MaxHealth and regen>0 then
+                humanoid.Health=math.min(humanoid.MaxHealth,humanoid.Health+regen*2)
+            end
+        end
+    end
+end)
 local function getFaithRegistry()
     local ok,value=pcall(function() return faithStore:GetAsync("all") end)
     return ok and typeof(value)=="table" and value or {}
