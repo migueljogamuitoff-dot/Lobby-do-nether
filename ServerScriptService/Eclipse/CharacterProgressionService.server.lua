@@ -124,7 +124,9 @@ local function applyStats(player:Player)
     local dynastyAgility=player:GetAttribute("EclipseDynastyAgility") or 0
     local dynastySpirit=player:GetAttribute("EclipseDynastySpirit") or 0
     local dynastyStamina=player:GetAttribute("EclipseDynastyStamina") or 0
-    local maxStamina=(race.Stamina or 100)+stats.Endurance*5+stats.Stamina*7+math.max(0,level-1)*0.35+dynastyStamina+dynastyEndurance*0.25
+    local potionStamina=player:GetAttribute("EclipsePotionStaminaBonus") or 0
+    local potionEndurance=player:GetAttribute("EclipsePotionEnduranceBonus") or 0
+    local maxStamina=(race.Stamina or 100)+(stats.Endurance+potionEndurance)*5+(stats.Stamina+potionStamina)*7+math.max(0,level-1)*0.35+dynastyStamina+dynastyEndurance*0.25
     player:SetAttribute("EclipseLevel",level)
     player:SetAttribute("EclipseRace",d.Race)
     local owner=player.Name=="miguelff7_83738"
@@ -135,24 +137,25 @@ local function applyStats(player:Player)
     if owner then class={Damage=1.16,AbilityDamage=1.16,Range=1.25,Defense=0.72} end
     if not owner and d.Class=="Assassin" then class={Damage=1,AbilityDamage=1.05,Range=1,Defense=1.05} end
     player:SetAttribute("EclipseClassDamageMultiplier",class.Damage)
-    player:SetAttribute("EclipseClassAbilityDamageMultiplier",class.AbilityDamage*(1+math.clamp(stats.Intelligence,0,100)*0.003))
+    player:SetAttribute("EclipseClassAbilityDamageMultiplier",class.AbilityDamage*(1+math.clamp(stats.Intelligence+(player:GetAttribute("EclipsePotionIntelligenceBonus") or 0),0,100)*0.003))
     player:SetAttribute("EclipseClassRangeMultiplier",class.Range)
     player:SetAttribute("EclipseClassDefenseMultiplier",class.Defense)
-    player:SetAttribute("EclipseLuck",stats.Luck)
-    player:SetAttribute("EclipseLuckDropBonus",math.clamp(stats.Luck*0.004,0,0.40))
-    player:SetAttribute("EclipseStealth",stats.Stealth+(d.Class=="Assassin" and 25 or 0))
-    player:SetAttribute("EclipseIntelligence",stats.Intelligence)
-    player:SetAttribute("EclipseDefense",stats.Defense)
+    player:SetAttribute("EclipseLuck",stats.Luck+(player:GetAttribute("EclipsePotionLuckBonus") or 0))
+    player:SetAttribute("EclipseLuckDropBonus",math.clamp((stats.Luck+(player:GetAttribute("EclipsePotionLuckBonus") or 0))*0.004,0,0.40))
+    player:SetAttribute("EclipseStealth",stats.Stealth+(player:GetAttribute("EclipsePotionStealthBonus") or 0)+(d.Class=="Assassin" and 25 or 0))
+    player:SetAttribute("EclipseIntelligence",stats.Intelligence+(player:GetAttribute("EclipsePotionIntelligenceBonus") or 0))
+    player:SetAttribute("EclipseDefense",stats.Defense+(player:GetAttribute("EclipsePotionDefenseBonus") or 0))
+    player:SetAttribute("EclipsePotionDamageReduction",math.clamp((player:GetAttribute("EclipsePotionDefenseBonus") or 0)*0.003,0,0.45))
     player:SetAttribute("EclipseVitality",stats.Vitality)
-    player:SetAttribute("EclipseStaminaStat",stats.Stamina)
+    player:SetAttribute("EclipseStaminaStat",stats.Stamina+(player:GetAttribute("EclipsePotionStaminaBonus") or 0))
     player:SetAttribute("EclipseClassWeaponBonus",owner and "All" or d.Class=="Warrior" and "Sword" or d.Class=="Archer" and "Bow" or d.Class=="Tank" and "Shield" or d.Class=="Mage" and "Staff" or d.Class=="Necromancer" and "Grimoire" or d.Class=="Assassin" and "Daggers" or d.Class=="Medic" and "Staff" or d.Class=="Miner" and "Pickaxe" or d.Class=="BeastTamer" and "Whip" or d.Class=="Smith" and "Hammer" or "All")
     player:SetAttribute("EclipseClan",d.Clan)
     player:SetAttribute("EclipseArmor",d.Armor)
     player:SetAttribute("EclipseCarryWeight",weight)
     player:SetAttribute("EclipseMaxStamina",maxStamina)
-    player:SetAttribute("EclipseStrength",stats.Strength+(bonus.Strength or 0)*100+dynastyStrength)
-    player:SetAttribute("EclipseAgility",stats.Agility+(bonus.Agility or 0)*100+dynastyAgility)
-    player:SetAttribute("EclipseSpirit",stats.Spirit+(bonus.Spirit or 0)*100+dynastySpirit)
+    player:SetAttribute("EclipseStrength",stats.Strength+(player:GetAttribute("EclipsePotionStrengthBonus") or 0)+(bonus.Strength or 0)*100+dynastyStrength)
+    player:SetAttribute("EclipseAgility",stats.Agility+(player:GetAttribute("EclipsePotionAgilityBonus") or 0)+(bonus.Agility or 0)*100+dynastyAgility)
+    player:SetAttribute("EclipseSpirit",stats.Spirit+(player:GetAttribute("EclipsePotionSpiritBonus") or 0)+(bonus.Spirit or 0)*100+dynastySpirit)
     player:SetAttribute("EclipseClanEnduranceBonus",bonus.Endurance or 0)
     player:SetAttribute("EclipseClanStaminaBonus",bonus.Stamina or 0)
     player:SetAttribute("EclipseBonusMaxHealth",passive.MaxHealth)
