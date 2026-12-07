@@ -16,8 +16,8 @@ end
 local GetData=remote("GetData","RemoteFunction") :: RemoteFunction
 local Action=remote("Action","RemoteEvent") :: RemoteEvent
 local Feedback=remote("Feedback","RemoteEvent") :: RemoteEvent
-local prices={AshWolf=0,HollowStalker=45,RuinKnight=120,AshenWarden=350,DeathKnight=500,Krampus=600,Santa=800}
-local names={AshWolf="Lobo das Cinzas",HollowStalker="Perseguidor Oco",RuinKnight="Cavaleiro da Ruína",AshenWarden="Sentinela das Cinzas",DeathKnight="Cavaleiro Sem Cabeça",Krampus="Krampus",Santa="Papai Noel"}
+local prices={AshWolf=0,HollowStalker=45,RuinKnight=120,AshenWarden=350,DeathKnight=500,Krampus=600,Santa=800,Nutcracker=650}
+local names={AshWolf="Lobo das Cinzas",HollowStalker="Perseguidor Oco",RuinKnight="Cavaleiro da Ruína",AshenWarden="Sentinela das Cinzas",DeathKnight="Cavaleiro Sem Cabeça",Krampus="Krampus",Santa="Papai Noel",Nutcracker="General Quebra-Nozes"}
 local function validClass(p:Player) return p:GetAttribute("EclipseClass")=="Necromancer" or p:GetAttribute("EclipseOwner")==true end
 local function save(p:Player)
  local d=dataByUser[p.UserId];if not d then return end
@@ -28,7 +28,7 @@ local function publish(p:Player)
  local d=dataByUser[p.UserId];if not d then return end
  p:SetAttribute("EclipseSouls",d.Souls)
  p:SetAttribute("EclipseEquippedShadow",d.Equipped)
- local tier=((d.Equipped=="AshenWarden" or d.Equipped=="DeathKnight" or d.Equipped=="Santa" or d.Equipped=="Krampus") and 5) or (d.Equipped=="RuinKnight" and 3) or (d.Equipped=="HollowStalker" and 2) or 1
+ local tier=((d.Equipped=="AshenWarden" or d.Equipped=="DeathKnight" or d.Equipped=="Santa" or d.Equipped=="Krampus" or d.Equipped=="Nutcracker") and 5) or (d.Equipped=="RuinKnight" and 3) or (d.Equipped=="HollowStalker" and 2) or 1
  p:SetAttribute("EclipseShadowTier",tier)
  Feedback:FireClient(p,"Data",d)
 end
@@ -45,7 +45,7 @@ function API.AddSouls(p:Player,amount:number) if validClass(p) then addSouls(p,a
 function API.OnMonsterDefeated(killer:Player,model:Model,profile:any,isBoss:boolean?)
  if not validClass(killer) then return end
  local d=ensure(killer)
- local monsterId=tostring(model:GetAttribute("MonsterId") or model:GetAttribute("BossId") or model.Name)
+ local monsterId=tostring(model:GetAttribute("EclipseChristmasBossId") or model:GetAttribute("BossId") or model:GetAttribute("MonsterId") or model.Name)
  if monsterId=="AshenWarden" or monsterId=="DeathKnight" or monsterId=="Krampus" or monsterId=="Santa" then
   addSouls(killer,5)
  else
