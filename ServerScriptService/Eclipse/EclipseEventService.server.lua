@@ -705,7 +705,7 @@ task.spawn(function()
         local dayIndex=math.floor(os.time()/3600)
         if dayIndex~=scheduledDay then
             scheduledDay=dayIndex
-            if not activeId and Workspace:GetAttribute("EclipsePrivateInstance")~=true then
+            if not activeId and Workspace:GetAttribute("EclipsePrivateInstance")~=true and Workspace:GetAttribute("EclipseChristmasEvent")~=true then
                 local daily=Random.new((dayIndex+game.PlaceId)%2147483646)
                 local ticket=daily:NextInteger(1,1000000)
                 local eventId=nil
