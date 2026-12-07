@@ -179,12 +179,13 @@ local function giveBow(player:Player)
  if not backpack then return end
  local starterGear=player:FindFirstChild("StarterGear")
  local template=starterGear and starterGear:FindFirstChild("EclipseBow")
+ for _,container in ipairs({backpack,player.Character,starterGear}) do if container then for _,tool in ipairs(container:GetChildren()) do if tool:IsA("Tool") and tool:GetAttribute("WeaponArchetype")=="Bow" then return end end end end
  if template then
   if not backpack:FindFirstChild("EclipseBow") and not (player.Character and player.Character:FindFirstChild("EclipseBow")) then template:Clone().Parent=backpack end
   return
  end
  if backpack:FindFirstChild("EclipseBow") or (player.Character and player.Character:FindFirstChild("EclipseBow")) then return end
- local tool=Instance.new("Tool");tool.Name="Arco do Explorador";tool.RequiresHandle=true;tool.CanBeDropped=false;tool:SetAttribute("EclipseBow",true);tool.Parent=starterGear or backpack
+ local tool=Instance.new("Tool");tool.Name="Arco do Explorador";tool.RequiresHandle=true;tool.CanBeDropped=false;tool:SetAttribute("EclipseBow",true);tool:SetAttribute("EclipseWeapon",true);tool:SetAttribute("WeaponArchetype","Bow");tool:SetAttribute("WeaponDamage",12);tool:SetAttribute("WeaponReach",150);tool.Parent=starterGear or backpack
  local handle=Instance.new("Part");handle.Name="Handle";handle.Size=Vector3.new(0.28,2.4,0.28);handle.Color=Color3.fromRGB(111,72,45);handle.Material=Enum.Material.Wood;handle.CanCollide=false;handle.Parent=tool
  local function limb(name:string,size:Vector3,offset:CFrame,color:Color3,material:Enum.Material)
   local part=Instance.new("Part");part.Name=name;part.Size=size;part.CFrame=handle.CFrame*offset;part.Color=color;part.Material=material;part.CanCollide=false;part.Parent=tool
