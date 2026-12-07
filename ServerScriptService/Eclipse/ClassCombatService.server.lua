@@ -194,9 +194,10 @@ action.OnServerEvent:Connect(function(p:Player,move:any,spell:any)
  elseif move=="ShieldEnd" then
   char:SetAttribute("EclipseShieldRaised",false);char:SetAttribute("EclipseBlocking",false);setShieldVisual(char,false);feedback:FireClient(p,"Shield",false);return
  elseif move=="ThrowSword" then
-  if not allowed(p,{"Warrior"}) or not ready(p,"ThrowSword",8) then return end
+  if not allowed(p,{"Warrior"}) then return end
   local tool;for _,v in ipairs(char:GetChildren()) do if v:IsA("Tool") and v:GetAttribute("EclipseWeapon")==true then tool=v;break end end
   if not tool then feedback:FireClient(p,"NeedWeapon");return end
+  if not ready(p,"ThrowSword",8) then return end
   projectile(p,"Sword",58,105,90,"Steel");feedback:FireClient(p,"Ability","Arremesso de Espada")
  elseif move=="ShootArrow" then
   if not allowed(p,{"Archer"}) or not ready(p,"Arrow",0.65) then return end
@@ -216,10 +217,11 @@ action.OnServerEvent:Connect(function(p:Player,move:any,spell:any)
    projectile(p,"Fireball",74,88,115,"Fire");feedback:FireClient(p,"Ability","Bola de Fogo")
   end
  elseif move=="Summon" then
-  if not allowed(p,{"Necromancer"}) or not ready(p,"Summon",24) then return end
+  if not allowed(p,{"Necromancer"}) then return end
   local list=summons[p.UserId] or {};summons[p.UserId]=list
   for i=#list,1,-1 do if not list[i].Parent then table.remove(list,i) end end
   if #list>=2 then feedback:FireClient(p,"SummonLimit");return end
+  if not ready(p,"Summon",24) then return end
   if not makeMinion(p,#list+1) then return end
   feedback:FireClient(p,"Ability","Servo Espectral invocado")
  end
