@@ -383,7 +383,9 @@ local function spawnBoss(parent:Instance,definition:any,position:Vector3)
     local label=Instance.new("TextLabel");label.Size=UDim2.fromScale(1,1);label.BackgroundTransparency=1
     label.Text=definition.Name.."\n"..definition.Title;label.TextColor3=Color3.fromRGB(255,228,175)
     label.TextStrokeTransparency=0.18;label.Font=Enum.Font.GothamBlack;label.TextSize=13;label.Parent=tag
-    CollectionService:AddTag(model,"EclipseMonster");CollectionService:AddTag(model,"EclipseBoss");CollectionService:AddTag(model,"EclipseVFX")
+    CollectionService:AddTag(model,"EclipseMonster")
+    if definition.Id~="Elf" then CollectionService:AddTag(model,"EclipseBoss") end
+    CollectionService:AddTag(model,"EclipseVFX")
     humanoid.Died:Connect(function()
         if definition.Id=="Santa" and santaAlive==model then santaAlive=nil end
         local killerId=model:GetAttribute("LastDamagerUserId")
