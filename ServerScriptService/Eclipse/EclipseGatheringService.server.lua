@@ -73,15 +73,17 @@ local function makeNode(kind:string,pos:Vector3,index:number)
     local ready=true
     prompt.Triggered:Connect(function(player)
         if not ready then return end
-        local character=player.Character;local playerRoot=character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+        local character=player.Character
+        if not character then return end
+        local playerRoot=character:FindFirstChild("HumanoidRootPart") :: BasePart?
         if not playerRoot or (playerRoot.Position-part.Position).Magnitude>14 then return end
+        local level=player:GetAttribute("EclipseLevel") or 1
+        local minimum=kind=="Ore" and 3 or kind=="Fishing" and 2 or kind=="Hunt" and 4 or 1
+        if level<minimum then notice:FireClient(player,"Requisito: nível "..minimum.." para esta atividade.");return end
         if kind=="Herb" then
             character:SetAttribute("EclipsePlanting",true)
             task.delay(1.45,function() if character.Parent then character:SetAttribute("EclipsePlanting",false) end end)
         end
-        local level=player:GetAttribute("EclipseLevel") or 1
-        local minimum=kind=="Ore" and 3 or kind=="Fishing" and 2 or kind=="Hunt" and 4 or 1
-        if level<minimum then notice:FireClient(player,"Requisito: nível "..minimum.." para esta atividade.");return end
         local api=_G.EclipseProfileService
         if not api or not api.AddItem then return end
         local item,amount=reward(kind)
