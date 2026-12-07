@@ -226,6 +226,7 @@ DataStores usados:
 - `EclipseMountGrowth_v1`
 - `EclipseAdminTags_v1`
 - `EclipseGlobalEventClaims_v1`
+- `EclipseNecromancy_v1`
 
 ## Animações, áudio e estado de teste
 
