@@ -4,6 +4,7 @@ local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local DataStoreService=game:GetService("DataStoreService")
 local ServerStorage=game:GetService("ServerStorage")
+local TextChatService=game:GetService("TextChatService")
 local Shared=ReplicatedStorage:WaitForChild("Shared")
 local Catalog=require(Shared:WaitForChild("EclipseCatalog"))
 local Dynasty=require(Shared:WaitForChild("EclipseDynastyCatalog"))
@@ -16,6 +17,7 @@ end
 local Action=remote("Action","RemoteEvent") :: RemoteEvent
 local Feedback=remote("Feedback","RemoteEvent") :: RemoteEvent
 local GetTargets=remote("GetTargets","RemoteFunction") :: RemoteFunction
+local OpenPanel=remote("OpenPanel","RemoteEvent") :: RemoteEvent
 local signals=ServerStorage:FindFirstChild("EclipseSignals") or Instance.new("Folder")
 signals.Name="EclipseSignals";signals.Parent=ServerStorage
 local eventControl=signals:FindFirstChild("EventControl") or Instance.new("BindableEvent")
@@ -110,6 +112,22 @@ Action.OnServerEvent:Connect(function(player:Player,command:string,data:any)
         local level=math.clamp(math.floor(tonumber(data.Amount) or 1),1,2500)
         local api=_G.EclipseProfileService
         if api and api.SetLevel then api.SetLevel(target,level);tell(player,"Nível de "..target.Name.." definido para "..level..".") end
+    elseif command=="RemoveItem" then
+        local id=tostring(data.Item or "")
+        local amount=math.clamp(math.floor(tonumber(data.Amount) or 1),1,999)
+        local api=_G.EclipseProfileService
+        if not Catalog.Items[id] and not Catalog.Weapons[id] then tell(player,"ID de item inválido.");return end
+        if api and api.RemoveItem and api.RemoveItem(target,id,amount) then
+            tell(player,"Removido "..amount.."x "..id.." de "..target.Name..".")
+            Feedback:FireClient(target,"O criador removeu "..amount.."x "..id.." do seu inventário.")
+        else tell(player,"O jogador não possui essa quantidade do item.") end
+    elseif command=="SetClan" then
+        local clanId=tostring(data.Clan or "")
+        local adventure=_G.EclipseAdventureService
+        if not Catalog.Clans[clanId] then tell(player,"Clã inválido.");return end
+        if not adventure or not adventure.SetClan or not adventure.SetClan(target,clanId) then tell(player,"Não foi possível alterar o clã.");return end
+        tell(player,"Clã de "..target.Name.." definido para "..Catalog.Clans[clanId].Name..".")
+        Feedback:FireClient(target,"Seu clã foi alterado pelo criador.")
     elseif command=="GrantAll" then
         grantAll(target);tell(player,"Todos os itens e montarias foram concedidos para "..target.Name..".")
     elseif command=="SetTag" then
@@ -144,5 +162,19 @@ Players.PlayerAdded:Connect(function(player)
         end
     end)
 end)
+
+-- TextChatCommand consumes /painel before it is displayed in public chat.
+local panelCommand=TextChatService:FindFirstChild("EclipseAdminPanelCommand") or Instance.new("TextChatCommand")
+panelCommand.Name="EclipseAdminPanelCommand"
+panelCommand.PrimaryAlias="/painel"
+panelCommand.SecondaryAlias="/adminpainel"
+panelCommand.AutocompleteVisible=false
+panelCommand.Enabled=true
+panelCommand.Parent=TextChatService
+panelCommand.Triggered:Connect(function(originTextSource)
+    local caller=originTextSource and Players:GetPlayerByUserId(originTextSource.UserId)
+    if caller and isOwner(caller) then OpenPanel:FireClient(caller) end
+end)
+
 Players.PlayerRemoving:Connect(function(player) cooldowns[player.UserId]=nil end)
 print("[ECLIPSE] Creator-only admin panel service is online.")
