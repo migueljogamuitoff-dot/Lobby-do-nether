@@ -45,9 +45,13 @@ local function isClimbable(hit:RaycastResult)
     end
     return hit.Instance:IsA("BasePart") and CollectionService:HasTag(hit.Instance,"EclipseClimbable")
 end
-local function stopClimb()
+local function stopClimb(failed:boolean?)
     if not climbing then return end
     climbing=false;controls.Enabled=false;traversal:FireServer("Climb",false)
+    if failed and character then
+        character:SetAttribute("EclipseClimbFailure",true)
+        task.delay(1.1,function() if character and character.Parent then character:SetAttribute("EclipseClimbFailure",false) end end)
+    end
     if humanoid then
         humanoid:SetAttribute("EclipseClimbing",false)
         humanoid.AutoRotate=oldAutoRotate
@@ -102,11 +106,18 @@ RunService.Heartbeat:Connect(function()
         return
     end
     local stamina=player:GetAttribute("EclipseStamina") or 0
-    if stamina<=0 or not climbPart or not climbPart.Parent then stopClimb();return end
+    if stamina<=0 then stopClimb(true);return end
+    if not climbPart or not climbPart.Parent then stopClimb();return end
     local velocity=root:FindFirstChild("EclipseClimbVelocity") :: LinearVelocity?
     if not velocity then stopClimb();return end
     local weight=player:GetAttribute("EclipseCarryWeight") or 0
-    local speed=math.max(4.2,12-weight*0.3)
+    local equipped=character and character:FindFirstChildOfClass("Tool")
+    local weaponType=equipped and (equipped:GetAttribute("EclipseWeaponSet") or equipped:GetAttribute("EclipseWeaponType") or equipped:GetAttribute("WeaponType"))
+    local weaponPenalty=(weaponType=="Heavy" or weaponType=="Axe" or weaponType=="Hammer") and 3.4
+        or (weaponType=="Sword" or weaponType=="Light" or weaponType=="Spear" or weaponType=="Pickaxe") and 1.5
+        or (weaponType=="Bow" or weaponType=="Dagger" or weaponType=="Dual") and 0.6 or 0
+    local speed=math.max(3.1,12-weight*0.3-weaponPenalty)
+    if player:GetAttribute("EclipseStamina") and stamina<25 then speed*=0.82 end
     local vertical=(climbUp and 1 or 0)-(climbDown and 1 or 0)
     if not UserInputService.TouchEnabled and not climbUp and not climbDown then
         vertical=humanoid.MoveDirection:Dot(Workspace.CurrentCamera and Workspace.CurrentCamera.CFrame.LookVector or Vector3.zAxis)
