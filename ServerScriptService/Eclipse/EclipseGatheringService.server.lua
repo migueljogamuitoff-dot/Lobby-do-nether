@@ -79,8 +79,10 @@ local function makeNode(kind:string,pos:Vector3,index:number)
         local api=_G.EclipseProfileService
         if not api or not api.AddItem then return end
         local item,amount=reward(kind)
-        local bonus=player:GetAttribute("EclipseDynastyGathering") or 0
-        amount=math.clamp(amount+(bonus>=30 and 1 or 0),1,8)
+        local professionBonus=player:GetAttribute("EclipseDynastyGathering") or 0
+        local rarityBonus=math.clamp(player:GetAttribute("EclipseRarityGatherChance") or 0,0,1)
+        if rng:NextNumber()<rarityBonus then amount+=1 end
+        amount=math.clamp(amount+(professionBonus>=30 and 1 or 0),1,8)
         if not api.AddItem(player,item,amount) then notice:FireClient(player,"Seu inventário não reconheceu o recurso.");return end
         if api.AddXP then api.AddXP(player,kind=="Hunt" and 25 or kind=="Ore" and 20 or kind=="Fishing" and 16 or 12) end
         notice:FireClient(player,"+"..amount.." "..item.." • "..(kind=="Tree" and "Coleta de madeira" or kind=="Ore" and "Mineração" or kind=="Herb" and "Herbalismo" or kind=="Fishing" and "Pesca" or "Caça"))
