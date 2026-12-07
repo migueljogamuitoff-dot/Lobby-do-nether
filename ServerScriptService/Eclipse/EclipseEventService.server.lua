@@ -686,7 +686,9 @@ control.Event:Connect(function(action:string,id:any,duration:any,admin:Player?)
         elseif admin then
             notice:FireClient(admin,"O Cavaleiro Sem Cabeça já está vivo no mapa.")
         end
-    elseif action=="Start" then startEvent(id,math.clamp(tonumber(duration) or 900,60,7200))
+    elseif action=="Start" then
+        if id=="ChristmasFestival" then return end
+        startEvent(id,math.clamp(tonumber(duration) or 900,60,7200))
     elseif action=="Stop" then
         eventToken+=1
         if activeId=="CherryFestival" then setCherryTrees(false) end
