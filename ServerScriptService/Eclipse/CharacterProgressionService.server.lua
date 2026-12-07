@@ -78,16 +78,22 @@ local function applyStats(player:Player)
     local level=profile and profile.Level or 1
     local weaponWeight=weaponId=="Kingsbane" and 14 or weaponId=="HollowSpear" and 8 or weaponId=="Moonfang" and 4 or 2
     weight=(weight+weaponWeight)/(race.Carry or 1)
-    local maxStamina=(race.Stamina or 100)+stats.Endurance*5+math.max(0,level-1)*0.35
+    local dynastyHealth=player:GetAttribute("EclipseDynastyHealth") or 0
+    local dynastyStrength=player:GetAttribute("EclipseDynastyStrength") or 0
+    local dynastyEndurance=player:GetAttribute("EclipseDynastyEndurance") or 0
+    local dynastyAgility=player:GetAttribute("EclipseDynastyAgility") or 0
+    local dynastySpirit=player:GetAttribute("EclipseDynastySpirit") or 0
+    local dynastyStamina=player:GetAttribute("EclipseDynastyStamina") or 0
+    local maxStamina=(race.Stamina or 100)+stats.Endurance*5+math.max(0,level-1)*0.35+dynastyStamina+dynastyEndurance*0.25
     player:SetAttribute("EclipseLevel",level)
     player:SetAttribute("EclipseRace",d.Race)
     player:SetAttribute("EclipseClan",d.Clan)
     player:SetAttribute("EclipseArmor",d.Armor)
     player:SetAttribute("EclipseCarryWeight",weight)
     player:SetAttribute("EclipseMaxStamina",maxStamina)
-    player:SetAttribute("EclipseStrength",stats.Strength+(bonus.Strength or 0)*100)
-    player:SetAttribute("EclipseAgility",stats.Agility+(bonus.Agility or 0)*100)
-    player:SetAttribute("EclipseSpirit",stats.Spirit+(bonus.Spirit or 0)*100)
+    player:SetAttribute("EclipseStrength",stats.Strength+(bonus.Strength or 0)*100+dynastyStrength)
+    player:SetAttribute("EclipseAgility",stats.Agility+(bonus.Agility or 0)*100+dynastyAgility)
+    player:SetAttribute("EclipseSpirit",stats.Spirit+(bonus.Spirit or 0)*100+dynastySpirit)
     player:SetAttribute("EclipseClanEnduranceBonus",bonus.Endurance or 0)
     player:SetAttribute("EclipseClanStaminaBonus",bonus.Stamina or 0)
     player:SetAttribute("EclipseBonusMaxHealth",passive.MaxHealth)
@@ -112,7 +118,7 @@ local function applyStats(player:Player)
         char:SetAttribute("EclipseDefense",armor.Defense+stats.Endurance*0.5)
         local hum=char:FindFirstChildOfClass("Humanoid")
         if hum then
-            hum.MaxHealth=(race.Health or 100)+stats.Endurance*8+math.max(0,level-1)*2+passive.MaxHealth
+            hum.MaxHealth=(race.Health or 100)+stats.Endurance*8+math.max(0,level-1)*2+passive.MaxHealth+dynastyHealth+dynastyEndurance*2
             hum.Health=math.min(hum.Health,hum.MaxHealth)
         end
     end
