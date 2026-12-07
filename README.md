@@ -408,3 +408,40 @@ O botão **PVP** ativa ou desativa o PvP voluntário. O combate entre jogadores 
 
 ### Importante antes de publicar
 Coloque cada arquivo no serviço e no tipo indicados. Não crie todos como Script: arquivos `.client.lua` são LocalScripts e arquivos da pasta Shared são ModuleScripts. O painel de status é um BillboardGui criado pelo servidor e fica no mundo, não é um menu que cobre a tela. A sincronização do GitHub não altera automaticamente um Place já publicado. Ainda é necessário testar no Rustudio/Roblox, principalmente DataStores, rigs, ferramentas, animações, PvP e teleporte.
+
+
+## Códigos de resgate e painel administrativo atualizado
+
+### Códigos
+A seção **CÓDIGOS • RESGATE DE RECOMPENSAS** fica no final do menu de Configurações. Cada código pode ser resgatado uma única vez por conta; a validação é feita no servidor e registrada no DataStore `EclipseRedeemedCodes_v1`.
+
+**Lançamento**
+- `RELEASE` — ouro, XP e poções; concede também o título exclusivo **PIONEIRO DO ECLIPSE** somente em 06/12/2026 (dia de lançamento).
+- `WELCOME` — ouro, XP e materiais.
+- `BETA` — XP, fragmentos e elixires.
+
+**Natal**
+- `NOEL2026`
+- `FROSTGIFT`
+- `KRAMPUSNIGHT`
+- `TOYMAKER`
+- `NORTHSTAR`
+
+Todos os oito códigos expiram em **06/02/2027 às 00:00 UTC**, dois meses-calendário após o lançamento. O título de lançamento não pode ser obtido depois do dia 06/12/2026, mesmo que o código RELEASE ainda esteja dentro da validade.
+
+### Instalação adicional
+- `ServerScriptService/Eclipse/EclipseCodeService.server.lua` — Script; valida códigos, controla validade e resgate único e entrega recompensas.
+- `ServerScriptService/Eclipse/EclipseAdminService.server.lua` — Script; cria o comando privado `/painel` com TextChatCommand.
+- `StarterPlayer/StarterPlayerScripts/EclipseAdminPanel.client.lua` — LocalScript; painel exclusivo do criador, aberto apenas pelo comando.
+- `StarterPlayer/StarterPlayerScripts/MobileHUD.client.lua` — LocalScript; contém a seção de resgate no fim das Configurações.
+
+### Painel do criador
+Somente o usuário Roblox `miguelff7_83738` pode abrir e executar comandos administrativos. Digite `/painel` no chat novo do Roblox; o TextChatCommand intercepta o comando, sem publicar a mensagem no chat. O painel não possui botão permanente na tela.
+
+Além dos controles anteriores, agora permite:
+- Entregar itens e armas por ID.
+- Remover itens e armas do inventário do jogador; se a última unidade removida estiver equipada, o equipamento é retirado também.
+- Dar ouro, definir ou reduzir nível e entregar todos os itens.
+- Definir clã por ID (`None`, `Ashen`, `Moon` ou `Rift`).
+
+As operações são validadas novamente no servidor. O comando depende do sistema de chat novo (TextChatService); o chat legado não oferece o mesmo comportamento de comando oculto.
