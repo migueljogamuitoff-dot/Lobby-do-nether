@@ -152,7 +152,7 @@ C.Clans = {
         entry("BlackSun","Sol Negro","Demon","Rift",{Spirit=300,Strength=180}),
     },
     Archangel={
-        entry("HeavenlyThrone","Trono Celestial","Archangel","Ashen",{Strength=9999,Health=9999,Endurance=9999,Agility=9999,Spirit=9999}),
+        entry("SeraphicSovereigns","Soberanos Serafins","Archangel","Ashen",{Strength=9999,Health=9999,Endurance=9999,Agility=9999,Spirit=9999}),
         entry("SeraphimCouncil","Conselho dos Serafins","Archangel","Rift",{Strength=9999,Health=9999,Endurance=9999,Agility=9999,Spirit=9999}),
     },
 }
@@ -198,7 +198,7 @@ C.Families = {
         entry("Doomsire","Linagem da Perdição","Demon",nil,{Strength=300,Spirit=240}),
     },
     Archangel={
-        entry("CreatorHouse","Casa do Criador","Archangel",nil,{Strength=9999,Health=9999,Endurance=9999,Agility=9999,Spirit=9999,Gold=9999}),
+        entry("FirstLightDynasty","Dinastia da Primeira Luz","Archangel",nil,{Strength=9999,Health=9999,Endurance=9999,Agility=9999,Spirit=9999,Gold=9999}),
         entry("FirstLightHouse","Casa da Primeira Luz","Archangel",nil,{Strength=9999,Health=9999,Endurance=9999,Agility=9999,Spirit=9999,Gold=9999}),
     },
 }
@@ -244,7 +244,7 @@ C.Religions = {
         entry("NamelessDeep","O Fundo Sem Nome","Demon",nil,{Spirit=320,Health=220}),
     },
     Archangel={
-        entry("ChurchOfTheCreator","Igreja do Criador","Archangel",nil,{Strength=9999,Health=9999,Endurance=9999,Agility=9999,Spirit=9999,Healing=9999}),
+        entry("HeavenlyScripture","Escrituras Celestiais","Archangel",nil,{Strength=9999,Health=9999,Endurance=9999,Agility=9999,Spirit=9999,Healing=9999}),
         entry("HeavenlyCovenant","Aliança Celestial","Archangel",nil,{Strength=9999,Health=9999,Endurance=9999,Agility=9999,Spirit=9999,Healing=9999}),
     },
 }
@@ -303,6 +303,12 @@ C.Kingdoms = {
     Noxvale={Name="Reino de Noxvale",Capital="Fortaleza de Noxvale",Color=Color3.fromRGB(105,88,166),Position=Vector3.new(-175,8,155)},
     Sylvaris={Name="Reino de Sylvaris",Capital="Bosque-Coroa",Color=Color3.fromRGB(75,145,102),Position=Vector3.new(175,8,155)},
 }
+C.OwnerOnly = {
+    Clan={Id="OwnerClan",Name="O Primeiro Criador",Rarity="Archangel",Bonus={Strength=999999,Health=999999,Endurance=999999,Agility=999999,Spirit=999999}},
+    Family={Id="OwnerFamily",Name="Família do Dono",Rarity="Archangel",Bonus={Strength=999999,Health=999999,Endurance=999999,Agility=999999,Spirit=999999,Gold=999999}},
+    Religion={Id="OwnerReligion",Name="A Igreja do Criador",Rarity="Archangel",Bonus={Strength=999999,Health=999999,Endurance=999999,Agility=999999,Spirit=999999,Healing=999999}},
+}
+
 C.OwnerMount = {Id="SovereignSeraph",Name="Serafim Soberano",Rarity="Owner",Speed=125,Flying=true,StaminaDrain=0,Kind="Celestial",OwnerOnly=true}
 C.Owner = {
     Username="miguelff7_83738",
