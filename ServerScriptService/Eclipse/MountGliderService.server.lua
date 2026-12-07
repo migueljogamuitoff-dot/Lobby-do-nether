@@ -4,6 +4,7 @@ local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local Workspace=game:GetService("Workspace")
 local RunService=game:GetService("RunService")
+local CollectionService=game:GetService("CollectionService")
 local Catalog=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseCatalog"))
 local adventureFolder=ReplicatedStorage:WaitForChild("EclipseAdventure")
 local MountAction=adventureFolder:FindFirstChild("MountAction") or Instance.new("RemoteEvent")
@@ -77,6 +78,7 @@ local function createMount(player:Player,mountId:string)
         end
     end
     model.Parent=Workspace
+    CollectionService:AddTag(model,"EclipseMount")
     local light=Instance.new("PointLight");light.Color=Color3.fromRGB(181,127,255);light.Range=8;light.Brightness=0.4;light.Parent=head
     activeMounts[player.UserId]=model
     task.defer(function()
