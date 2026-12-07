@@ -98,7 +98,8 @@ local function applyBuffs(player:Player)
     local total={Health=0,Strength=0,Endurance=0,Agility=0,Spirit=0,Stamina=0,Energy=0,Gold=0,Healing=0,Damage=0,Defense=0,Gathering=0,Mining=0,Fishing=0,Hunting=0,Trade=0}
     local dominantRarity="Common"
     local rarityRank={Common=1,Uncommon=2,Rare=3,Epic=4,Legendary=5,Mythic=6,Demon=7,Archangel=8}
-    local sources={{"Races",d.RaceVariant},{"Clans",d.ClanVariant},{"Families",d.Family},{"Religions",d.PlayerReligionId and nil or d.Religion}}
+    local sources={{"Races",d.RaceVariant},{"Clans",d.ClanVariant},{"Families",d.Family}}
+    if not d.PlayerReligionId then table.insert(sources,{"Religions",d.Religion}) end
     local exclusive={}
     for _,pair in ipairs(sources) do
         local def=findEntry(pair[1],pair[2])
