@@ -30,6 +30,9 @@ local function findEntry(category:string,id:string)
         for _,item in ipairs(tier) do if item.Id==id then return item end end
     end
     if category=="Mounts" and Catalog.EventMounts and Catalog.EventMounts[id] then return Catalog.EventMounts[id] end
+    local ownerCategory=category=="Clans" and "Clan" or category=="Families" and "Family" or category=="Religions" and "Religion"
+    local privateDefinition=ownerCategory and Catalog.OwnerOnly and Catalog.OwnerOnly[ownerCategory]
+    if privateDefinition and privateDefinition.Id==id then return privateDefinition end
     return nil
 end
 local function defaultData()
@@ -244,7 +247,7 @@ local function announce(player:Player,message:string)
 end
 local function grantOwner(player:Player)
     local d=profiles[player.UserId];if not d then return end
-    d.RaceVariant="Aurelia";d.ClanVariant="HeavenlyThrone";d.Family="CreatorHouse";d.Religion="ChurchOfTheCreator"
+    d.RaceVariant="Aurelia";d.ClanVariant="OwnerClan";d.Family="OwnerFamily";d.Religion="OwnerReligion"
     d.Blessed=true;d.PrayerStreak=999999
     d.OwnedRollMounts={}
     for _,tier in pairs(Catalog.Mounts) do for _,m in ipairs(tier) do d.OwnedRollMounts[m.Id]=true end end
