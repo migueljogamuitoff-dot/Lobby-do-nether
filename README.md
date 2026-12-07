@@ -427,7 +427,7 @@ A seção **CÓDIGOS • RESGATE DE RECOMPENSAS** fica no final do menu de Confi
 - `TOYMAKER`
 - `NORTHSTAR`
 
-Todos os oito códigos expiram em **06/02/2027 às 00:00 UTC**, dois meses-calendário após o lançamento. O título de lançamento não pode ser obtido depois do dia 06/12/2026, mesmo que o código RELEASE ainda esteja dentro da validade.
+Todos os oito códigos expiram em **06/02/2027 às 23:59:59 no horário de Brasília**, dois meses-calendário após o lançamento. O título de lançamento não pode ser obtido depois do dia 06/12/2026, mesmo que o código RELEASE ainda esteja dentro da validade.
 
 ### Instalação adicional
 - `ServerScriptService/Eclipse/EclipseCodeService.server.lua` — Script; valida códigos, controla validade e resgate único e entrega recompensas.
@@ -444,4 +444,4 @@ Além dos controles anteriores, agora permite:
 - Dar ouro, definir ou reduzir nível e entregar todos os itens.
 - Definir clã por ID (`None`, `Ashen`, `Moon` ou `Rift`).
 
-As operações são validadas novamente no servidor. O comando depende do sistema de chat novo (TextChatService); o chat legado não oferece o mesmo comportamento de comando oculto.
+As operações são validadas novamente no servidor. O comando usa TextChatService com `DeliverMessage=false`, então a mensagem não é enviada aos outros jogadores nem aparece no chat público. Depende do sistema de chat novo; o chat legado não oferece o mesmo comportamento de comando oculto.
