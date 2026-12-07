@@ -6,7 +6,7 @@ local DURATION = 9
 local FRAME_RATE = 20
 local BATCH_MODE = true
 local BATCH_SIZE = 1
-local BATCH_INDEX = 1
+local BATCH_INDEX = 2
 local SETS = {
 "Fists","Sword","Light","Heavy","Dual","Bow","Staff","Shield","Dagger",
 "Spear","Grimoire","Pickaxe","Axe","Hammer","Whip","Tool","Katana",
