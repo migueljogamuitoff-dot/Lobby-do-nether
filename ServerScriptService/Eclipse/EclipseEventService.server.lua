@@ -157,7 +157,7 @@ local function spawnHeadlessRider()
             inventory.AddItem(killer,"DeathKnightBlade",1)
             notice:FireClient(killer,"⚔ A Ceifadora do Cavaleiro foi sua! (1%)")
         end
-        if dropRng:NextInteger(1,100000)==1 and dynastyAPI and dynastyAPI.OwnMount then
+        if dropRng:NextInteger(1,100000)==1 and dynastyAPI and dynastyAPI.OwnMount and claimGlobalEventReward("DeathKnightHorse",killer) then
             dynastyAPI.OwnMount(killer,"DeathKnightHorse")
             notice:FireAllClients("O Corcel do Cavaleiro Sem Cabeça foi domado por "..killer.Name.."! (0,001%)")
         end
