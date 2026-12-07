@@ -48,11 +48,18 @@ local function applyHudScale(value:number)
     hud.Size=UDim2.fromOffset(230*value,98*value)
     levelLabel.TextSize=12*value;xpLabel.TextSize=9*value
 end
+local function classLabel():string
+    if player:GetAttribute("EclipseOwner")==true then return "DONO" end
+    local names={Archer="ARQUEIRO",Warrior="GUERREIRO",Tank="TANQUE",Mage="MAGO",Necromancer="NECROMANTE"}
+    return names[tostring(player:GetAttribute("EclipseClass") or "")] or "SEM CLASSE"
+end
 local function updateProfile(p:any)
     profile=p
-    levelLabel.Text="NÍVEL "..tostring(p.Level or 1).."  •  AVENTUREIRO"
+    levelLabel.Text="NÍVEL "..tostring(p.Level or 1).."  •  "..classLabel()
     xpLabel.Text="XP "..tostring(p.XP or 0).."  •  "..tostring(p.SkillPoints or 0).." PONTOS"
 end
+player:GetAttributeChangedSignal("EclipseClass"):Connect(function() updateProfile(profile) end)
+player:GetAttributeChangedSignal("EclipseOwner"):Connect(function() updateProfile(profile) end)
 local function bindCharacter(character:Model)
     local humanoid=character:WaitForChild("Humanoid",10) :: Humanoid?
     if not humanoid then return end
