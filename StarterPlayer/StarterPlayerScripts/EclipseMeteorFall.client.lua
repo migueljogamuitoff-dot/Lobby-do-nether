@@ -17,9 +17,13 @@ local active=false
 local fallOriginY=0
 local maxDistance=0
 local lastUpdate=0
+local connection:RBXScriptConnection?
+local diedConnection:RBXScriptConnection?
 local function cleanup()
     active=false
     if character and character.Parent then character:SetAttribute("EclipseMeteorFalling",false) end
+    if connection then connection:Disconnect();connection=nil end
+    if diedConnection then diedConnection:Disconnect();diedConnection=nil end
     if front then front:Destroy();front=nil end
     fire=nil;smoke=nil;light=nil;sparkles=nil
 end
@@ -65,10 +69,9 @@ local function bind(model:Model)
     character=model
     humanoid=model:WaitForChild("Humanoid") :: Humanoid
     root=model:WaitForChild("HumanoidRootPart") :: BasePart
-    local lastFloor=humanoid.FloorMaterial~=Enum.Material.Air
     local groundedY=root.Position.Y
     local fallingNow=false
-    RunService.Heartbeat:Connect(function(dt)
+    connection=RunService.Heartbeat:Connect(function(dt)
         if character~=model or not model.Parent or not humanoid or not root or humanoid.Health<=0 then return end
         local grounded=humanoid.FloorMaterial~=Enum.Material.Air
         local vertical=root.AssemblyLinearVelocity.Y
@@ -79,10 +82,8 @@ local function bind(model:Model)
                 fallingNow=false;maxDistance=0
             end
             groundedY=root.Position.Y
-            lastFloor=true
-            return
+                return
         end
-        lastFloor=false
         local distance=math.max(0,groundedY-root.Position.Y)
         if vertical < -52 and distance>38 then
             if not fallingNow then
@@ -104,7 +105,7 @@ local function bind(model:Model)
             cleanup();fallingNow=false;maxDistance=0;groundedY=root.Position.Y
         end
     end)
-    humanoid.Died:Connect(cleanup)
+    diedConnection=humanoid.Died:Connect(cleanup)
 end
 if player.Character then task.spawn(bind,player.Character) end
 player.CharacterAdded:Connect(bind)
