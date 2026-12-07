@@ -421,8 +421,6 @@ local function spawnBoss(parent:Instance,definition:any,position:Vector3)
             if rng:NextNumber()<0.55*(1+luck) then inventory.AddItem(killer,"SnowflakeCoin",1) end
             if rng:NextNumber()<0.035*(1+luck) then inventory.AddItem(killer,"CandyCane",1) end
         end
-        local necromancy=_G.EclipseNecromancyService
-        if necromancy and necromancy.OnMonsterDefeated then necromancy.OnMonsterDefeated(killer,model,definition,true) end
         local drops={}
         if rng:NextNumber()<0.02*(1+luck) and inventory and inventory.AddItem then
             local seasonal={}
