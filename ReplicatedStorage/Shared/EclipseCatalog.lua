@@ -23,6 +23,25 @@ Catalog.Items = {
     HollowSpear={Name="Lança do Oco",Type="Weapon",Stack=1,Rarity="Mythic",WeaponArchetype="Spear",Power=46,Description="Uma arma antiga que perfura guardas."},
 }
 
+    -- ECLIPSE professions and gathering materials
+    WoodLog={Name="Madeira",Type="Material",Stack=99,Rarity="Common",Description="Madeira retirada de árvores."},
+    CopperOre={Name="Minério de Cobre",Type="Material",Stack=99,Rarity="Common",Description="Minério básico para fundição."},
+    IronOre={Name="Minério de Ferro",Type="Material",Stack=99,Rarity="Uncommon",Description="Ferro bruto para ferramentas e armas."},
+    Moonpetal={Name="Pétala Lunar",Type="Material",Stack=99,Rarity="Rare",Description="Uma flor que floresce ao luar."},
+    HealingHerb={Name="Erva Curativa",Type="Material",Stack=99,Rarity="Common",Description="Ingrediente para poções."},
+    RiverFish={Name="Peixe do Rio",Type="Material",Stack=99,Rarity="Common",Description="Peixe fresco para cozinhar."},
+    SilverCarp={Name="Carpa Prateada",Type="Material",Stack=99,Rarity="Rare",Description="Peixe raro de águas frias."},
+    MoonEel={Name="Enguia Lunar",Type="Material",Stack=99,Rarity="Epic",Description="Enguia brilhante das águas profundas."},
+    RawMeat={Name="Carne Crua",Type="Material",Stack=99,Rarity="Common",Description="Carne obtida na caça."},
+    Leather={Name="Couro",Type="Material",Stack=99,Rarity="Uncommon",Description="Couro preparado a partir de animais."},
+    RabbitPelt={Name="Pelagem de Coelho",Type="Material",Stack=99,Rarity="Common",Description="Pelagem macia para artesanato."},
+    UnicornMane={Name="Crina de Unicórnio",Type="Material",Stack=10,Rarity="Mythic",Description="Material extraordinário de uma criatura lendária."},
+    CherryPetal={Name="Pétala de Cerejeira",Type="Material",Stack=99,Rarity="Common",Description="Pétalas rosadas do Festival Cherry."},
+    BlessedSigil={Name="Selo da Bênção",Type="Material",Stack=10,Rarity="Mythic",Description="Prova de que a Igreja reconheceu sua fé."},
+    DungeonKey={Name="Chave de Masmorra",Type="Material",Stack=10,Rarity="Rare",Description="Permite acessar portais de masmorra."},
+    VoidEssence={Name="Essência do Vazio",Type="Material",Stack=99,Rarity="Epic",Description="Essência concentrada de fendas."},
+    RoyalSeal={Name="Selo Real",Type="Material",Stack=20,Rarity="Legendary",Description="Selo que representa lealdade a um reino."},
+
 Catalog.Weapons = {
     TrainingBlade={Name="Lâmina de Treino",Archetype="LightSword",Rarity="Common",Damage=12,Reach=8,AttackSpeed=1.25,AnimationSet="Light"},
     Moonfang={Name="Presa Lunar",Archetype="DualBlades",Rarity="Epic",Damage=23,Reach=8,AttackSpeed=1.5,AnimationSet="Dual"},
