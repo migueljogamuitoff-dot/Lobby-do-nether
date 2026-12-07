@@ -23,6 +23,7 @@ local originalTreeColors:{[BasePart]:Color3}={}
 local unicornSpawned=false
 local unicornClaimed=false
 local unicornRollPassed=false
+local dragonInvaded=false
 
 local eventNames={
     NightOfDead="A Noite dos Mortos",
@@ -111,6 +112,28 @@ local function spawnHeadlessRider()
     text.Text="☠ CAVALEIRO SEM CABEÇA • NÍVEL 2000";text.TextColor3=Color3.fromRGB(255,72,82)
     text.TextStrokeTransparency=0.2;text.Font=Enum.Font.GothamBlack;text.TextSize=15;text.Parent=label
     CollectionService:AddTag(model,"EclipseUndead");CollectionService:AddTag(model,"EclipseMonster");CollectionService:AddTag(model,"EclipseBoss")
+    return model
+end
+local function spawnDragonBoss()
+    local model,hum,root=makeHumanoidModel("DRAGÃO INVASOR • NÍVEL 1200",Color3.fromRGB(95,41,34),worldPositionNearPlayer(145))
+    if not model or not hum or not root then return nil end
+    model:SetAttribute("MonsterId","RuinKnight");model:SetAttribute("MaxHealth",1800000)
+    model:SetAttribute("Damage",950);model:SetAttribute("Speed",21);model:SetAttribute("XPReward",12000)
+    model:SetAttribute("AttackDelay",1.4);model:SetAttribute("EclipseDragonBoss",true)
+    hum.DisplayName="DRAGÃO INVASOR • LV. 1200"
+    local body=addWeld(model,root,"DragonChest",Vector3.new(3.8,3.2,7.2),CFrame.new(0,-0.3,0.4),Color3.fromRGB(71,32,38),Enum.Material.Slate)
+    addWeld(model,root,"DragonNeck",Vector3.new(2.0,2.8,3.4),CFrame.new(0,0.9,-3.9)*CFrame.Angles(math.rad(-18),0,0),Color3.fromRGB(99,42,40),Enum.Material.Slate)
+    local head=addWeld(model,root,"DragonHead",Vector3.new(2.6,2.0,2.9),CFrame.new(0,1.5,-5.8),Color3.fromRGB(109,43,39),Enum.Material.Slate)
+    for side=-1,1,2 do
+        addWeld(model,root,"DragonHorn",Vector3.new(0.4,2.1,0.4),CFrame.new(side*0.85,2.7,-5.3)*CFrame.Angles(0,0,math.rad(side*28)),Color3.fromRGB(42,31,37),Enum.Material.Slate)
+        addWeld(model,root,"DragonEye",Vector3.new(0.18,0.18,0.18),CFrame.new(side*0.83,1.75,-7.12),Color3.fromRGB(255,155,54),Enum.Material.Neon,Enum.PartType.Ball)
+        addWeld(model,root,"DragonWing",Vector3.new(0.35,4.2,8.5),CFrame.new(side*2.8,2.6,0.8)*CFrame.Angles(0,0,math.rad(side*16)),Color3.fromRGB(78,35,42),Enum.Material.Slate)
+        addWeld(model,root,"DragonWingSpine",Vector3.new(0.22,5.0,0.25),CFrame.new(side*3.7,2.6,-0.3)*CFrame.Angles(0,0,math.rad(side*28)),Color3.fromRGB(255,110,50),Enum.Material.Neon)
+    end
+    addWeld(model,root,"DragonTail",Vector3.new(1.0,1.1,8.2),CFrame.new(0,-0.8,7.3)*CFrame.Angles(math.rad(8),0,0),Color3.fromRGB(57,27,37),Enum.Material.Slate)
+    local fire=Instance.new("Fire");fire.Color=Color3.fromRGB(255,94,46);fire.SecondaryColor=Color3.fromRGB(135,29,32);fire.Size=12;fire.Heat=11;fire.Parent=head
+    local glow=Instance.new("PointLight");glow.Color=Color3.fromRGB(255,86,41);glow.Range=30;glow.Brightness=2.6;glow.Parent=head
+    CollectionService:AddTag(model,"EclipseMonster");CollectionService:AddTag(model,"EclipseBoss")
     return model
 end
 local function spawnMeteor()
@@ -275,7 +298,7 @@ local function startEvent(id:string,duration:number)
     if liveFolder then liveFolder:Destroy() end
     liveFolder=Instance.new("Folder");liveFolder.Name="EclipseLiveEvent";liveFolder.Parent=Workspace
     activeId=id;expiresAt=os.time()+math.clamp(math.floor(duration),60,7200)
-    unicornSpawned=false;unicornClaimed=false
+    unicornSpawned=false;unicornClaimed=false;dragonInvaded=false
     unicornRollPassed=id=="CherryFestival" and rng:NextInteger(1,1000000)==1
     stateRemote:FireAllClients(id,eventNames[id],expiresAt)
     broadcast("✦ EVENTO INICIADO: "..eventNames[id].."! Duração: "..math.floor(duration/60).." minutos.")
@@ -308,10 +331,10 @@ local function startEvent(id:string,duration:number)
                 lastSpawn=now;spawnGoldChest()
             elseif id=="CherryFestival" and unicornRollPassed and not unicornSpawned then
                 unicornRollPassed=false;spawnUnicorn()
-            elseif id=="DragonInvasion" and now-lastSpawn>24 then
-                lastSpawn=now
-                local dragon=spawnHeadlessRider()
-                if dragon then dragon.Name="INVASOR DRACÔNICO" end
+            elseif id=="DragonInvasion" and not dragonInvaded then
+                dragonInvaded=true
+                broadcast("🐉 UM DRAGÃO ANCESTRAL invadiu a região! Protejam as cidades!")
+                spawnDragonBoss()
             end
         end
         if token==eventToken then
