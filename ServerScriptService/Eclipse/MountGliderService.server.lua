@@ -151,7 +151,8 @@ local function createMount(player:Player,mountId:string)
     local emptySince:number?
     local growthCheck=0
     local appliedScale=growthScale
-    local flightAttachment=Instance.new("Attachment");flightAttachment.Name="MountFlightAttachment";flightAttachment.Parent=mountRoot\n    local flightForce=Instance.new("VectorForce");flightForce.Name="MountFlightForce";flightForce.Attachment0=flightAttachment;flightForce.RelativeTo=Enum.ActuatorRelativeTo.World;flightForce.ApplyAtCenterOfMass=true;flightForce.Parent=mountRoot
+    local flightAttachment=Instance.new("Attachment");flightAttachment.Name="MountFlightAttachment";flightAttachment.Parent=mountRoot
+    local flightForce=Instance.new("VectorForce");flightForce.Name="MountFlightForce";flightForce.Attachment0=flightAttachment;flightForce.RelativeTo=Enum.ActuatorRelativeTo.World;flightForce.ApplyAtCenterOfMass=true;flightForce.Parent=mountRoot
     local connection
     connection=RunService.Heartbeat:Connect(function(dt)
         if not model.Parent or not seat.Parent then connection:Disconnect();return end
