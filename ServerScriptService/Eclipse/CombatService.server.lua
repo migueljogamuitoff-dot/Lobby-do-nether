@@ -88,6 +88,7 @@ local function damageInFront(player:Player,radius:number,damage:number,effect:st
                     if (model:GetAttribute("EclipseRadiantMarkUntil") or 0)>os.clock() and effect=="Radiance" then finalDamage*=1.35 end
                     local styleBoost=player:GetAttribute("EclipseStyleDamageBoost") or 1
                     finalDamage*=styleBoost
+                    finalDamage*=player:GetAttribute("EclipseRarityDamageMultiplier") or 1
                     if model:GetAttribute("IsGuarding")==true then
                         local poise=player:GetAttribute("EclipsePoiseDamage") or 1
                         local guardFactor=0.42
@@ -236,7 +237,7 @@ task.spawn(function()
             local s=getState(player)
             local spirit=player:GetAttribute("EclipseSpirit") or 0
             local maxEnergy=Combat.MaxEnergy+math.clamp(spirit,0,100)*0.5+(player:GetAttribute("EclipseDynastyEnergy") or 0)
-            s.Energy=math.min(maxEnergy,s.Energy+Combat.EnergyRegenPerSecond+spirit*0.025)
+            s.Energy=math.min(maxEnergy,s.Energy+Combat.EnergyRegenPerSecond+spirit*0.025+(player:GetAttribute("EclipseRarityEnergyRegen") or 0))
             feedback:FireClient(player,"Energy",s.Energy,maxEnergy)
         end
     end
