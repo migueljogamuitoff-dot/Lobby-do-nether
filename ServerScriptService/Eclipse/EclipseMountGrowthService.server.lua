@@ -100,14 +100,14 @@ local function feed(player:Player,id:string,itemId:string)
     if not growth or growth.Stage=="Adult" then return false,"Essa montaria já cresceu completamente." end
     local allowed={Carrot=true,RawMeat=true,RiverFish=true,SilverCarp=true,Moonpetal=true,BeastCore=true,UnicornMane=true}
     if not allowed[itemId] then return false,"Esse alimento não serve para montarias." end
-    local inventory=_G.EclipseProfileService
-    if not inventory or not inventory.RemoveItem or not inventory.RemoveItem(player,itemId,1) then return false,"Você não possui esse alimento." end
     local duration=growth.Duration
     local maxCare=math.floor(duration*0.4)
     local grant=math.floor(duration*0.035)
     local before=data.CareSeconds or 0
+    if before>=maxCare then return false,"Sua montaria já recebeu o máximo de cuidados aceleradores." end
+    local inventory=_G.EclipseProfileService
+    if not inventory or not inventory.RemoveItem or not inventory.RemoveItem(player,itemId,1) then return false,"Você não possui esse alimento." end
     data.CareSeconds=math.min(maxCare,before+grant)
-    if data.CareSeconds==before then return false,"Sua montaria já recebeu o máximo de cuidados aceleradores." end
     task.spawn(save,player)
     local updated=getGrowth(player,id)
     return true,"Cuidado recebido! Crescimento: "..math.floor((updated and updated.Progress or 0)*100).."%."
