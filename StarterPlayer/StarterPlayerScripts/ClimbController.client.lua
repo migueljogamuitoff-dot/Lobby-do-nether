@@ -113,7 +113,7 @@ RunService.Heartbeat:Connect(function()
     local weight=player:GetAttribute("EclipseCarryWeight") or 0
     local equipped=character and character:FindFirstChildOfClass("Tool")
     local weaponType=equipped and (equipped:GetAttribute("EclipseWeaponSet") or equipped:GetAttribute("EclipseWeaponType") or equipped:GetAttribute("WeaponType"))
-    local weaponPenalty=(weaponType=="Heavy" or weaponType=="Axe" or weaponType=="Hammer") and 3.4
+    local weaponPenalty=(weaponType=="Heavy" or weaponType=="Axe" or weaponType=="Hammer" or weaponType=="Greatsword" or weaponType=="Scythe" or weaponType=="Mace") and 3.4
         or (weaponType=="Sword" or weaponType=="Light" or weaponType=="Spear" or weaponType=="Pickaxe") and 1.5
         or (weaponType=="Bow" or weaponType=="Dagger" or weaponType=="Dual") and 0.6 or 0
     local speed=math.max(3.1,12-weight*0.3-weaponPenalty)
