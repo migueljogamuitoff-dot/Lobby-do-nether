@@ -180,6 +180,12 @@ local function rarityPick(category:string)
     end
     local list=(Catalog :: any)[category][selected]
     if not list or #list==0 then return nil end
+    if category=="Mounts" then
+        local eligible={}
+        for _,entry in ipairs(list) do if entry.Rollable~=false then table.insert(eligible,entry) end end
+        list=eligible
+    end
+    if #list==0 then return nil end
     return list[math.random(1,#list)]
 end
 local function announce(player:Player,message:string)
@@ -191,6 +197,7 @@ local function grantOwner(player:Player)
     d.Blessed=true;d.PrayerStreak=999999
     d.OwnedRollMounts={}
     for _,tier in pairs(Catalog.Mounts) do for _,m in ipairs(tier) do d.OwnedRollMounts[m.Id]=true end end
+    for id in pairs(Catalog.EventMounts or {}) do d.OwnedRollMounts[id]=true end
     d.OwnedRollMounts[Catalog.OwnerMount.Id]=true
     local _,adventure=waitForCore(player)
     local adventureData=adventure and adventure.GetData(player)
