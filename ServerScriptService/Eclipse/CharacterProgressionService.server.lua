@@ -303,7 +303,20 @@ task.spawn(function()
                 local state=t or {Sprint=false,Climb=false,Glide=false}
                 local cost=0
                 if state.Sprint then cost+=4.2 end
-                if state.Climb then cost+=6.5*armor.StaminaCost*(1+weight/30) end
+                if state.Climb then
+                    local climbMultiplier=1
+                    local character=player.Character
+                    local equipped=character and character:FindFirstChildOfClass("Tool")
+                    local weaponType=equipped and (equipped:GetAttribute("EclipseWeaponSet") or equipped:GetAttribute("EclipseWeaponType") or equipped:GetAttribute("WeaponType"))
+                    if weaponType=="Heavy" or weaponType=="Axe" or weaponType=="Hammer" then
+                        climbMultiplier=2.05
+                    elseif weaponType=="Sword" or weaponType=="Light" or weaponType=="Spear" or weaponType=="Pickaxe" then
+                        climbMultiplier=1.42
+                    elseif weaponType=="Bow" or weaponType=="Dagger" or weaponType=="Dual" then
+                        climbMultiplier=1.18
+                    end
+                    cost+=6.5*armor.StaminaCost*(1+weight/30)*climbMultiplier
+                end
                 if state.Glide or player:GetAttribute("EclipseGliding")==true then
                     local gliderId=player:GetAttribute("EclipseActiveGlider") or "WandererGlider"
                     local glider=Catalog.Gliders[gliderId] or Catalog.Gliders.WandererGlider
