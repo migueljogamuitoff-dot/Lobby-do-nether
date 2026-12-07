@@ -105,7 +105,7 @@ local function makeWeaponTool(player:Player,id:string)
     if not definition then return end
     local backpack=player:FindFirstChildOfClass("Backpack")
     if not backpack then return end
-    for _,container in ipairs({backpack,player.Character}) do
+    for _,container in ipairs({backpack,player.Character,player:FindFirstChild("StarterGear")}) do
         if container then
             for _,child in ipairs(container:GetChildren()) do
                 if child:IsA("Tool") and child:GetAttribute("EclipseWeapon")==true then child:Destroy() end
@@ -121,7 +121,7 @@ local function makeWeaponTool(player:Player,id:string)
     tool:SetAttribute("WeaponArchetype",definition.Archetype)
     tool:SetAttribute("WeaponType",definition.AnimationSet)
     tool:SetAttribute("WeaponId",id)
-    tool:SetAttribute("WeaponWeight",definition.Weight or (definition.Archetype=="HeavySword" and 14 or definition.Archetype=="Spear" and 8 or definition.Archetype=="DualBlades" and 4 or 3))
+    tool:SetAttribute("WeaponDamage",definition.Damage or 10);tool:SetAttribute("WeaponReach",definition.Reach or 120);tool:SetAttribute("WeaponWeight",definition.Weight or (definition.Archetype=="HeavySword" and 14 or definition.Archetype=="Spear" and 8 or definition.Archetype=="DualBlades" and 4 or 3))
 
     local handle:Part
     local function detail(name:string,size:Vector3,offset:CFrame,color:Color3,material:Enum.Material,shape:Enum.PartType?)
@@ -147,7 +147,11 @@ local function makeWeaponTool(player:Player,id:string)
         or Color3.fromRGB(109,176,255)
 
     local bladeLength=definition.Archetype=="HeavySword" and 6.2 or definition.Archetype=="Spear" and 1.8 or 4.4
-    if definition.Archetype=="Staff" then
+    if definition.Archetype=="Bow" then
+        detail("BowUpperLimb",Vector3.new(0.24,2.3,0.24),CFrame.new(0,1.35,0)*CFrame.Angles(0,0,math.rad(-18)),Color3.fromRGB(145,91,52),Enum.Material.Wood)
+        detail("BowLowerLimb",Vector3.new(0.24,2.3,0.24),CFrame.new(0,-1.35,0)*CFrame.Angles(0,0,math.rad(18)),Color3.fromRGB(145,91,52),Enum.Material.Wood)
+        detail("BowString",Vector3.new(0.06,3.5,0.06),CFrame.new(0,0,-0.12),Color3.fromRGB(220,220,235),Enum.Material.Neon)
+    elseif definition.Archetype=="Staff" then
         detail("StaffShaft",Vector3.new(0.3,6.4,0.3),CFrame.new(0,3,0),Color3.fromRGB(92,63,46),Enum.Material.Wood)
         detail("StaffCrystal",Vector3.new(1.05,1.05,1.05),CFrame.new(0,6.35,0),glow,Enum.Material.Neon,Enum.PartType.Ball)
         detail("StaffRing",Vector3.new(0.72,0.18,0.72),CFrame.new(0,5.7,0),metal,Enum.Material.Metal)
@@ -216,10 +220,7 @@ local function grantClassStarter(player:Player)
         -- The owner receives the full starter armory; their class skills remain unrestricted.
     elseif class=="Archer" then
         if not findItem(p,"TrainingBow") then table.insert(p.Inventory,{Id="TrainingBow",Amount=1,Equipped=true}) end
-        if not p.Equipment.Weapon or p.Equipment.Weapon=="" then
-            if not findItem(p,"TrainingBlade") then table.insert(p.Inventory,{Id="TrainingBlade",Amount=1,Equipped=true}) end
-            p.Equipment.Weapon="TrainingBlade"
-        end
+        p.Equipment.Weapon="TrainingBow"
     elseif class=="Tank" then
         if not findItem(p,"TrainingShield") then table.insert(p.Inventory,{Id="TrainingShield",Amount=1,Equipped=true}) end
         if not p.Equipment.Weapon or p.Equipment.Weapon=="" then
