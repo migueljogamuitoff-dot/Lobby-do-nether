@@ -31,6 +31,9 @@ make("Fire","FOGO  •  4",5,function() action:FireServer("CastSpell","Fire") en
 make("Frost","GELO  •  5",6,function() action:FireServer("CastSpell","Frost") end)
 make("Arcane","ARCANO  •  6",7,function() action:FireServer("CastSpell","Arcane") end)
 make("Summon","INVOCAR  •  V",8,function() action:FireServer("Summon") end)
+make("ShadowStep","PASSO SOMBRIO  •  7",9,function() action:FireServer("AssassinSkill","ShadowStep") end)
+make("SmokeVeil","VÉU  •  8",10,function() action:FireServer("AssassinSkill","SmokeVeil") end)
+make("Execution","EXECUÇÃO  •  9",11,function() action:FireServer("AssassinSkill","Execution") end)
 local function refresh()
  local class=player:GetAttribute("EclipseOwner")==true and "Owner" or tostring(player:GetAttribute("EclipseClass") or "")
  buttons.Shield.Visible=class=="Tank" or class=="Owner"
@@ -38,6 +41,9 @@ local function refresh()
  buttons.Arrow.Visible=class=="Archer" or class=="Owner"
  for _,id in ipairs({"Fire","Frost","Arcane"}) do buttons[id].Visible=class=="Mage" or class=="Owner" end
  buttons.Summon.Visible=class=="Necromancer" or class=="Owner"
+ buttons.ShadowStep.Visible=class=="Assassin" or class=="Owner"
+ buttons.SmokeVeil.Visible=class=="Assassin" or class=="Owner"
+ buttons.Execution.Visible=class=="Assassin" or class=="Owner"
  frame.Visible=class~=""
  local count=1
  for _,b in ipairs(frame:GetChildren()) do if b:IsA("TextButton") and b.Visible then count+=1 end end
@@ -54,7 +60,10 @@ UserInputService.InputBegan:Connect(function(input,processed)
  elseif input.KeyCode==Enum.KeyCode.Four then action:FireServer("CastSpell","Fire")
  elseif input.KeyCode==Enum.KeyCode.Five then action:FireServer("CastSpell","Frost")
  elseif input.KeyCode==Enum.KeyCode.Six then action:FireServer("CastSpell","Arcane")
- elseif input.KeyCode==Enum.KeyCode.V then action:FireServer("Summon") end
+ elseif input.KeyCode==Enum.KeyCode.V then action:FireServer("Summon")
+ elseif input.KeyCode==Enum.KeyCode.Seven then action:FireServer("AssassinSkill","ShadowStep")
+ elseif input.KeyCode==Enum.KeyCode.Eight then action:FireServer("AssassinSkill","SmokeVeil")
+ elseif input.KeyCode==Enum.KeyCode.Nine then action:FireServer("AssassinSkill","Execution") end
 end)
 UserInputService.InputEnded:Connect(function(input)
  if input.KeyCode==Enum.KeyCode.G then action:FireServer("ShieldEnd") end
