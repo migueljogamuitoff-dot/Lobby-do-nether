@@ -308,6 +308,7 @@ Players.PlayerAdded:Connect(function(player)
         end)
         if player.Character then task.defer(makeWeaponTool,player,weaponId) end
     end
+    player:SetAttribute("EclipseEquippedPet",p.Equipment.Pet or "")
     publish(player)
     player:GetAttributeChangedSignal("EclipseClass"):Connect(function() task.defer(grantClassStarter,player) end)
     task.delay(1.5,function() grantClassStarter(player) end)
@@ -332,6 +333,11 @@ Action.OnServerEvent:Connect(function(player,action,value)
             adventure.AdvanceQuest(player,"EquipWeapon",value,1)
             adventure.RefreshStats(player)
         end
+    elseif action=="EquipPet" and typeof(value)=="string" then
+        local entry=findItem(p,value);if not entry or entry.Amount<1 or not (Catalog.Pets and Catalog.Pets[value]) then return end
+        p.Equipment.Pet=value;player:SetAttribute("EclipseEquippedPet",value)
+    elseif action=="UnequipPet" then
+        p.Equipment.Pet="";player:SetAttribute("EclipseEquippedPet","")
     elseif action=="EquipCosmetic" and typeof(value)=="string" then
         local entry=findItem(p,value);if not entry or entry.Amount<1 or not (Catalog.Cosmetics and Catalog.Cosmetics[value]) then return end
         p.Equipment.Cosmetic=value;equipCosmetic(player,value)
