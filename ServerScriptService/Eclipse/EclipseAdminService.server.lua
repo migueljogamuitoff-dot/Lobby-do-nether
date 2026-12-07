@@ -91,7 +91,7 @@ Action.OnServerEvent:Connect(function(player:Player,command:string,data:any)
     if now-(cooldowns[player.UserId] or 0)<0.12 then return end
     cooldowns[player.UserId]=now
     local target=findPlayer(tostring(data.Target or ""))
-    if command~="EventStart" and command~="EventStop" and command~="GrantAll" and not target then
+    if command~="EventStart" and command~="EventStop" and command~="GrantAll" and command~="SpawnHeadlessRider" and not target then
         tell(player,"Jogador não encontrado. Informe o nome exato de alguém online.");return
     end
     if command=="GiveItem" then
@@ -117,6 +117,12 @@ Action.OnServerEvent:Connect(function(player:Player,command:string,data:any)
         if tagOptions[tag] then applyTag(target,tag);tell(player,"Tag "..tag.." concedida para "..target.Name..".")
         elseif tag=="Nenhuma" then applyTag(target,nil);tell(player,"Tag removida de "..target.Name..".")
         else tell(player,"Tag não permitida. Tags especiais só podem ser atribuídas por você.") end
+    elseif command=="SpawnHeadlessRider" then
+        local location=tostring(data.Location or "Random")
+        local validLocations={Front=true,Random=true,Emberfall=true,Luminara=true,Noxvale=true,Sylvaris=true,Greywatch=true,Oakgrove=true,Lakefall=true,Ashport=true}
+        if not validLocations[location] then tell(player,"Local de aparição inválido.");return end
+        eventControl:Fire("SpawnHeadlessRider",location,0,player)
+        tell(player,"Comando enviado: Cavaleiro Sem Cabeça • "..location..".")
     elseif command=="EventStart" then
         local id=tostring(data.Event or "")
         if not eventOptions[id] then tell(player,"Evento inválido.");return end
