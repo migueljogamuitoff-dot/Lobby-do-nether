@@ -122,6 +122,23 @@ local function makeMinion(p:Player,index:number):Model?
  end)
  return m
 end
+local function setShieldVisual(char:Model,on:boolean)
+ local old=char:FindFirstChild("EclipseClassShield")
+ if old then old:Destroy() end
+ if not on then return end
+ local arm=char:FindFirstChild("LeftHand") or char:FindFirstChild("Left Arm")
+ if not arm or not arm:IsA("BasePart") then return end
+ local model=Instance.new("Model");model.Name="EclipseClassShield";model.Parent=char
+ local plate=Instance.new("Part");plate.Name="ShieldPlate";plate.Size=Vector3.new(1.65,2.15,0.28);plate.Color=Color3.fromRGB(56,76,112);plate.Material=Enum.Material.Metal;plate.CanCollide=false;plate.Massless=true;plate.Parent=model
+ plate.CFrame=arm.CFrame*CFrame.new(0,-0.05,-0.72)*CFrame.Angles(0,0,math.rad(-8))
+ local weld=Instance.new("WeldConstraint");weld.Part0=arm;weld.Part1=plate;weld.Parent=plate
+ local crest=Instance.new("Part");crest.Name="ShieldCrest";crest.Size=Vector3.new(0.16,1.65,0.08);crest.Color=Color3.fromRGB(190,211,245);crest.Material=Enum.Material.Neon;crest.CanCollide=false;crest.Massless=true;crest.Parent=model
+ crest.CFrame=plate.CFrame*CFrame.new(0,0,-0.19)
+ local cw=Instance.new("WeldConstraint");cw.Part0=plate;cw.Part1=crest;cw.Parent=crest
+ local bar=Instance.new("Part");bar.Name="ShieldCross";bar.Size=Vector3.new(1.2,0.14,0.08);bar.Color=Color3.fromRGB(205,177,115);bar.Material=Enum.Material.Metal;bar.CanCollide=false;bar.Massless=true;bar.Parent=model
+ bar.CFrame=plate.CFrame*CFrame.new(0,0.25,-0.2)
+ local bw=Instance.new("WeldConstraint");bw.Part0=plate;bw.Part1=bar;bw.Parent=bar
+end
 action.OnServerEvent:Connect(function(p:Player,move:any,spell:any)
  if typeof(move)~="string" then return end
  local char=p.Character;local hum=char and char:FindFirstChildOfClass("Humanoid")
@@ -134,9 +151,9 @@ action.OnServerEvent:Connect(function(p:Player,move:any,spell:any)
  elseif move=="ParryEnd" then return
  elseif move=="ShieldStart" then
   if not allowed(p,{"Tank"}) then return end
-  char:SetAttribute("EclipseShieldRaised",true);char:SetAttribute("EclipseBlocking",true);feedback:FireClient(p,"Shield",true);return
+  char:SetAttribute("EclipseShieldRaised",true);char:SetAttribute("EclipseBlocking",true);setShieldVisual(char,true);feedback:FireClient(p,"Shield",true);return
  elseif move=="ShieldEnd" then
-  char:SetAttribute("EclipseShieldRaised",false);char:SetAttribute("EclipseBlocking",false);feedback:FireClient(p,"Shield",false);return
+  char:SetAttribute("EclipseShieldRaised",false);char:SetAttribute("EclipseBlocking",false);setShieldVisual(char,false);feedback:FireClient(p,"Shield",false);return
  elseif move=="ThrowSword" then
   if not allowed(p,{"Warrior"}) or not ready(p,"ThrowSword",8) then return end
   local tool;for _,v in ipairs(char:GetChildren()) do if v:IsA("Tool") and v:GetAttribute("EclipseWeapon")==true then tool=v;break end end
