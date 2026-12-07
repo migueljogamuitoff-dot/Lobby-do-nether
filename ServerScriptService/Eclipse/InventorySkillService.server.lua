@@ -87,7 +87,7 @@ local function addItem(player:Player,id:string,amount:number)
 end
 local function addXP(player:Player,amount:number)
     local p=profiles[player.UserId];if not p then return end
-    p.XP+=math.max(0,math.floor(amount))
+    amount=math.max(0,math.floor(amount))\n    if game:GetService("Workspace"):GetAttribute("EclipseDoubleXP")==true then amount*=2 end\n    p.XP+=amount
     local function needed(level:number) return math.floor(100+level*level*22) end
     while p.Level<2500 and p.XP>=needed(p.Level) do
         p.XP-=needed(p.Level);p.Level+=1;p.SkillPoints+=1
@@ -210,6 +210,12 @@ end
 function API.AddXP(player:Player,amount:number) addXP(player,amount) end
 function API.GetProfile(player:Player) return profiles[player.UserId] end
 function API.Save(player:Player) task.spawn(save,player) end
+function API.SetLevel(player:Player,level:number)
+    local p=profiles[player.UserId];if not p then return false end
+    p.Level=math.clamp(math.floor(level),1,2500);p.XP=0;publish(player);task.spawn(save,player)
+    local adventure=_G.EclipseAdventureService;if adventure and adventure.RefreshStats then adventure.RefreshStats(player) end
+    return true
+end
 function API.SpendSkillPoint(player:Player)
     local p=profiles[player.UserId]
     if not p or p.SkillPoints<1 then return false end
