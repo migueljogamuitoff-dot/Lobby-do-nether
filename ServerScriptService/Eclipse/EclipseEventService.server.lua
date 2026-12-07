@@ -184,12 +184,16 @@ local function spawnBloodSword()
     local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Reivindicar lâmina";prompt.ObjectText="Lâmina da Lua Sangrenta"
     prompt.HoldDuration=3;prompt.MaxActivationDistance=12;prompt.RequiresLineOfSight=false;prompt.Parent=plinth
     local claimed=false
+    local claiming=false
     prompt.Triggered:Connect(function(player)
-        if claimed or not prompt.Enabled then return end
+        if claimed or claiming or not prompt.Enabled then return end
+        claiming=true
         local profile=_G.EclipseProfileService
         if not profile or not profile.AddItem then return end
         if profile.AddItem(player,"BloodMoonEdge",1) then
             claimed=true;prompt.Enabled=false
+        else
+            claiming=false
             broadcast(player.Name.." encontrou a Lâmina da Lua Sangrenta!")
             altar:Destroy()
         end
@@ -463,18 +467,21 @@ local function spawnUnicorn()
     label.Text="✧ UNICÓRNIO ANCESTRAL ✧\nRequisitos: "..table.concat(parts," • ")
     label.TextColor3=Color3.fromRGB(255,232,251);label.TextStrokeTransparency=0.18;label.Font=Enum.Font.GothamBlack;label.TextSize=13;label.TextWrapped=true;label.Parent=billboard
     local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Tentar domar";prompt.ObjectText="Unicórnio Ancestral"
+    local claiming=false
     prompt.HoldDuration=5;prompt.MaxActivationDistance=12;prompt.RequiresLineOfSight=false;prompt.Parent=root
     prompt.Triggered:Connect(function(player)
-        if unicornClaimed then return end
+        if unicornClaimed or claiming then return end
+        claiming=true
         local api=_G.EclipseProfileService
         if not api or not api.GetItemAmount or not api.RemoveItem then return end
         for id,amount in pairs(requirements) do
             if api.GetItemAmount(player,id)<amount then
+                claiming=false
                 notice:FireClient(player,"O unicórnio exige: "..amount.."x "..id..". Os requisitos são únicos nesta aparição.");return
             end
         end
-        for id,amount in pairs(requirements) do if not api.RemoveItem(player,id,amount) then return end end
-        unicornClaimed=true
+        for id,amount in pairs(requirements) do if not api.RemoveItem(player,id,amount) then claiming=false;return end end
+        unicornClaimed=true;claiming=false
         local dynastyAPI=_G.EclipseDynastyService
         if dynastyAPI and dynastyAPI.OwnMount then dynastyAPI.OwnMount(player,"AncientUnicorn") end
         notice:FireAllClients(player.Name.." domou o Unicórnio Ancestral! Apenas uma pessoa poderia conquistá-lo.")
@@ -486,10 +493,13 @@ local function startEvent(id:string,duration:number)
     if not eventNames[id] then return end
     eventToken+=1
     local token=eventToken
+    local previousEvent=activeId
+    if previousEvent=="CherryFestival" then setCherryTrees(false) end
+    if previousEvent=="DoubleXP" then Workspace:SetAttribute("EclipseDoubleXP",false) end
+    if previousEvent=="BloodMoon" then Workspace:SetAttribute("EclipseBloodMoon",false) end
     if liveFolder then liveFolder:Destroy() end
     liveFolder=Instance.new("Folder");liveFolder.Name="EclipseLiveEvent";liveFolder.Parent=Workspace
     activeId=id;expiresAt=os.time()+math.clamp(math.floor(duration),60,7200)
-    if activeId=="CherryFestival" then setCherryTrees(false) end
     Workspace:SetAttribute("EclipseDoubleXP",false);Workspace:SetAttribute("EclipseBloodMoon",false)
     unicornSpawned=false;unicornClaimed=false;dragonInvaded=false
     bloodSwordSpawned=false;meteorBabySpawned=false
