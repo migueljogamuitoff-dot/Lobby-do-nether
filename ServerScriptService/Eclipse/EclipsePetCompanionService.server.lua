@@ -17,7 +17,7 @@ local function spawn(player:Player)
  if not def or not root then return end
  local model=Instance.new("Model");model.Name="EclipsePet_"..id;model:SetAttribute("EclipsePet",true);model:SetAttribute("PetOwnerUserId",player.UserId)
  local body=Instance.new("Part");body.Name="HumanoidRootPart";body.Shape=Enum.PartType.Ball;body.Size=Vector3.new(1.35,1.35,1.35)
- local palette={AshWolfPet=Color3.fromRGB(132,139,145),HollowStalkerPet=Color3.fromRGB(83,75,132),RuinKnightPet=Color3.fromRGB(104,99,91),AshenWardenPet=Color3.fromRGB(179,105,58),DeathKnightPet=Color3.fromRGB(64,58,82),SnowGolemPet=Color3.fromRGB(178,225,244),KrampusPet=Color3.fromRGB(145,47,56),ToyGeneralPet=Color3.fromRGB(177,56,57),SantaPet=Color3.fromRGB(180,48,58)}
+ local palette={AshWolfPet=Color3.fromRGB(132,139,145),HollowStalkerPet=Color3.fromRGB(83,75,132),RuinKnightPet=Color3.fromRGB(104,99,91),AshenWardenPet=Color3.fromRGB(179,105,58),DeathKnightPet=Color3.fromRGB(64,58,82),DragonPet=Color3.fromRGB(140,55,45),SnowGolemPet=Color3.fromRGB(178,225,244),KrampusPet=Color3.fromRGB(145,47,56),ToyGeneralPet=Color3.fromRGB(177,56,57),SantaPet=Color3.fromRGB(180,48,58)}
  body.Color=palette[id] or Color3.fromRGB(133,157,140)
  body.Material=Enum.Material.SmoothPlastic;body.Anchored=true;body.CanCollide=false;body.CanTouch=false;body.Parent=model
  local eyeColor=Color3.fromRGB(24,20,33)
