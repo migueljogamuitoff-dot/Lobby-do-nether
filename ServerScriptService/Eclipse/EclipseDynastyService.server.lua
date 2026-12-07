@@ -406,6 +406,7 @@ function API.OwnMount(player:Player,id:string)
     applyBuffs(player);publishFull(player);task.spawn(save,player);return true
 end
 function API.Refresh(player:Player) applyBuffs(player);publishFull(player) end
+function API.Save(player:Player) task.spawn(save,player) end
 function API.IsOwner(player:Player) return player.Name:lower()==Catalog.Owner.Username:lower() end
 _G.EclipseDynastyService=API
 print("[ECLIPSE] Dynasty, rarity and real-time church system online.")
