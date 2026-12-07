@@ -139,7 +139,9 @@ RunService.RenderStepped:Connect(function(dt)
         local authoredPlaying=false
         if animator then
             for _,track in ipairs(animator:GetPlayingAnimationTracks()) do
-                if track.IsPlaying and track.Priority.Value>=Enum.AnimationPriority.Movement.Value then
+                local animation=track.Animation
+                local animationName=animation and animation.Name or ""
+                if track.IsPlaying and string.sub(animationName,1,8)=="Eclipse_" then
                     authoredPlaying=true
                     break
                 end
