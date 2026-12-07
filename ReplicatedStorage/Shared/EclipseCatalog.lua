@@ -58,6 +58,8 @@ Catalog.Items = {
     BloodOathShard={Name="Estilhaço do Juramento",Type="Material",Stack=99,Rarity="Mythic",Description="Fragmento exclusivo de Kael na Lua de Sangue."},
     WinterstarBlade={Name="Estrela do Inverno",Type="Weapon",Stack=1,Rarity="Mythic",WeaponArchetype="LightSword",Power=154,Description="Espada de Natal feita com a estrela do Polo Norte."},
     KrampusScythe={Name="Foice de Krampus",Type="Weapon",Stack=1,Rarity="Legendary",WeaponArchetype="HeavySword",Power=126,Description="Foice forjada com os chifres do Krampus."},
+    DragonHeartblade={Name="Lâmina do Coração Dracônico",Type="Weapon",Stack=1,Rarity="Mythic",WeaponArchetype="HeavySword",Power=168,Description="Espada forjada com o coração do Dragão Invasor."},
+    OathbreakerBlade={Name="Lâmina Quebra-Juramento",Type="Weapon",Stack=1,Rarity="Mythic",WeaponArchetype="LightSword",Power=176,Description="A memória de Kael transformada em uma lâmina."},
 
 }
 
@@ -70,6 +72,8 @@ Catalog.Weapons = {
     DeathKnightBlade={Name="Ceifadora do Cavaleiro",Archetype="HeavySword",Rarity="Mythic",Damage=138,Reach=15,AttackSpeed=0.82,AnimationSet="Heavy",Description="A antiga lâmina do cavaleiro que perdeu o próprio nome."},
     WinterstarBlade={Name="Estrela do Inverno",Archetype="LightSword",Rarity="Mythic",Damage=154,Reach=13,AttackSpeed=1.15,AnimationSet="Light",Description="Espada encantada do Papai Noel."},
     KrampusScythe={Name="Foice de Krampus",Archetype="HeavySword",Rarity="Legendary",Damage=126,Reach=15,AttackSpeed=0.86,AnimationSet="Heavy",Description="Uma foice de inverno forjada por artesãos do Polo Norte."},
+    DragonHeartblade={Name="Lâmina do Coração Dracônico",Archetype="HeavySword",Rarity="Mythic",Damage=168,Reach=15,AttackSpeed=0.8,AnimationSet="Heavy",Description="Espada forjada com o coração do Dragão Invasor."},
+    OathbreakerBlade={Name="Lâmina Quebra-Juramento",Archetype="LightSword",Rarity="Mythic",Damage=176,Reach=13,AttackSpeed=1.2,AnimationSet="Light",Description="A memória de Kael transformada em uma lâmina."},
 }
 
 Catalog.SkillTrees = {
@@ -151,6 +155,10 @@ Catalog.Armors = {
     FrostguardArmor={Name="Armadura dos Guardiões da Neve",Weight=5,Defense=34,StaminaCost=0.9,Rarity="Legendary"},
     ToymakerArmor={Name="Armadura do Mestre Brinquedeiro",Weight=6,Defense=39,StaminaCost=0.94,Rarity="Legendary"},
     NorthStarMantle={Name="Manto da Estrela do Norte",Weight=3,Defense=47,StaminaCost=0.82,Rarity="Mythic"},
+    DraconicHeartplate={Name="Couraça do Coração Dracônico",Weight=9,Defense=58,StaminaCost=1.12,Rarity="Mythic"},
+    DeathKnightRegalia={Name="Regalia do Cavaleiro Sem Cabeça",Weight=7,Defense=62,StaminaCost=1.0,Rarity="Mythic"},
+    OathboundMantle={Name="Manto do Último Juramento",Weight=4,Defense=55,StaminaCost=0.86,Rarity="Mythic"},
+    AshenCoreArmor={Name="Armadura do Núcleo das Cinzas",Weight=8,Defense=48,StaminaCost=0.98,Rarity="Legendary"},
 
 }
 Catalog.Mounts = {
