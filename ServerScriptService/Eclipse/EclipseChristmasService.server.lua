@@ -4,6 +4,7 @@ local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local Workspace=game:GetService("Workspace")
 local Lighting=game:GetService("Lighting")
+local TweenService=game:GetService("TweenService")
 local DataStoreService=game:GetService("DataStoreService")
 local CollectionService=game:GetService("CollectionService")
 local ServerStorage=game:GetService("ServerStorage")
@@ -36,6 +37,9 @@ local active=false
 local forceSeasonUntil=0
 local seasonFolder:Folder?
 local originalLighting:any=nil
+local winterAtmosphere:Atmosphere?
+local winterBloom:BloomEffect?
+local winterGrade:ColorCorrectionEffect?
 local function localDate(timestamp:number?)
     return os.date("!*t",(timestamp or os.time())+Christmas.LocalUtcOffsetHours*3600)
 end
@@ -546,12 +550,30 @@ local function setChristmasAtmosphere(on:boolean)
         Lighting.ClockTime=15.8;Lighting.Brightness=2.0
         Lighting.Ambient=Color3.fromRGB(137,163,189);Lighting.OutdoorAmbient=Color3.fromRGB(116,147,179)
         Lighting.FogColor=Color3.fromRGB(210,227,243);Lighting.FogStart=130;Lighting.FogEnd=1050
+        if not winterAtmosphere then
+            winterAtmosphere=Instance.new("Atmosphere");winterAtmosphere.Name="EclipseChristmasAtmosphere"
+            winterAtmosphere.Density=0.32;winterAtmosphere.Offset=0.12;winterAtmosphere.Haze=2.2
+            winterAtmosphere.Glare=0.2;winterAtmosphere.Color=Color3.fromRGB(207,228,246)
+            winterAtmosphere.Decay=Color3.fromRGB(125,163,197);winterAtmosphere.Parent=Lighting
+        end
+        if not winterBloom then
+            winterBloom=Instance.new("BloomEffect");winterBloom.Name="EclipseChristmasBloom"
+            winterBloom.Intensity=0.42;winterBloom.Size=28;winterBloom.Threshold=0.92;winterBloom.Parent=Lighting
+        end
+        if not winterGrade then
+            winterGrade=Instance.new("ColorCorrectionEffect");winterGrade.Name="EclipseChristmasGrade"
+            winterGrade.TintColor=Color3.fromRGB(220,235,255);winterGrade.Contrast=0.08
+            winterGrade.Saturation=-0.08;winterGrade.Brightness=0.015;winterGrade.Parent=Lighting
+        end
         Workspace:SetAttribute("EclipseChristmasSeasonActive",true)
     else
         if originalLighting then
             for key,value in pairs(originalLighting) do (Lighting :: any)[key]=value end
             originalLighting=nil
         end
+        if winterAtmosphere then winterAtmosphere:Destroy();winterAtmosphere=nil end
+        if winterBloom then winterBloom:Destroy();winterBloom=nil end
+        if winterGrade then winterGrade:Destroy();winterGrade=nil end
         Workspace:SetAttribute("EclipseChristmasSeasonActive",false)
     end
 end
@@ -561,6 +583,22 @@ local function getRandomPosition(center:Vector3,radius:number)
     local rough=center+Vector3.new(math.cos(angle)*distance,0,math.sin(angle)*distance)
     return ground(rough)
 end
+local function spawnChristmasAurora(parent:Instance,center:Vector3)
+    local colors={Color3.fromRGB(92,205,203),Color3.fromRGB(132,171,255),Color3.fromRGB(177,129,231),Color3.fromRGB(130,224,183)}
+    for i=1,4 do
+        local ribbon=Instance.new("Part");ribbon.Name="NorthernLightsRibbon"
+        ribbon.Size=Vector3.new(190,1.5+i*0.35,18+i*4)
+        ribbon.CFrame=CFrame.new(center+Vector3.new(0,112+i*9,0))*CFrame.Angles(math.rad(i*6),math.rad(i*17),math.rad(i*3))
+        ribbon.Anchored=true;ribbon.CanCollide=false;ribbon.CanTouch=false;ribbon.CanQuery=false
+        ribbon.Material=Enum.Material.Neon;ribbon.Color=colors[i];ribbon.Transparency=0.66;ribbon.Parent=parent
+        local glow=Instance.new("PointLight");glow.Color=colors[i];glow.Range=42;glow.Brightness=0.45;glow.Parent=ribbon
+        local tween=TweenService:Create(ribbon,TweenInfo.new(7+i*1.5,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut,-1,true),{
+            Transparency=0.38,Color=colors[i%#colors+1],
+        })
+        tween:Play()
+    end
+end
+
 local function startEvent(duration:number)
     if not seasonIsActive() and forceSeasonUntil<=os.time() then
         forceSeasonUntil=os.time()+duration
@@ -572,6 +610,7 @@ local function startEvent(duration:number)
     active=true;expiresAt=os.time()+duration
     local center=capitalPosition()
     setChristmasAtmosphere(true)
+    spawnChristmasAurora(eventFolder,center)
     Workspace:SetAttribute("EclipseChristmasEvent",true)
     spawnSeasonNPCs(eventFolder,center)
     for _,definition in ipairs(Christmas.Bosses) do
