@@ -226,17 +226,17 @@ local function buildKeyframe(slot, time, profile, phase)
     local waist=makePose("Waist",data.Waist,rootPose)
     makePose("Neck",data.Neck,waist)
     local lsh=makePose("LeftShoulder",data.LeftShoulder,waist)
-    makePose("LeftElbow",data.LeftElbow,lsh)
-    makePose("LeftWrist",data.LeftWrist,lsh)
+    local lel=makePose("LeftElbow",data.LeftElbow,lsh)
+    makePose("LeftWrist",data.LeftWrist,lel)
     local rsh=makePose("RightShoulder",data.RightShoulder,waist)
-    makePose("RightElbow",data.RightElbow,rsh)
-    makePose("RightWrist",data.RightWrist,rsh)
+    local rel=makePose("RightElbow",data.RightElbow,rsh)
+    makePose("RightWrist",data.RightWrist,rel)
     local lhip=makePose("LeftHip",data.LeftHip,rootPose)
-    makePose("LeftKnee",data.LeftKnee,lhip)
-    makePose("LeftAnkle",data.LeftAnkle,lhip)
+    local lknee=makePose("LeftKnee",data.LeftKnee,lhip)
+    makePose("LeftAnkle",data.LeftAnkle,lknee)
     local rhip=makePose("RightHip",data.RightHip,rootPose)
-    makePose("RightKnee",data.RightKnee,rhip)
-    makePose("RightAnkle",data.RightAnkle,rhip)
+    local rknee=makePose("RightKnee",data.RightKnee,rhip)
+    makePose("RightAnkle",data.RightAnkle,rknee)
     return k
 end
 
@@ -254,7 +254,6 @@ for _,slot in ipairs(SLOTS) do
     local seq=Instance.new("KeyframeSequence")
     seq.Name=SELECTED_SET.."_"..slot
     seq.Loop=LOOPED[slot] or false
-    seq.Priority=Enum.AnimationPriority.Action
     local frame=0
     while frame<SAMPLE_COUNT do
         local t=frame/(SAMPLE_COUNT-1)
