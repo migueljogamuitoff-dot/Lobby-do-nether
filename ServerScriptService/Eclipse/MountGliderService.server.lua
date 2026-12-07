@@ -325,7 +325,6 @@ MountAction.OnServerEvent:Connect(function(player,action,id)
         if not growthAPI or not growthAPI.Feed then return end
         local ok,message=growthAPI.Feed(player,model.Name,id)
         MountNotice:FireClient(player,message)
-    end
     elseif action=="Glide" then setGlide(player,id~=false,typeof(id)=="string" and id or nil)
     elseif action=="StopGlide" then setGlide(player,false)
     elseif action=="MountWings" or action=="MountVertical" then
