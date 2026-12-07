@@ -34,8 +34,9 @@ local function bar(parent:Instance,name:string,y:number,color:Color3)
     return fill
 end
 
-local hud=Instance.new("Frame");hud.Name="Status";hud.Size=UDim2.fromOffset(230,98);hud.Position=UDim2.new(0,14,0,14)
-hud.BackgroundColor3=Color3.fromRGB(19,17,29);hud.BackgroundTransparency=0.12;hud.Parent=gui;corner(hud,13)
+local hud=Instance.new("Frame");hud.Name="Status";hud.Size=UDim2.fromOffset(218,92);hud.Position=UDim2.new(0,12,0,12)
+hud.BackgroundColor3=Color3.fromRGB(27,25,38);hud.BackgroundTransparency=0.24;hud.Parent=gui;corner(hud,16)
+local hudStroke=Instance.new("UIStroke");hudStroke.Color=Color3.fromRGB(186,166,214);hudStroke.Transparency=0.78;hudStroke.Thickness=1;hudStroke.Parent=hud
 local levelLabel=label(hud,"NÍVEL 1  •  AVENTUREIRO",UDim2.new(1,-18,0,20),UDim2.fromOffset(10,6),12)
 local xpLabel=label(hud,"XP 0  •  0 PONTOS",UDim2.new(1,-18,0,16),UDim2.fromOffset(10,25),9)
 local healthFill=bar(hud,"Health",49,Color3.fromRGB(195,60,78))
@@ -47,12 +48,12 @@ local function updateBar(name:string,value:number,max:number)
     fill.Size=UDim2.fromScale(math.clamp(value/math.max(1,max),0,1),1)
 end
 local function applyHudScale(value:number)
-    hud.Size=UDim2.fromOffset(230*value,98*value)
+    hud.Size=UDim2.fromOffset(218*value,92*value)
     levelLabel.TextSize=12*value;xpLabel.TextSize=9*value
 end
 local function classLabel():string
     if player:GetAttribute("EclipseOwner")==true then return "DONO" end
-    local names={Archer="ARQUEIRO",Warrior="GUERREIRO",Tank="TANQUE",Mage="MAGO",Necromancer="NECROMANTE",Assassin="ASSASSINO"}
+    local names={Archer="ARQUEIRO",Warrior="GUERREIRO",Tank="TANQUE",Mage="MAGO",Necromancer="NECROMANTE",Assassin="ASSASSINO",Medic="MÉDICO",Miner="MINERADOR",BeastTamer="DOMADOR",Smith="FERREIRO"}
     return names[tostring(player:GetAttribute("EclipseClass") or "")] or "SEM CLASSE"
 end
 local function updateProfile(p:any)
@@ -89,9 +90,10 @@ local profileFolder=ReplicatedStorage:WaitForChild("EclipseRPG")
 profileFolder:WaitForChild("ProfileChanged").OnClientEvent:Connect(updateProfile)
 updateProfile(profile)
 
-local settingsButton=Instance.new("TextButton");settingsButton.Size=UDim2.fromOffset(46,46);settingsButton.Position=UDim2.new(1,-60,0,14)
-settingsButton.BackgroundColor3=Color3.fromRGB(24,21,36);settingsButton.Text="⚙";settingsButton.TextSize=23
-settingsButton.TextColor3=Color3.new(1,1,1);settingsButton.Parent=gui;corner(settingsButton,13)
+local settingsButton=Instance.new("TextButton");settingsButton.Size=UDim2.fromOffset(42,42);settingsButton.Position=UDim2.new(1,-54,0,12)
+settingsButton.BackgroundColor3=Color3.fromRGB(35,31,48);settingsButton.BackgroundTransparency=0.2;settingsButton.Text="⚙";settingsButton.TextSize=20
+settingsButton.TextColor3=Color3.fromRGB(245,240,255);settingsButton.Parent=gui;corner(settingsButton,15)
+local settingsStroke=Instance.new("UIStroke");settingsStroke.Color=Color3.fromRGB(186,166,214);settingsStroke.Transparency=0.78;settingsStroke.Parent=settingsButton
 
 local panel=Instance.new("ScrollingFrame");panel.Name="PlayerOptions";panel.Size=UDim2.new(0.88,0,0.74,0)
 panel.Position=UDim2.new(0.06,0,0.13,0);panel.BackgroundColor3=Color3.fromRGB(17,15,27)
