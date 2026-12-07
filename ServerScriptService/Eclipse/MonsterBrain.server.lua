@@ -122,11 +122,16 @@ local function register(model:Instance)
     local hum=model:FindFirstChildOfClass("Humanoid");local root=model:FindFirstChild("HumanoidRootPart")
     if not hum or not root or not root:IsA("BasePart") then return end
     local id=model:GetAttribute("MonsterId") or "AshWolf"
-    local profile=Catalog.Monsters[id] or Catalog.Monsters.AshWolf
-    hum.MaxHealth=tonumber(model:GetAttribute("MaxHealth")) or profile.Health
+    local profile=table.clone(Catalog.Monsters[id] or Catalog.Monsters.AshWolf)
+    profile.Health=tonumber(model:GetAttribute("MaxHealth")) or profile.Health
+    profile.Damage=tonumber(model:GetAttribute("Damage")) or profile.Damage
+    profile.Speed=tonumber(model:GetAttribute("Speed")) or profile.Speed
+    profile.XP=tonumber(model:GetAttribute("XPReward")) or profile.XP
+    profile.AttackDelay=tonumber(model:GetAttribute("AttackDelay")) or profile.AttackDelay
+    hum.MaxHealth=profile.Health
     hum.Health=hum.MaxHealth
     hum.WalkSpeed=profile.Speed
-    brains[model]={Model=model,Humanoid=hum,Root=root,Profile=profile,State="Patrol",LastAttack=0,LastDodge=0,LastGuard=0,LastPath=0,AttackRange=profile.Behavior=="GuardFighter" and 9 or 6,AttackDelay=profile.Behavior=="Ambusher" and 1.6 or 2.0}
+    brains[model]={Model=model,Humanoid=hum,Root=root,Profile=profile,State="Patrol",LastAttack=0,LastDodge=0,LastGuard=0,LastPath=0,AttackRange=profile.Behavior=="GuardFighter" and 9 or 6,AttackDelay=profile.AttackDelay or (profile.Behavior=="Ambusher" and 1.6 or 2.0)}
     hum.Died:Connect(function()
         model:SetAttribute("AIState","Dead")
         local service=_G.EclipseProfileService
