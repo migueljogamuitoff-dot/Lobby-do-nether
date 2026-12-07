@@ -16,6 +16,14 @@ Catalog.Items = {
     AshenOre={Name="Minério Cinzento",Type="Material",Stack=99,Rarity="Common",Description="Minério comum das encostas do Vale."},
     VoidShard={Name="Fragmento do Vazio",Type="Material",Stack=50,Rarity="Rare",Description="Pulsa com energia de uma fenda antiga."},
     BeastCore={Name="Núcleo Bestial",Type="Material",Stack=30,Rarity="Uncommon",Description="Condensa a força de monstros alfa."},
+
+    StrengthTonic={Name="Poção de Força",Type="Consumable",Stack=20,Rarity="Uncommon",Buff={Strength=20},Duration=120,Description="Aumenta a força por 2 minutos."},
+    DurabilityTonic={Name="Poção de Durabilidade",Type="Consumable",Stack=20,Rarity="Uncommon",Buff={Defense=18},Duration=120,Description="Aumenta a defesa por 2 minutos."},
+    VitalityTonic={Name="Poção de Vida",Type="Consumable",Stack=20,Rarity="Uncommon",Heal=120,Buff={MaxHealth=40},Duration=120,Description="Recupera vida e aumenta a vida máxima temporariamente."},
+    StaminaTonic={Name="Poção de Stamina",Type="Consumable",Stack=20,Rarity="Uncommon",Buff={Stamina=30},Duration=120,Description="Aumenta a stamina máxima por 2 minutos."},
+    IntelligenceTonic={Name="Poção de Inteligência",Type="Consumable",Stack=20,Rarity="Rare",Buff={Intelligence=25},Duration=120,Description="Aumenta a inteligência por 2 minutos."},
+    SwiftnessTonic={Name="Poção de Velocidade",Type="Consumable",Stack=20,Rarity="Rare",Buff={Speed=8},Duration=90,Description="Aumenta a velocidade por 90 segundos."},
+    ExperienceElixir={Name="Elixir de Experiência",Type="Consumable",Stack=10,Rarity="Legendary",Buff={XP=0.5},Duration=180,Description="Concede 50% mais XP por 3 minutos."},
     EmberPotion={Name="Poção de Brasa",Type="Consumable",Stack=20,Rarity="Uncommon",Heal=45,Description="Recupera parte da vida."},
     RiftPotion={Name="Elixir de Fenda",Type="Consumable",Stack=10,Rarity="Rare",Energy=50,Description="Recupera energia de habilidade."},
     Kingsbane={Name="Kingsbane",Type="Weapon",Stack=1,Rarity="Legendary",WeaponArchetype="HeavySword",Power=38,Description="Uma lâmina colossal que desperta após um golpe carregado."},
@@ -205,6 +213,7 @@ Catalog.NPCs = {
     SecretMerchant={Name="Mercador Sem Rosto",Role="Secret",Position=Vector3.new(520,8,-390),Color=Color3.fromRGB(105,70,145)},
 }
 Catalog.Shops = {
+    Potions={Name="Botica do Eclipse",Items={StrengthTonic=450,DurabilityTonic=450,VitalityTonic=520,StaminaTonic=480,IntelligenceTonic=650,SwiftnessTonic=700,ExperienceElixir=12500}},
     General={Name="Mercado de Greywatch",Items={EmberPotion=65,RiftPotion=130,AshenOre=20}},
     Blacksmith={Name="Forja do Juramento",Items={TrainingBlade=0,Ranger=450, Moonweave=1100,Knight=2600}},
     Secret={Name="Mercador Sem Rosto",Items={Moonfang=4200,Abyssal=6800,MoonStag=1800,Moonwing=3200,RiftDrake=12500,AbyssWings=9000,HollowSpear=15000,HunterBow=4200,NightfangDaggers=7800,AstralStaff=11000,RoyalLongbow=15000,VoidGrimoire=18000,AbyssalDaggers=24000,DragonboneBow=30000}},
