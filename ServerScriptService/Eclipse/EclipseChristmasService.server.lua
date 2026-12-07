@@ -474,6 +474,25 @@ local function applySeasonDecor()
     seasonFolder=Instance.new("Folder");seasonFolder.Name="EclipseChristmasDecor";seasonFolder.Parent=Workspace
     local center=capitalPosition()
     makeWinterTree(seasonFolder,center+Vector3.new(0,0,4),1.5)
+    local returnPortal=Instance.new("Part");returnPortal.Name="PortalDeVoltaAoLobby"
+    returnPortal.Shape=Enum.PartType.Cylinder;returnPortal.Size=Vector3.new(0.7,9,9)
+    returnPortal.CFrame=CFrame.new(center+Vector3.new(0,0.55,48))*CFrame.Angles(0,0,math.rad(90))
+    returnPortal.Anchored=true;returnPortal.CanCollide=false;returnPortal.Material=Enum.Material.Neon
+    returnPortal.Color=Color3.fromRGB(119,210,241);returnPortal.Transparency=0.2;returnPortal.Parent=seasonFolder
+    local returnLight=Instance.new("PointLight");returnLight.Color=returnPortal.Color;returnLight.Range=28;returnLight.Brightness=1.7;returnLight.Parent=returnPortal
+    local returnPrompt=Instance.new("ProximityPrompt");returnPrompt.ActionText="Voltar ao lobby"
+    returnPrompt.ObjectText="Portal do Festival";returnPrompt.HoldDuration=1.2
+    returnPrompt.MaxActivationDistance=13;returnPrompt.RequiresLineOfSight=false;returnPrompt.Parent=returnPortal
+    returnPrompt.Triggered:Connect(function(player)
+        local character=player.Character
+        if character then
+            local generatedWorld=Workspace:FindFirstChild("EclipseGeneratedWorld")
+            local spawn=generatedWorld and generatedWorld:FindFirstChild("EclipseSpawn",true)
+            local destination=spawn and spawn:IsA("BasePart") and spawn.Position or Vector3.new(0,9,520)
+            character:PivotTo(CFrame.new(destination+Vector3.new(0,6,28)))
+        end
+    end)
+
     for _,realm in pairs(Dynasty.Kingdoms) do
         local pos=ground(realm.Position)
         makeWinterTree(seasonFolder,pos+Vector3.new(0,0,6),1.0)
@@ -509,6 +528,18 @@ local function applySeasonDecor()
         local text=Instance.new("TextLabel");text.Size=UDim2.fromScale(1,1);text.BackgroundTransparency=1
         text.Text="❄ FELIZ NATAL • ECLIPSE ❄";text.TextColor3=Color3.fromRGB(255,226,162)
         text.Font=Enum.Font.GothamBlack;text.TextScaled=true;text.Parent=signGui
+        local gate=Instance.new("Part");gate.Name="PortalDeNoelheim";gate.Shape=Enum.PartType.Cylinder
+        gate.Size=Vector3.new(0.7,10,10);gate.CFrame=CFrame.new(spawnPosition+Vector3.new(0,0.55,35))*CFrame.Angles(0,0,math.rad(90))
+        gate.Anchored=true;gate.CanCollide=false;gate.Material=Enum.Material.Neon
+        gate.Color=Color3.fromRGB(118,211,246);gate.Transparency=0.24;gate.Parent=seasonFolder
+        local gateLight=Instance.new("PointLight");gateLight.Color=gate.Color;gateLight.Range=30;gateLight.Brightness=2;gateLight.Parent=gate
+        local gatePrompt=Instance.new("ProximityPrompt");gatePrompt.ActionText="Viajar para Noelheim"
+        gatePrompt.ObjectText="Portal da Estrela do Norte";gatePrompt.HoldDuration=1.3
+        gatePrompt.MaxActivationDistance=13;gatePrompt.RequiresLineOfSight=false;gatePrompt.Parent=gate
+        gatePrompt.Triggered:Connect(function(player)
+            local character=player.Character
+            if character then character:PivotTo(CFrame.new(center+Vector3.new(0,6,42))) end
+        end)
         local gift=Instance.new("Part");gift.Name="LobbyGiftStack";gift.Size=Vector3.new(6,2,5)
         gift.Position=spawnPosition+Vector3.new(0,1,-38);gift.Anchored=true;gift.Material=Enum.Material.Fabric
         gift.Color=Color3.fromRGB(176,39,52);gift.Parent=seasonFolder
