@@ -6,6 +6,11 @@ local tracked:{[Model]:any}={}
 
 local function register(instance:Instance)
     if not instance:IsA("Model") or tracked[instance] then return end
+    -- Authored per-mount AnimationController tracks take precedence. This legacy
+    -- procedural leg fallback must not write the same Motor6D.Transform values.
+    if instance:FindFirstChildOfClass("AnimationController")
+        or instance:FindFirstChildOfClass("Humanoid")
+        or instance:FindFirstChild("EclipseAnimations") then return end
     local root=instance:FindFirstChild("MountRoot") :: BasePart?
     if not root then return end
     local joints={}
