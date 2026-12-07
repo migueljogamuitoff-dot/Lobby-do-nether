@@ -166,6 +166,12 @@ local function register(instance:Instance)
                 local player=Players:GetPlayerByUserId(userId)
                 if player and os.clock()-lastHit<180 then
                     awardBoss(player,profile)
+                    local inventory=_G.EclipseProfileService
+                    local bossId=tostring(instance:GetAttribute("BossId") or "AshenWarden")
+                    local pet=Catalog.Pets and Catalog.Pets[bossId.."Pet"]
+                    if inventory and pet and rng:NextNumber()<=pet.Chance then inventory.AddItem(player,pet.Id,1) end
+                    local necromancy=_G.EclipseNecromancyService
+                    if necromancy and necromancy.OnMonsterDefeated then necromancy.OnMonsterDefeated(player,instance,profile,true) end
                     local adventure=_G.EclipseAdventureService
                     if adventure then adventure.AdvanceQuest(player,"Boss",instance:GetAttribute("BossId") or "AshenWarden",1) end
                 end
