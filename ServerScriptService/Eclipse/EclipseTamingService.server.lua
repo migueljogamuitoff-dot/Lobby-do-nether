@@ -1,0 +1,75 @@
+--!strict
+-- ECLIPSE | Beast tamer: tame wildlife, follow owner, and assign tool-based work.
+local Players=game:GetService("Players")
+local ReplicatedStorage=game:GetService("ReplicatedStorage")
+local DataStoreService=game:GetService("DataStoreService")
+local Workspace=game:GetService("Workspace")
+local Catalog=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EclipseCatalog"))
+local store=DataStoreService:GetDataStore("EclipseTamedAnimals_v1")
+local folder=ReplicatedStorage:FindFirstChild("EclipseTaming") or Instance.new("Folder");folder.Name="EclipseTaming";folder.Parent=ReplicatedStorage
+local action=folder:FindFirstChild("Action") or Instance.new("RemoteEvent");action.Name="Action";action.Parent=folder
+local notice=folder:FindFirstChild("Notice") or Instance.new("RemoteEvent");notice.Name="Notice";notice.Parent=folder
+local owned:{[number]:any}={}
+local active:{[number]:Model}={}
+local function api() return _G.EclipseProfileService end
+local function save(p:Player) local data=owned[p.UserId];if data then pcall(function() store:SetAsync("u_"..p.UserId,data) end) end end
+local function makeAnimal(species:string,pos:Vector3,index:number)
+ local model=Instance.new("Model");model.Name=species.."Wild_"..index;model:SetAttribute("EclipseWildAnimal",true);model:SetAttribute("TameDifficulty",species=="Wolf" and 0.22 or species=="Deer" and 0.4 or species=="Boar" and 0.32 or 0.7)
+ local body=Instance.new("Part");body.Name="HumanoidRootPart";body.Size=Vector3.new(2.2,1.4,3.2);body.Position=pos;body.Anchored=true;body.CanCollide=false;body.Color=species=="Wolf" and Color3.fromRGB(92,91,101) or species=="Deer" and Color3.fromRGB(143,105,70) or species=="Boar" and Color3.fromRGB(91,61,48) or Color3.fromRGB(225,220,205);body.Parent=model
+ local head=Instance.new("Part");head.Name="Head";head.Size=Vector3.new(1.3,1.2,1.2);head.Position=pos+Vector3.new(0,0.35,-1.8);head.Anchored=true;head.CanCollide=false;head.Color=body.Color;head.Parent=model
+ local hum=Instance.new("Humanoid");hum.MaxHealth=35;hum.Health=35;hum.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None;hum.Parent=model
+ model.PrimaryPart=body;model.Parent=Workspace
+ local prompt=Instance.new("ProximityPrompt");prompt.ActionText="Tentar domar";prompt.ObjectText=species;prompt.HoldDuration=1.2;prompt.MaxActivationDistance=10;prompt.RequiresLineOfSight=false;prompt.Parent=head
+ prompt.Triggered:Connect(function(player)
+  if player:GetAttribute("EclipseClass")~="BeastTamer" then notice:FireClient(player,"Somente a classe Domador pode domar animais.");return end
+  local list=owned[player.UserId] or {};if #list>=3 then notice:FireClient(player,"Você já possui o limite de 3 animais.");return end
+  local need=species=="Rabbit" and "Carrot" or "RawMeat"
+  local service=api();if not service or service.GetItemAmount(player,need)<1 then notice:FireClient(player,"Precisa de "..need.." para atrair esse animal.");return end
+  local distance=(player.Character and player.Character:FindFirstChild("HumanoidRootPart") and (player.Character.HumanoidRootPart.Position-body.Position).Magnitude) or 999
+  if distance>14 then return end
+  local difficulty=model:GetAttribute("TameDifficulty") or 0.5
+  local chance=math.clamp(0.88-difficulty+(player:GetAttribute("EclipseIntelligence") or 0)*0.001,0.12,0.94)
+  if not service.RemoveItem(player,need,1) then return end
+  if math.random()>chance then notice:FireClient(player,"O animal resistiu! Tente novamente mais tarde.");return end
+  table.insert(list,{Species=species,Task="Follow",Tool=""});owned[player.UserId]=list;save(player)
+  model:Destroy();notice:FireClient(player,"Você domou: "..species.."! Use o menu de Domador para escolher uma atividade.")
+ end)
+ return model
+end
+local world=Workspace:WaitForChild("EclipseGeneratedWorld",120)
+if world then
+ local base=Vector3.new(0,5,0);local spots={Vector3.new(-150,5,-140),Vector3.new(-175,5,-120),Vector3.new(155,5,-145),Vector3.new(180,5,-125),Vector3.new(-210,5,190),Vector3.new(210,5,190),Vector3.new(-240,5,-220),Vector3.new(240,5,-220)}
+ for i,pos in ipairs(spots) do makeAnimal(({"Rabbit","Deer","Wolf","Boar"})[(i-1)%4+1],pos,i) end
+end
+action.OnServerEvent:Connect(function(player,mode,index,taskName,toolId)
+ if player:GetAttribute("EclipseClass")~="BeastTamer" or mode~="Assign" then return end
+ local list=owned[player.UserId] or {};index=math.floor(tonumber(index) or 0);local pet=list[index]
+ if not pet then return end
+ if taskName~="Follow" and taskName~="Hunt" and taskName~="Mine" and taskName~="Wood" then return end
+ local required={Hunt="PetBow",Mine="PetPickaxe",Wood="PetAxe"}
+ if required[taskName] then
+  local service=api();if not service or service.GetItemAmount(player,required[taskName])<1 then notice:FireClient(player,"Você precisa ter "..required[taskName].." no inventário.");return end
+  pet.Tool=required[taskName]
+ end
+ pet.Task=taskName;owned[player.UserId]=list;save(player);notice:FireClient(player,pet.Species.." agora está em: "..taskName)
+end)
+Players.PlayerAdded:Connect(function(p)
+ local ok,data=pcall(function() return store:GetAsync("u_"..p.UserId) end);owned[p.UserId]=ok and typeof(data)=="table" and data or {}
+end)
+Players.PlayerRemoving:Connect(function(p) save(p);owned[p.UserId]=nil end)
+task.spawn(function()
+ while true do
+  task.wait(45)
+  for _,p in ipairs(Players:GetPlayers()) do
+   local list=owned[p.UserId] or {};local service=api()
+   for _,pet in ipairs(list) do
+    if service and pet.Task=="Mine" and pet.Tool=="PetPickaxe" then service.AddItem(p,"CopperOre",1)
+    elseif service and pet.Task=="Wood" and pet.Tool=="PetAxe" then service.AddItem(p,"WoodLog",1)
+    elseif service and pet.Task=="Hunt" and pet.Tool=="PetBow" then service.AddItem(p,"RawMeat",1) end
+   end
+   if #list>0 then notice:FireClient(p,"Seus animais concluíram o trabalho e trouxeram recursos.") end
+   if service then save(p) end
+  end
+ end
+end)
+print("[ECLIPSE] Wildlife taming and companion professions enabled.")
