@@ -116,8 +116,8 @@ local function updateStyleCooldown(skillId:string,duration:number)
 end
 player:GetAttributeChangedSignal("EclipseCombatStyle"):Connect(buildStyleButtons)
 feedback.OnClientEvent:Connect(function(kind,a,b,c,d,e,f)
-    if kind=="Skill" and typeof(a)=="number" and typeof(e)=="number" and typeof(f)=="string" then
-        updateBaseCooldown(a,f,e)
+    if kind=="Skill" and typeof(a)=="number" and typeof(d)=="number" and typeof(e)=="string" then
+        updateBaseCooldown(a,e,d)
     elseif kind=="StyleSkill" and typeof(e)=="string" and typeof(d)=="number" then
         updateStyleCooldown(e,d)
         if styleFrame then styleFrame.Visible=true end
