@@ -6,7 +6,7 @@ local SELECTED_SET = "Sword"
 local REPLACE_EXISTING = true
 local DURATION = 9
 local SAMPLE_COUNT = 516
-local KEY_STEP = 24
+local KEY_STEP = 12
 
 local SETS = {
     "Fists","Sword","Light","Heavy","Dual","Bow","Staff","Shield","Dagger",
@@ -40,7 +40,8 @@ end
 local function clamp(v,a,b) return math.max(a,math.min(b,v)) end
 
 local function weaponProfile(name)
-    local p = {weight=1, reach=1, asym=0, guard=0, ranged=false, twoHand=false}
+    local index=table.find(SETS,name) or 1
+    local p = {weight=1, reach=1, asym=0, guard=0, ranged=false, twoHand=false, familyIndex=index, style=((index-1)%7)+1, name=name}
     if name=="Fists" or name=="Claws" then p.reach=0.65; p.asym=0.15
     elseif name=="Dagger" or name=="Light" or name=="Sickle" then p.weight=0.72; p.reach=0.78; p.asym=0.35
     elseif name=="Dual" then p.weight=0.82; p.reach=0.82; p.asym=0.65
@@ -114,7 +115,7 @@ local function clipPose(slot, t, profile, phase)
         ls=cf(0,0,0,18*SIN(a+math.pi),0,-8)
         rs=cf(0,0,0,18*SIN(a),0,8)
         lh=cf(0,0,0,28*SIN(a),0,0); rh=cf(0,0,0,28*SIN(a+math.pi),0,0)
-        lk=cf(0,0,0,math.max(0,-32*SIN(a)),0,0); rk=cf(0,0,0,math.max(0,-32*SIN(a+math.pi)),0,0)
+        lk=cf(0,0,0,math.max(0,32*SIN(a)),0,0); rk=cf(0,0,0,math.max(0,32*SIN(a+math.pi)),0,0)
         if slot=="ClimbUp" then
             root=cf(0,0,0,12,0,0); ls=cf(0,0,0,-105,0,-18); rs=cf(0,0,0,-105,0,18)
             lh=cf(0,0,0,35,0,0); rh=cf(0,0,0,35,0,0)
@@ -127,7 +128,7 @@ local function clipPose(slot, t, profile, phase)
         ls=cf(0,0,0,amp*SIN(a+math.pi),0,-12)
         rs=cf(0,0,0,amp*SIN(a),0,12)
         lh=cf(0,0,0,42*SIN(a),0,0); rh=cf(0,0,0,42*SIN(a+math.pi),0,0)
-        lk=cf(0,0,0,math.max(0,-48*SIN(a)),0,0); rk=cf(0,0,0,math.max(0,-48*SIN(a+math.pi)),0,0)
+        lk=cf(0,0,0,math.max(0,48*SIN(a)),0,0); rk=cf(0,0,0,math.max(0,48*SIN(a+math.pi)),0,0)
         if slot=="ClimbFast" then ls=cf(0,0,0,-120,0,-20); rs=cf(0,0,0,-120,0,20) end
     elseif slot=="Jump" or slot=="MountJump" then
         root=cf(0,0.12*pulse,0,-12*pulse,0,0)
@@ -202,6 +203,104 @@ local function clipPose(slot, t, profile, phase)
     elseif slot=="WallCatch" then
         root=cf(0,0,0,-20*pulse,0,0); ls=cf(0,0,0,-125*pulse,0,-28); rs=cf(0,0,0,-125*pulse,0,28)
     end
+
+    local style=profile.style
+    local familyPulse=math.max(0,SIN(math.pi*t))
+    if slot=="Idle" or slot=="Walk" or slot=="Run" or slot=="Sprint" then
+        local stance=style-4
+        waist=waist*cf(0,0,0,stance*1.4,stance*1.8,stance)
+        if profile.name=="Fists" or profile.name=="Claws" then
+            ls=cf(0,0,0,-12,0,-16); rs=cf(0,0,0,-24,0,18)
+            le=cf(0,0,0,-34,0,0); re=cf(0,0,0,-42,0,0)
+        elseif profile.name=="Sword" or profile.name=="Katana" or profile.name=="Dagger" or profile.name=="Light" then
+            rs=cf(0,0,0,-18,0,22); re=cf(0,0,0,-38,0,0)
+            ls=cf(0,0,0,-6,0,-14)
+        elseif profile.name=="Dual" then
+            ls=cf(0,0,0,-22,0,-24); rs=cf(0,0,0,-22,0,24)
+            le=cf(0,0,0,-32,0,0); re=cf(0,0,0,-32,0,0)
+        elseif profile.name=="Bow" or profile.name=="Crossbow" then
+            ls=cf(0,0,0,-16,0,-22); rs=cf(0,0,0,-22,0,28)
+        elseif profile.name=="Spear" or profile.name=="Lance" or profile.name=="Staff" then
+            ls=cf(0,0,0,-28,0,-22); rs=cf(0,0,0,-36,0,24)
+            waist=waist*cf(0,0,0,0,9,0)
+        elseif profile.name=="Shield" then
+            ls=cf(0,0,0,-54,0,-36); le=cf(0,0,0,-46,0,0)
+        elseif profile.name=="Grimoire" then
+            ls=cf(0,0,0,-34,0,-30); rs=cf(0,0,0,-42,0,32)
+        elseif profile.twoHand then
+            ls=cf(0,0,0,-28,0,-26); rs=cf(0,0,0,-34,0,28)
+            le=cf(0,0,0,-34,0,0); re=cf(0,0,0,-34,0,0)
+        end
+    end
+    if slot=="Light1" or slot=="Light2" or slot=="Light3" or slot=="Light4" or slot=="Heavy" then
+        local strike=math.max(0,SIN(math.pi*clamp((t-0.18)*1.55,0,1)))
+        local side=(slot=="Light2" or slot=="Light4") and -1 or 1
+        if profile.name=="Bow" or profile.name=="Crossbow" then
+            ls=cf(0,0,0,-78-18*familyPulse,0,-28)
+            rs=cf(0,0,0,-88+18*familyPulse,0,32)
+            re=cf(0,0,0,-42-24*strike,0,0)
+        elseif profile.name=="Spear" or profile.name=="Lance" then
+            root=cf(0,0,-0.16*strike,-5*strike,0,0)
+            waist=cf(0,0,0,-8*strike,0,0)
+            ls=cf(0,0,0,-48-30*strike,0,-18)
+            rs=cf(0,0,0,-55-48*strike,0,18)
+            le=cf(0,0,0,-35,0,0); re=cf(0,0,0,-22-24*strike,0,0)
+        elseif profile.name=="Axe" or profile.name=="Hammer" or profile.name=="Greatsword" or profile.name=="Heavy" or profile.name=="Mace" or profile.name=="Scythe" or profile.name=="Pickaxe" then
+            root=cf(0,0,-0.12*strike,22*strike,0,0)
+            waist=cf(0,0,0,18*strike,side*14*strike,0)
+            ls=cf(0,0,0,-75-35*strike,0,-42)
+            rs=cf(0,0,0,-80-55*strike,0,48)
+            le=cf(0,0,0,-42,0,0); re=cf(0,0,0,-58-20*strike,0,0)
+        elseif profile.name=="Whip" then
+            root=cf(0,0,-0.06*strike,-12*strike,side*30*strike,side*20*strike)
+            waist=cf(0,0,0,-8*strike,side*48*strike,side*14*strike)
+            rs=cf(0,0,0,-30-85*strike,0,side*82*strike)
+            re=cf(0,0,0,-18-52*strike,0,0)
+        elseif profile.name=="Shield" then
+            root=cf(0,0,-0.18*strike,16*strike,0,0)
+            ls=cf(0,0,0,-92-25*strike,0,-42)
+            rs=cf(0,0,0,-35-55*strike,0,35)
+            le=cf(0,0,0,-48,0,0)
+        elseif profile.name=="Staff" or profile.name=="Grimoire" then
+            root=cf(0,0,0,-8*strike,style*5*strike,0)
+            waist=cf(0,0,0,-12*strike,style*8*strike,0)
+            ls=cf(0,0,0,-82-22*strike,0,-38)
+            rs=cf(0,0,0,-88-28*strike,0,38)
+        elseif profile.name=="Fists" or profile.name=="Claws" then
+            root=cf(0,0,-0.12*strike,-10*strike,side*18*strike,0)
+            rs=cf(0,0,0,-22-92*strike,0,side*24)
+            re=cf(0,0,0,-20-55*strike,0,0)
+            ls=cf(0,0,0,-18-35*strike,0,-side*18)
+        else
+            root=cf(0,0,-0.1*strike,-10*strike,side*(18+style*2)*strike,side*10*strike)
+            waist=cf(0,0,0,-4*strike,side*(32+style*2)*strike,side*12*strike)
+            rs=cf(0,0,0,-35-70*strike,0,side*(52+style*2)*strike)
+            re=cf(0,0,0,-25-42*strike,0,0)
+            ls=cf(0,0,0,-22-18*strike,0,-side*24)
+        end
+    end
+    if slot=="Equip" then
+        root=cf(0,0,0,0,10*familyPulse,0)
+        waist=cf(0,0,0,0,-12*familyPulse,0)
+        if profile.twoHand then
+            ls=cf(0,0,0,-72*familyPulse,0,-32*familyPulse)
+            rs=cf(0,0,0,-88*familyPulse,0,38*familyPulse)
+            le=cf(0,0,0,-48*familyPulse,0,0)
+            re=cf(0,0,0,-62*familyPulse,0,0)
+        elseif profile.ranged then
+            ls=cf(0,0,0,-28*familyPulse,0,-24*familyPulse)
+            rs=cf(0,0,0,-96*familyPulse,0,34*familyPulse)
+            re=cf(0,0,0,-72*familyPulse,0,0)
+        else
+            rs=cf(0,0,0,-105*familyPulse,0,28*familyPulse)
+            re=cf(0,0,0,-78*familyPulse,0,0)
+            rw=cf(0,0,0,0,0,20*familyPulse)
+        end
+    elseif slot=="Unequip" then
+        root=cf(0,0,0,0,-8*familyPulse,0)
+        rs=cf(0,0,0,-90*(1-familyPulse),0,24*(1-familyPulse))
+        re=cf(0,0,0,-62*(1-familyPulse),0,0)
+    end
     if profile.asym~=0 then
         rs=rs*cf(0,0,0,0,0,profile.asym*10)
         rw=rw*cf(0,0,0,0,0,profile.asym*14)
@@ -237,7 +336,7 @@ local function buildKeyframe(slot, time, profile, phase)
     k.Name=slot
     k.Time=time
     local data=clipPose(slot,phase,profile,phase)
-    local root=makePose("HumanoidRootPart",CFrame.new(),k,0)
+    local root=makePose("HumanoidRootPart",CFrame.new(),k,1)
     local lower=makePose("LowerTorso",data.Root,root,1)
     local upper=makePose("UpperTorso",data.Waist,lower,1)
     makePose("Head",data.Neck,upper,1)
@@ -264,6 +363,24 @@ if not rootFolder then
     rootFolder.Parent=ServerStorage
 end
 
+
+local function clipDuration(slot)
+    if slot=="Idle" or slot=="PlantIdle" then return 4.4 end
+    if slot=="Walk" or slot=="ClimbUp" or slot=="ClimbFast" or slot=="MountWalk" then return 1.2 end
+    if slot=="Run" or slot=="Sprint" or slot=="MountRun" then return 0.82 end
+    if slot=="Fall" or slot=="MountFall" or slot=="ClimbIdle" or slot=="ClimbHeavy" then return 1.4 end
+    if slot=="Equip" or slot=="Unequip" then return 0.85 end
+    if slot=="Jump" or slot=="MountJump" or slot=="Land" or slot=="RecoveryLand" then return 0.72 end
+    if slot=="Light1" or slot=="Light2" or slot=="Light3" or slot=="Light4" then return 0.62 end
+    if slot=="Heavy" then return 1.05 end
+    if slot=="Block" or slot=="Aim" or slot=="MountIdle" then return 1.6 end
+    if slot=="ClimbFail" or slot=="WallCatch" or slot=="WallKick" then return 0.65 end
+    if slot=="FlashStep1" or slot=="FlashStep2" or slot=="FlashStep3" then return 0.42 end
+    if slot=="PlantDig" or slot=="PlantWater" or slot=="PlantHarvest" then return 1.25 end
+    if slot=="Shoot" or slot=="Parry" or slot=="Dodge" then return 0.5 end
+    return 0.9
+end
+
 local function generateSet(setName)
     local setFolder=rootFolder:FindFirstChild(setName)
     if setFolder and REPLACE_EXISTING then
@@ -281,15 +398,16 @@ local function generateSet(setName)
         local seq=Instance.new("KeyframeSequence")
         seq.Name=setName.."_"..slot
         seq.Loop=LOOPED[slot] or false
+        local duration=clipDuration(slot)
         local frame=0
         while frame<SAMPLE_COUNT do
             local t=frame/(SAMPLE_COUNT-1)
-            local keyframe=buildKeyframe(slot,t*DURATION,profile,t)
+            local keyframe=buildKeyframe(slot,t*duration,profile,t)
             keyframe.Parent=seq
             frame+=KEY_STEP
         end
         if (SAMPLE_COUNT-1)%KEY_STEP~=0 then
-            local keyframe=buildKeyframe(slot,DURATION,profile,1)
+            local keyframe=buildKeyframe(slot,duration,profile,1)
             keyframe.Parent=seq
         end
         seq.Parent=setFolder
@@ -318,4 +436,4 @@ end
 assert(total==#SETS*#SLOTS,"Pacote incompleto: "..total.." animações")
 print("ECLIPSE FINALIZADO: "..total.." animações")
 print("Local: "..rootFolder:GetFullName())
-print("Cada clipe tem "..DURATION.." segundos e "..math.ceil(SAMPLE_COUNT/KEY_STEP).." keyframes aproximados.")
+print("Duração e coreografia ajustadas por tipo de movimento e família.")
