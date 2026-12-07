@@ -128,6 +128,7 @@ Catalog.Monsters = {
     HollowStalker={Name="Perseguidor Oco",Level=9,Health=280,Damage=22,Speed=17,Detection=115,Behavior="Ambusher",XP=90,DropTable={"VoidShard","AshenOre"}},
     RuinKnight={Name="Cavaleiro da Ruína",Level=16,Health=620,Damage=34,Speed=13,Detection=100,Behavior="GuardFighter",XP=210,DropTable={"VoidShard","Kingsbane"}},
     DeathKnight={Name="Cavaleiro Sem Cabeça",Level=2000,Health=2500000,Damage=2000,Speed=26,Detection=240,Behavior="GuardFighter",XP=30000,AttackDelay=1.25,DropTable={"DeathKnightFragment"}},
+    Dragon={Name="Dragão Invasor",Level=1200,Health=1800000,Damage=950,Speed=21,Detection=210,Behavior="GuardFighter",XP=12000,AttackDelay=1.4,DropTable={"DragonHeart","DragonScale"}},
 }
 
 Catalog.Bosses = {
