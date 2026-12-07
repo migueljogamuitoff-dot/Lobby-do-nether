@@ -20,7 +20,7 @@ local saveHUD = remote("SaveHUDSettings", "RemoteEvent") :: RemoteEvent
 remote("Cinematic", "RemoteEvent")
 
 local store = DataStoreService:GetDataStore("EclipsePlayerSettings_v2")
-local defaults = {SkipChestCutscene=false, CameraFOV=75, AimSensitivity=1, CameraSensitivity=1, MobileHUDScale=1}
+local defaults = {SkipChestCutscene=false, CameraFOV=75, AimSensitivity=1, CameraSensitivity=1, MobileHUDScale=1, HideOwnArmor=false, HideOtherArmor=false}
 local cache: {[number]: {[string]: any}} = {}
 local loaded: {[number]: boolean} = {}
 local function sanitize(input: any)
@@ -31,6 +31,8 @@ local function sanitize(input: any)
     if typeof(input.AimSensitivity) == "number" then result.AimSensitivity=math.clamp(input.AimSensitivity,0.35,2.5) end
     if typeof(input.CameraSensitivity) == "number" then result.CameraSensitivity=math.clamp(input.CameraSensitivity,0.5,2) end
     if typeof(input.MobileHUDScale) == "number" then result.MobileHUDScale=math.clamp(input.MobileHUDScale,0.8,1.25) end
+    if typeof(input.HideOwnArmor)=="boolean" then result.HideOwnArmor=input.HideOwnArmor end
+    if typeof(input.HideOtherArmor)=="boolean" then result.HideOtherArmor=input.HideOtherArmor end
     return result
 end
 local function save(player: Player)
@@ -59,6 +61,8 @@ updateSettings.OnServerEvent:Connect(function(player,incoming)
     current.CameraFOV=safe.CameraFOV
     current.AimSensitivity=safe.AimSensitivity
     current.CameraSensitivity=safe.CameraSensitivity
+    current.HideOwnArmor=safe.HideOwnArmor
+    current.HideOtherArmor=safe.HideOtherArmor
     cache[player.UserId]=current
     updateSettings:FireClient(player,table.clone(current))
     task.spawn(save,player)
