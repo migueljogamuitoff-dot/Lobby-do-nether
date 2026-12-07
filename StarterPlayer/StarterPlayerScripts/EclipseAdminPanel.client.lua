@@ -7,6 +7,7 @@ if player.Name:lower()~="miguelff7_83738" then return end
 local folder=ReplicatedStorage:WaitForChild("EclipseAdmin")
 local action=folder:WaitForChild("Action") :: RemoteEvent
 local feedback=folder:WaitForChild("Feedback") :: RemoteEvent
+local openPanel=folder:WaitForChild("OpenPanel") :: RemoteEvent
 local events=ReplicatedStorage:WaitForChild("EclipseEvents")
 local gui=Instance.new("ScreenGui");gui.Name="EclipseCreatorPanel";gui.ResetOnSpawn=false;gui.DisplayOrder=70;gui.Parent=player:WaitForChild("PlayerGui")
 local function corner(x:Instance,r:number)
@@ -22,9 +23,6 @@ local function input(parent:Instance,placeholder:string,default:string?)
     x.Text=default or "";x.PlaceholderText=placeholder;x.PlaceholderColor3=Color3.fromRGB(158,151,175)
     x.TextColor3=Color3.new(1,1,1);x.Font=Enum.Font.Gotham;x.TextSize=12;x.ClearTextOnFocus=false;x.Parent=parent;corner(x,8);return x
 end
-local open=Instance.new("TextButton");open.Size=UDim2.fromOffset(48,48);open.Position=UDim2.new(0,12,0.45,0)
-open.BackgroundColor3=Color3.fromRGB(104,70,143);open.Text="✦";open.TextColor3=Color3.new(1,1,1)
-open.TextSize=24;open.Font=Enum.Font.GothamBlack;open.Parent=gui;corner(open,14)
 local panel=Instance.new("Frame");panel.Size=UDim2.new(0.9,0,0.82,0);panel.Position=UDim2.new(0.05,0,0.09,0)
 panel.BackgroundColor3=Color3.fromRGB(20,17,32);panel.Visible=false;panel.Parent=gui;corner(panel,16)
 local constraint=Instance.new("UISizeConstraint");constraint.MaxSize=Vector2.new(480,720);constraint.Parent=panel
@@ -47,8 +45,12 @@ local target=input(scroll,"Jogador alvo")
 local item=input(scroll,"ID do item (ex.: Kingsbane)")
 local amount=input(scroll,"Quantidade / nível","1")
 button(scroll,"ENTREGAR ITEM",function() action:FireServer("GiveItem",{Target=target.Text,Item=item.Text,Amount=amount.Text}) end)
+button(scroll,"REMOVER ITEM DO JOGADOR",function() action:FireServer("RemoveItem",{Target=target.Text,Item=item.Text,Amount=amount.Text}) end)
 button(scroll,"DAR OURO",function() action:FireServer("GiveGold",{Target=target.Text,Amount=amount.Text}) end)
 button(scroll,"DEFINIR NÍVEL (1–2500)",function() action:FireServer("SetLevel",{Target=target.Text,Amount=amount.Text}) end)
+heading("CLÃ • ADMINISTRAÇÃO")
+local clanName=input(scroll,"ID do clã: None / Ashen / Moon / Rift")
+button(scroll,"DEFINIR CLÃ DO JOGADOR",function() action:FireServer("SetClan",{Target=target.Text,Clan=clanName.Text}) end)
 button(scroll,"DAR TODOS OS ITENS E MONTARIAS",function() action:FireServer("GrantAll",{Target=target.Text}) end)
 heading("TAGS • ATRIBUIÇÃO MANUAL")
 local tagName=input(scroll,"Tag: Criador de Conteúdo / Ajudante / Moderador / VIP / Lenda / Apoiador / Caçador de Chefes / Nenhuma")
@@ -92,4 +94,4 @@ feedback.OnClientEvent:Connect(function(message)
     toast.TextColor3=Color3.fromRGB(249,240,255);toast.Font=Enum.Font.GothamSemibold;toast.TextSize=12;toast.Parent=gui;corner(toast,10)
     task.delay(4,function() if toast.Parent then toast:Destroy() end end)
 end)
-open.Activated:Connect(function() panel.Visible=not panel.Visible end)
+openPanel.OnClientEvent:Connect(function() panel.Visible=not panel.Visible end)
