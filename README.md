@@ -44,8 +44,8 @@ Crie como **Script**:
 - `MonsterBrain.server.lua` — inteligência dos monstros.
 - `MonsterSpawner.server.lua` — população inicial e chefe.
 - `BossDirector.server.lua` — fases e ataques dos chefes.
-- `NPCQuestShopService.server.lua` — NPCs, tutorial, missões e lojas.
-- `MountGliderService.server.lua` — montarias e planadores.
+- `NPCQuestShopService.server.lua` — NPCs R15 com trajes próprios, tutorial, missões e lojas.
+- `MountGliderService.server.lua` — montarias com silhuetas específicas e planadores.
 
 Crie como **ModuleScript**:
 - `CinematicService.lua`
@@ -65,6 +65,7 @@ Crie como **ModuleScript**:
 - `EnemyAnimationController.client.lua` — animação procedural de monstros e chefes.
 - `RemoteCharacterAnimator.client.lua` — reprodução das poses procedurais dos outros jogadores em cada cliente, usando estados replicados.
 - `DualWeaponVisual.client.lua` — lâmina visual da mão secundária.
+- `MountAnimationController.client.lua` — marcha e idle locais para as montarias.
 - `TutorialGuide.client.lua` — orientação inicial mobile.
 
 ## Configuração e teste
