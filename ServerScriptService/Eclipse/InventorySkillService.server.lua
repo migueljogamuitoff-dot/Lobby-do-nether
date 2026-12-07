@@ -228,6 +228,9 @@ local function grantClassStarter(player:Player)
             p.Equipment.Weapon="TrainingBlade"
         end
     else return end
+    if class=="BeastTamer" then
+        for _,toolId in ipairs({"PetPickaxe","PetAxe","PetBow"}) do if not findItem(p,toolId) then addItem(player,toolId,1) end end
+    end
     p.ClassStarterGranted=true
     publish(player);task.spawn(save,player)
     if p.Equipment.Weapon and Catalog.Weapons[p.Equipment.Weapon] then task.defer(makeWeaponTool,player,p.Equipment.Weapon) end
