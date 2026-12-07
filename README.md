@@ -520,3 +520,20 @@ O AnimationManifest.lua agora reserva slots autorais para armas e contextos: com
 **Instalação:** Script em ServerScriptService/Eclipse/EclipseTraversalRecovery.server.lua; LocalScript em StarterPlayer/StarterPlayerScripts/EclipseFallRecovery.client.lua; substituir o ModuleScript ReplicatedStorage/Shared/AnimationManifest.lua pela versão atualizada. O Place publicado não recebe alterações automaticamente pelo GitHub.
 
 **Limites desta etapa:** os slots de animação ainda precisam receber IDs publicados. O minigame de queda já tem validação e dano no servidor, mas a sequência visual final de agarrar a parede/flash-step ainda depende dos clipes autorais e de teste real no Roblox. A stamina de escalada e a animação específica de plantio precisam ser conectadas aos sistemas de escalada/profissão correspondentes antes de serem consideradas concluídas.
+
+
+## Vento natural e vegetação animada
+
+- WorldGenerator marca as copas das árvores e gera pequenas manchas de grama e arbustos com tags EclipseWindLeaf, EclipseWindGrass e EclipseWindBush.
+- EclipseNaturalWind.client.lua aplica balanço local suave com fases diferentes, rajadas variáveis e LOD por distância (não cria física de servidor por folha).
+- O serviço de coleta marca ervas para que também reajam ao vento.
+
+## Escalada, stamina e ações de profissão
+
+- CharacterProgressionService aplica custo extra de stamina ao escalar com armas pesadas (Heavy/Axe/Hammer), médio com espada/lança/picareta e menor com armas leves.
+- ClimbController reduz a velocidade conforme o peso da arma e entra em estado de queda quando a stamina zera.
+- EclipseAnimationEngine e EclipseRemoteAnimationEngine renderizam poses diferentes de escalada e montaria para o jogador local e para os outros jogadores.
+- EclipseProfessionAnimation.client.lua aciona a pose contextual de coleta/plantio nos prompts de profissão.
+- EclipseTraversalRecovery valida o minigame no servidor e agora exige uma parede próxima para executar o agarrão e o impulso de recuperação.
+
+**Novos arquivos para importar:** StarterPlayer/StarterPlayerScripts/EclipseNaturalWind.client.lua e StarterPlayer/StarterPlayerScripts/EclipseProfessionAnimation.client.lua. Atualize também os scripts existentes listados acima. O vento é local por cliente para manter o custo de rede baixo. IDs de clipes autorais permanecem em branco até serem publicados; as poses procedurais são o fallback. Teste em servidor Roblox antes de publicar para validar física, replicação e desempenho no seu celular.
