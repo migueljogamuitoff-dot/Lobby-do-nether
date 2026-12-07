@@ -267,6 +267,7 @@ C.Mounts = {
     Mythic={
         entry("WorldDrake","Draco do Mundo","Mythic",nil,{}, {Speed=70,Flying=true,Kind="Drake"}),
         entry("AstralManta","Manta Astral","Mythic",nil,{}, {Speed=68,Flying=true,Kind="Ray"}),
+        entry("MeteorBaby","Núcleo Meteórico","Mythic",nil,{}, {Speed=88,Flying=true,Kind="Meteor"}),
     },
     Demon={
         entry("Hellmare","Égua Infernal","Demon",nil,{}, {Speed=74,Flying=false,Kind="Horse"}),
@@ -279,6 +280,10 @@ C.Mounts = {
         entry("ThroneOfHeaven","Trono Celestial","Archangel",nil,{}, {Speed=120,Flying=true,Kind="Celestial"}),
         entry("SeraphicPegasus","Pégaso Serafim","Archangel",nil,{}, {Speed=115,Flying=true,Kind="Pegasus"}),
     },
+}
+
+C.EventMounts = {
+    DeathKnightHorse=entry("DeathKnightHorse","Corcel do Cavaleiro Sem Cabeça","Mythic",nil,{}, {Speed=108,Flying=false,Kind="HeadlessHorse",ObtainableByRoll=false}),
 }
 
 C.Kingdoms = {
