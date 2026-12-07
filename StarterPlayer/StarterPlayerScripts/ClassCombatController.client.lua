@@ -64,12 +64,18 @@ feedback.OnClientEvent:Connect(function(kind:any,value:any,remaining:any)
   local old=buttons.Parry.Text;buttons.Parry.Text="PARRY PERFEITO!";buttons.Parry.BackgroundColor3=Color3.fromRGB(49,139,105)
   task.delay(0.8,function() if buttons.Parry.Parent then buttons.Parry.Text=old;buttons.Parry.BackgroundColor3=Color3.fromRGB(62,45,86) end end)
  elseif kind=="Cooldown" then
-  local map={ThrowSword="Throw",Arrow="Arrow",Spell="Fire",Summon="Summon",Parry="Parry"}
-  local id=map[tostring(value)]
-  if id and buttons[id] then
-   local b=buttons[id];local original=({Throw="ARREMESSAR ESPADA  •  T",Arrow="ARCO  •  B",Fire="FOGO  •  4",Summon="INVOCAR  •  V",Parry="PARRY  •  E"})[id] or b.Text
-   local seconds=math.max(0,tonumber(remaining) or 0);b.Text="RECARGA "..math.ceil(seconds).."s"
-   task.spawn(function() local untilAt=os.clock()+seconds;while b.Parent and os.clock()<untilAt do task.wait(0.2);b.Text="RECARGA "..math.ceil(math.max(0,untilAt-os.clock())).."s" end;if b.Parent then b.Text=original end end)
+  local map={ThrowSword={"Throw"},Arrow={"Arrow"},Spell={"Fire","Frost","Arcane"},Summon={"Summon"},Parry={"Parry"}}
+  local ids=map[tostring(value)]
+  if ids then
+   local originals={Throw="ARREMESSAR ESPADA  •  T",Arrow="ARCO  •  B",Fire="FOGO  •  4",Frost="GELO  •  5",Arcane="ARCANO  •  6",Summon="INVOCAR  •  V",Parry="PARRY  •  E"}
+   local seconds=math.max(0,tonumber(remaining) or 0);local untilAt=os.clock()+seconds
+   for _,id in ipairs(ids) do
+    local b=buttons[id]
+    if b then
+     b.Text="RECARGA "..math.ceil(seconds).."s"
+     task.spawn(function() while b.Parent and os.clock()<untilAt do task.wait(0.2);b.Text="RECARGA "..math.ceil(math.max(0,untilAt-os.clock())).."s" end;if b.Parent then b.Text=originals[id] end end)
+    end
+   end
   end
  elseif kind=="Ability" then
   local old=title.Text;title.Text=tostring(value);task.delay(1.3,function() if title.Parent then title.Text=old end end)
