@@ -252,6 +252,16 @@ RunService:BindToRenderStep(bindName,Enum.RenderPriority.Character.Value+1,funct
         end
         rHip=CFrame.Angles(math.rad(climbWave*17),0,0);lHip=CFrame.Angles(math.rad(-climbWave*17),0,0)
         if not heavyClimb then waist=CFrame.Angles(math.rad(-15),0,0) end
+    elseif airborne and character:GetAttribute("EclipseRecoverySuccess")==true then
+        -- Recovery wall-catch / launch silhouette while the server-authorized impulse plays.
+        rootPose=CFrame.Angles(math.rad(-12),0,0)
+        waist=CFrame.Angles(math.rad(-24),0,0)
+        neck=CFrame.Angles(math.rad(12),0,0)
+        rArm=CFrame.Angles(math.rad(-132),math.rad(8),math.rad(28))
+        lArm=CFrame.Angles(math.rad(-132),math.rad(-8),math.rad(-28))
+        rElbow=CFrame.Angles(math.rad(-32),0,0);lElbow=CFrame.Angles(math.rad(-32),0,0)
+        rHip=CFrame.Angles(math.rad(-42),0,math.rad(8));lHip=CFrame.Angles(math.rad(-42),0,math.rad(-8))
+        rKnee=CFrame.Angles(math.rad(-52),0,0);lKnee=CFrame.Angles(math.rad(-52),0,0)
     elseif airborne and character:GetAttribute("EclipseMeteorFalling")==true then
         -- Full meteor dive: torso leads the fall, arms sweep back and legs trail behind.
         rootPose=CFrame.Angles(math.rad(-18),0,0)
