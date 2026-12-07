@@ -161,6 +161,49 @@ local function creator(model:Model,head:BasePart,torso:BasePart,folder:Folder)
         head.CFrame*CFrame.new(0,0.86,0),Color3.fromRGB(240,241,249),Enum.Material.Neon)
     crown.Shape=Enum.PartType.Ball;attach(head,crown)
 end
+local function winterRace(head:BasePart,torso:BasePart,folder:Folder,id:string)
+    local rare=id=="NorthStarBlood"
+    local ice=Color3.fromRGB(154,221,246)
+    local star=Color3.fromRGB(255,228,145)
+    for side=-1,1,2 do
+        local eye=part(folder,"FrostbornEye",Vector3.new(0.14,0.13,0.08),
+            head.CFrame*CFrame.new(side*0.21,0.02,-0.5),
+            rare and Color3.fromRGB(255,218,128) or Color3.fromRGB(155,235,255),Enum.Material.Neon)
+        eye.Shape=Enum.PartType.Ball;attach(head,eye)
+        local antler=part(folder,rare and "NorthStarCrystal" or "FrostAntler",
+            Vector3.new(0.22,rare and 1.9 or 1.35,0.22),
+            head.CFrame*CFrame.new(side*0.48,0.78,0.03)*CFrame.Angles(0,0,math.rad(side*18)),
+            rare and star or ice,Enum.Material.Neon)
+        attach(head,antler)
+        for tine=1,2 do
+            local branch=part(folder,"FrostAntlerBranch",Vector3.new(0.14,0.75,0.14),
+                antler.CFrame*CFrame.new(side*0.22,0.3+tine*0.24,0),antler.Color,Enum.Material.Ice)
+            attach(antler,branch)
+        end
+    end
+    local core=part(folder,rare and "NorthStarHeart" or "FrostHeart",
+        Vector3.new(0.62,0.72,0.16),torso.CFrame*CFrame.new(0,0.08,-0.78),
+        rare and star or ice,Enum.Material.Neon)
+    core.Shape=Enum.PartType.Ball;attach(torso,core)
+    local light=Instance.new("PointLight");light.Color=rare and star or ice
+    light.Range=rare and 18 or 12;light.Brightness=rare and 1.6 or 0.85;light.Parent=core
+    if rare then
+        local halo=part(folder,"NorthStarHalo",Vector3.new(0.16,0.16,2.1),
+            head.CFrame*CFrame.new(0,1.58,0)*CFrame.Angles(math.rad(90),0,0),
+            Color3.fromRGB(255,221,139),Enum.Material.Neon)
+        halo.Shape=Enum.PartType.Cylinder;attach(head,halo)
+        local mantle=part(folder,"AuroraMantle",Vector3.new(2.5,2.7,0.18),
+            torso.CFrame*CFrame.new(0,0,0.4),Color3.fromRGB(80,151,190),Enum.Material.Fabric)
+        attach(torso,mantle)
+    else
+        for side=-1,1,2 do
+            local shoulder=part(folder,"FrostShoulderCrystal",Vector3.new(0.7,0.85,0.7),
+                torso.CFrame*CFrame.new(side*1.0,0.55,0),Color3.fromRGB(184,230,247),Enum.Material.Ice)
+            shoulder.Shape=Enum.PartType.Ball;attach(torso,shoulder)
+        end
+    end
+end
+
 function V.Apply(character:Model,category:string,id:string)
     local old=character:FindFirstChild("EclipseDynastyVisuals");if old then old:Destroy() end
     local head=character:FindFirstChild("Head") :: BasePart?
@@ -170,6 +213,7 @@ function V.Apply(character:Model,category:string,id:string)
     if category=="Races" and id=="FirstCreator" then creator(character,head,torso,folder)
     elseif category=="Races" and (id=="Aurelia" or id=="Elyon") then archangel(character,head,torso,folder,id)
     elseif category=="Races" and hornPatterns[id] then demon(character,head,torso,folder,id)
+    elseif category=="Races" and (id=="Frostborn" or id=="NorthStarBlood") then winterRace(head,torso,folder,id)
     end
 end
 return V
