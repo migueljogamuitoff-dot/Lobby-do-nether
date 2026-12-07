@@ -200,7 +200,7 @@ Crie como **ModuleScript**:
 
 - `MobileHUD.client.lua`, `AdventureMenu.client.lua`, `InventorySkillMenu.client.lua`
 - `EclipseDestinyMenu.client.lua`, `EclipseAdminPanel.client.lua`
-- `CustomCharacterAnimator.client.lua`, `RemoteCharacterAnimator.client.lua`
+- `EclipseAnimationEngine.client.lua`, `EclipseRemoteAnimationEngine.client.lua`
 - `WeaponAnimationLoader.client.lua`, `CombatAnimationController.client.lua`
 - `ClimbController.client.lua`, `EclipseEffects.client.lua`, `EnemyAnimationController.client.lua`
 - `DualWeaponVisual.client.lua`, `TutorialGuide.client.lua`, `MountAnimationController.client.lua`
@@ -502,3 +502,8 @@ O arquivo `main.zip` é o **código-fonte do jogo**, não é um modelo 3D. Não 
 ### HUD mobile atualizado
 
 O HUD de combate mobile foi reorganizado para reduzir a obstrução da tela: ataque, dash, esquiva e defesa ficam como controles compactos e discretos; habilidades secundárias e ataque forte ficam recolhidos no botão **HAB.** e aparecem somente quando o jogador abre o painel. O painel de status e o botão de configurações receberam transparência e bordas mais suaves. O dash permanece acessível diretamente no HUD.
+
+
+## Motor de animação próprio R15
+
+O controlador local foi substituído por `EclipseAnimationEngine.client.lua`, com poses procedurais próprias para locomoção, postura de arma, ataques, combos, dash, salto, queda, aterrissagem, escalada e planagem. `EclipseRemoteAnimationEngine.client.lua` renderiza a linguagem de movimento dos outros jogadores no cliente. O `WeaponAnimationLoader.client.lua` permanece como camada opcional: com IDs vazios, o motor procedural continua responsável; quando IDs de locomoção válidos forem publicados e configurados, a camada de clipes pode assumir a locomoção. O antigo `CustomCharacterAnimator.client.lua` e `RemoteCharacterAnimator.client.lua` foram removidos para evitar dois controladores locais concorrentes. O gerador procedural não substitui a publicação de clipes autorais; esses IDs continuam sendo adicionados posteriormente em `AnimationManifest.lua`.
