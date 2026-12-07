@@ -23,6 +23,30 @@ local function entry(id,name,rarity,base,bonus,extra)
     return out
 end
 
+C.RarityPerks = {
+    Common={Multiplier=1.0,Perk="Aprendiz",Description="Bônus básico e acesso a rotinas de profissão."},
+    Uncommon={Multiplier=1.35,Perk="Talento Natural",Description="Pequeno bônus de coleta, comércio ou mobilidade."},
+    Rare={Multiplier=1.8,Perk="Especialização",Description="Chance de obter recursos extras e resistência elemental."},
+    Epic={Multiplier=2.5,Perk="Despertar",Description="Habilidade exclusiva com efeito visual próprio."},
+    Legendary={Multiplier=3.5,Perk="Legado Ancestral",Description="Regeneração melhorada e uma técnica passiva especial."},
+    Mythic={Multiplier=5.0,Perk="Domínio Místico",Description="Uma habilidade mística e grande aumento de atributos."},
+    Demon={Multiplier=9.0,Perk="Instinto Demoníaco",Description="Aura intimidadora, chifres e habilidade de ruptura."},
+    Archangel={Multiplier=50.0,Perk="Autoridade Celestial",Description="Asas, auréola, voo e poder celestial exclusivo."},
+}
+C.RarityAbility = {
+    Common="Gatherer",Uncommon="KeenSenses",Rare="ElementalGuard",Epic="AwakeningStrike",
+    Legendary="AncientRegeneration",Mythic="MysticDominion",Demon="InfernalRupture",Archangel="CelestialFlight",
+}
+C.UniqueTraits = {
+    Race={Aurelia={Wings="GoldenFeather",Halo="SingleSunring",Ability="SolarJudgement"},
+        Elyon={Wings="PrismaticFeather",Halo="DoubleAstral",Ability="CreationFlight"},
+        DemonKingBlood={Horns="CrownSweep",Ability="DemonOverlord"},
+        Hellflame={Horns="InfernalFlame",Ability="HellfireBurst"},
+        AbyssDevourer={Horns="CurvedAbyss",Ability="AbyssDevour"},
+        NightmareBorn={Horns="NightSpikes",Ability="NightmareStep"},
+        DreadSeraph={Horns="FallenCrown",Wings="DarkSeraph",Ability="FallenSeraph"}},
+}
+
 C.Races = {
     Common={
         entry("Human","Humano","Common","Human",{Health=0,Strength=0,Agility=0,Spirit=0}),
